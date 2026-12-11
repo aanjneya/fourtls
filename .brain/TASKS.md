@@ -6,6 +6,8 @@
 
 ## Now (Active Sprint)
 
+- [~] @shaurya Assembly explorer, versioned file drops and evidence links (frontend/, backend/app/atlas.py, backend/core/atlas.py, API_CONTRACT.ts)
+
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
 - [ ] Fill in `.brain/GOAL.md` (Core Goal, Must-Have Scope, Non-Goals)
 - [ ] Define initial endpoints & types in `API_CONTRACT.ts` + mock payloads
