@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared pre-push safety hook for start-hack-titans.
+# Shared pre-push safety hook for csee-hack.
 # - Blocks force-pushes to main
 # - Blocks pushing secret .env files or >25MB blobs on any branch
 # - Lets pure .brain/ and challenge/ pushes (brain-push.sh) through instantly

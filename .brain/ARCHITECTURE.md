@@ -1,6 +1,6 @@
 # Architecture
 
-> Shared system architecture for **start-hack-titans** (Aanjneya, Daksh, Jivi, Tim).
+> Shared system architecture for **csee-hack** (Aanjneya, Leo, Devansh, Shaurya).
 > Write once at Hour 1–2 and update only on major structural changes.
 
 ## System Overview
@@ -23,7 +23,7 @@
 ├── .brain/                       # Auto-synced shared brain (3-file core + optional logs)
 ├── .claude/settings.json         # Zero-prompt allowlist for brain-push.sh & verify.sh
 ├── .githooks/pre-push            # Mechanical safety: blocks secrets/force-push, verifies main
-├── challenge/                    # START Hack Munich briefs, rubrics, sponsor docs (<25MB)
+├── challenge/                    # CSEE Hack briefs, rubrics, sponsor docs (<25MB)
 ├── scripts/
 │   ├── brain-push.sh             # 3-way merge worktree sync (.brain/ -> origin/main)
 │   ├── verify.sh                 # Stack-agnostic verification (env/secrets/Node/Python)

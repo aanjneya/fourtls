@@ -1,6 +1,6 @@
-# Challenge Materials — START Hack Munich
+# Challenge Materials — CSEE Hack
 
-Drop everything received from **START Hack Munich** and challenge sponsors into this folder:
+Drop everything received from **CSEE Hack** and challenge sponsors into this folder:
 - Challenge briefs & problem statements (`.md`, `.pdf`, `.txt`)
 - Judging criteria & rubrics
 - Sponsor API docs, starter kits, or sample payloads

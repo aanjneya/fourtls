@@ -1,6 +1,6 @@
 # Project Goal & Alignment
 
-> **Living North Star for `aanjneya`, `daksh`, `jivi`, `tim` (synced regularly to `main` with `.brain/`).**
+> **Living North Star for `aanjneya`, `leo`, `devansh`, `shaurya` (synced regularly to `main` with `.brain/`).**
 > Every agent MUST read this file before starting work and keep it aligned with where the team is heading.
 
 ## Agent Protection Rule (READ CAREFULLY)
@@ -15,7 +15,7 @@
 
 ## 1. Core Goal (What We Are Building)
 
-- **Problem**: _TBD — fill in once we pick our START Hack Munich challenge_
+- **Problem**: _TBD — fill in once we pick our CSEE Hack challenge_
 - **Solution (1–2 sentences)**: _TBD_
 - **Target User**: _TBD_
 - **Why It Wins (Judge Hook)**: _TBD_
@@ -34,4 +34,4 @@
 
 | Time | By | Direction Update / Alignment Note |
 | :--- | :--- | :--- |
-| Init | `aanjneya` | Initialized living goal & alignment file for START Hack Munich. |
+| Init | `aanjneya` | Initialized living goal & alignment file for CSEE Hack. |

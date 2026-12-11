@@ -6,7 +6,7 @@
 
 ## Now (Active Sprint)
 
-- [ ] Drop START Hack Munich challenge briefs & rubric into `challenge/`
+- [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
 - [ ] Fill in `.brain/GOAL.md` (Core Goal, Must-Have Scope, Non-Goals)
 - [ ] Define initial endpoints & types in `API_CONTRACT.ts` + mock payloads
 - [ ] Fill in `.brain/DESIGN_SYSTEM.md` and `.brain/DEMO_SCRIPT.md`
