@@ -644,6 +644,9 @@ export interface SupplierLinkRespondRequest {
  * Backend base URL in dev: http://localhost:8000
  */
 export const API_ROUTES = {
+  ATLAS: '/api/atlas',
+  IMPORT: '/api/atlas/import',
+  SOURCE: '/api/atlas/sources/:id',
   HEALTH: '/api/health', // GET -> HealthCheckResponse
   RUN: '/api/run', // POST RunRequest -> RunResult
   REPLAY: '/api/replay', // POST ?upto=N -> RunResult[]
@@ -679,3 +682,38 @@ export const API_ROUTES = {
   TRUTH: '/api/truth', // GET -> TruthTableInfo[] (clean data tables built by Watcher + Ingest, with row counts)
   TRUTH_ROWS: '/api/truth/:table', // GET ?limit=&q= -> rows of one data table (source = first file, last_source = file that changed it last)
 } as const;
+
+// GET /api/atlas • the current material, evidence and issue graph.
+// GET /api/atlas/sources/{id} • download the exact bytes of a version.
+// POST /api/atlas/import • multipart "files", including relative folder paths.
+export interface SourceVersion {
+  id: number; path: string; sha256: string; bytes: number; run_id: string; created_at: string;
+  state: 'mapped' | 'indexed' | 'review' | 'failed'; note: string; tables: string[];
+  links: string[]; mapping: Record<string,string>; excerpt: string;
+}
+export interface AssemblyPart {
+  id: string; name: string; category: string; rev: string; source: string;
+  suppliers: {id:string; name:string; share:number|null; days:number|null; source:string; note:string}[];
+  lots: {batch:string; quantity:number|null; as_of:string; source:string}[];
+  orders: {number:string; line:number|null; supplier:string; quantity:number|null; date:string|null; status:string;
+    source:string; confirmations: {quantity:number|null; date:string|null; source:string}[];
+    receipts: {quantity:number|null; date:string|null; source:string}[]}[];
+  inbound: {id:string; supplier:string; eta:string|null; status:string; source:string; orders:string[]}[];
+}
+export interface Assembly {
+  id:string; name:string; plan:number|null; source:string;
+  bom:{part:string; quantity:number; source:string}[];
+  forecast: null | (Forecast & {details:{as_of:string; days_of_cover:number; first_shortage_date:string;
+    parts:{part:string;on_hand:number;daily_demand:number;days_of_cover:number}[]}});
+}
+export interface Atlas {
+  customer:string; site:string; buyer:string; brand:string; offline:boolean;
+  products:Assembly[]; parts:AssemblyPart[]; sources:SourceVersion[]; issues:Issue[];
+  conflicts:{entity_id:string;field:string;value_a:string;value_b:string;source_a:string;source_b:string}[];
+  changes:FieldChange[]; counts:Record<string,number>; drafts:{issue_id:number;body:string}[];
+  activity:BuyerActivity[];
+}
+export interface ImportReport {
+  added:number; changed:number; skipped:number; status:'completed'|'partial'|'unchanged';
+  run_id?:string; review:string[]; failures?:ActionRun['failures'];
+}

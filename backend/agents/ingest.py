@@ -24,7 +24,7 @@ from typing import Any, Optional
 
 from sqlmodel import select
 
-from ..core import events, llm
+from ..core import events, llm, versions
 from ..core.coordinator import Event
 from ..core.models import (
     Alias, Document, EngineeringChange, InboxMessage, Issue, IssueKind, LaunchStatus, Material, OrderConfirmation, PurchaseOrder,
@@ -113,12 +113,28 @@ class IngestNormalizer(Agent):
         self._packed: list[tuple[dict, datetime, str]] = []  # applied after all files (launch status may come later)
         counts = {"rows_inserted": 0, "rows_updated": 0, "documents": 0}
         self._counts = counts
+        batch = {}
         for rel in files:
+            self._source = None
             try:
                 self._ingest_file(root, rel)
             except Exception as exc:  # one bad file must never stop the drop
                 self.log("error", f"{rel}: {type(exc).__name__}: {exc}", [{"path": rel}])
                 self._unmapped.append(rel)
+                if self._source:
+                    self._source.state, self._source.note = "failed", "Could not read this source"
+            if self._source:
+                if self._source.state != "failed":
+                    if rel in self._scans:
+                        self._source.state = "review"
+                        self._source.excerpt = versions.local_transcript(root / rel)
+                        self._source.note = "Verify local OCR" if self._source.excerpt else "Awaiting OCR"
+                    elif any(x.split("#")[0] == rel for x in self._unmapped):
+                        self._source.state, self._source.note = "review", "Unrecognized schema"
+                    elif set(self._source.tables) - {"documents"}:
+                        self._source.state = "mapped"
+                batch[rel] = self._source
+        versions.commit_versions(batch)
         for rel in p.get("removed", []):
             self.log("file_removed", f"{rel} was removed from the portal; its rows stay as history", [{"path": rel}])
         for counted, as_of, rel in sorted(self._packed, key=lambda x: x[1]):
@@ -127,7 +143,9 @@ class IngestNormalizer(Agent):
         self.log("drop_ingested", f"{len(files)} files: +{counts['rows_inserted']} rows, "
                  f"{counts['rows_updated']} rows updated, {counts['documents']} documents",
                  data={**counts, "tables": sorted(self._tables), "unmapped": len(self._unmapped)})
-        self.emit_truth_updated(self._results, files=files, tables=sorted(self._tables), data_root=str(root))
+        from ..core.config import get_settings
+        context_root = get_settings().data_root if files and all(f.startswith("imports/") for f in files) else root
+        self.emit_truth_updated(self._results, files=files, tables=sorted(self._tables), data_root=str(context_root))
 
     def _ingest_file(self, root: Path, rel: str) -> None:
         safe_rel(rel)
@@ -137,6 +155,7 @@ class IngestNormalizer(Agent):
             return
         ext = path.suffix.lower()
         data = path.read_bytes()
+        self._source = versions.capture(rel, data)
         if ext == ".csv":
             headers, rows, delim = read_csv(data)
             self._ingest_table(rel, headers, rows, delim)
@@ -201,6 +220,11 @@ class IngestNormalizer(Agent):
 
     def _ingest_json(self, rel: str, data: bytes) -> None:
         obj = json.loads(decode(data))
+        if isinstance(obj, list) and obj and all(isinstance(item, dict) for item in obj):
+            rows = [{k: "" if v is None else str(v) for k, v in flatten_json(item).items()} for item in obj]
+            headers = list(dict.fromkeys(k for row in rows for k in row))
+            self._ingest_table(rel, headers, rows, "")
+            return
         items = obj.get("items") if isinstance(obj, dict) else None
         if isinstance(items, list) and items and all(isinstance(i, dict) for i in items):
             for item in items:  # news-style feeds: one document per item
@@ -214,8 +238,31 @@ class IngestNormalizer(Agent):
         self._ingest_table(rel, headers, [{k: ("" if v is None else str(v)) for k, v in flat.items()}], "")
 
     def _ingest_table(self, rel: str, headers: list[str], rows: list[dict], delim: str, title: str = "") -> None:
+        self._source.excerpt += ("\n" if self._source.excerpt else "") + " | ".join(headers) + "\n" + "\n".join(
+            " | ".join(str(x) for x in row.values()) for row in rows)
         normed = {norm_header(h) for h in headers}
+        # Typed reference documents inform evidence search but never overwrite posted transactions.
+        references = {
+            "plan_stock": {"part", "erp_stock", "days_of_cover", "use_per_day"},
+            "planned_inbound": {"supplier", "part", "reference", "quantity", "etd", "eta"},
+            "price_notice": {"material", "new_price", "currency", "valid_from"},
+            "site": {"site_id", "operator", "city"},
+            "route": {"route_id", "origin", "destination", "transit_days"},
+            "port": {"locode", "mode", "country"},
+            "carrier": {"carrier_id", "name", "modes"},
+            "contact": {"name", "email", "department", "role"},
+        }
+        for kind, keys in references.items():
+            if keys <= normed:
+                columns = {h: norm_header(h) for h in headers}
+                records = [{columns[h]: row.get(h, "") for h in headers} for row in rows]
+                self._source.tables.append(kind)
+                self._source.mapping.update(columns)
+                self._store_document(rel, "", kind=kind, supplier_id=_supplier_of(rel),
+                                     extra={"headers": headers, "rows": records, "title": title})
+                return
         if {"field", "new"} <= normed:
+            self._source.tables.append("field_changes")
             self._apply_changeset(rel, headers, rows)
             return
         title_match = re.search(r"\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?", title or "")
@@ -225,6 +272,8 @@ class IngestNormalizer(Agent):
             self._store_document(rel, "", kind="table", extra={"headers": headers, "rows": rows[:500], "title": title})
             self._unmapped.append(rel)
             return
+        self._source.tables.append(mapping.target)
+        self._source.mapping.update(mapping.columns)
         target = TARGETS[mapping.target]
         file_supplier = _supplier_of(rel)
         as_of = parse_datetime(re.search(r"\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?", title).group(0)) if (
@@ -233,6 +282,7 @@ class IngestNormalizer(Agent):
         styles = self._decimal_styles(mapping, rows)
         po_context = self._po_context(mapping, rows) if target.model is PurchaseOrder else {}
         new_rows, links = [], []
+        sites = {lot.site for lot in all_rows(StockLot) if lot.site} if target.model is StockLot else set()
         counted: dict[str, float] = {}  # finished goods in a timestamped stock sheet = packed copies
         for i, raw in enumerate(rows):
             values, lists = self._convert(target, mapping, raw, styles)
@@ -249,12 +299,16 @@ class IngestNormalizer(Agent):
             if as_of and target.title_date_field and not values.get(target.title_date_field):
                 field_type = _base_type(target.model.model_fields[target.title_date_field].annotation)
                 values[target.title_date_field] = as_of.date() if field_type is date else as_of
+            if target.model is StockLot and not values.get("site") and len(sites) == 1:
+                values["site"] = next(iter(sites))
             if target.model is Shipment and values.get("status"):
                 values["status"] = STATUS_MAP.get(str(values["status"]).lower().strip(), values["status"])
             if target.model is PurchaseOrder:
                 self._normalize_po(values, po_context)
             key = tuple(values.get(k) for k in target.key)
-            if any(v in (None, "") for k, v in zip(target.key, key) if k in target.required):
+            if any(v in (None, "") for k, v in zip(target.key, key) if k in target.required) or (
+                    target.model is StockLot and values.get("quantity") is None):
+                self._unmapped.append(rel)
                 continue
             lookup = key + ((rel,) if target.key_includes_source else ())
             row_id = existing.get(lookup)
@@ -496,15 +550,18 @@ class IngestNormalizer(Agent):
 
     # --------------------------------------------------------- documents
     def _ingest_document(self, rel: str, text: str) -> None:
+        self._source.excerpt = text
         kind = classify(rel, text)
         supplier = _supplier_of(rel)
         if kind == "order_confirmation":
             parsed = parse_order_confirmation(text)
             if parsed:
+                self._source.tables.append("order_confirmations")
                 self._ingest_confirmation(rel, text, parsed, supplier)
                 return
         ecn_rows = parse_ecn_pdf(text)
         if ecn_rows:
+            self._source.tables.append("engineering_changes")
             self._ingest_ecn_rows(rel, ecn_rows)
         sha = hashlib.sha256(text.encode()).hexdigest()
         extra = {"facts": facts(text), "sha256": sha}
@@ -662,6 +719,10 @@ class IngestNormalizer(Agent):
 
     def _store_document(self, rel: str, text: str, *, kind: str, supplier_id: str = "", extra: dict | None = None,
                         published_at=None) -> None:
+        if getattr(self, "_source", None) and self._source.path == rel.split("#")[0]:
+            self._source.tables.append("documents")
+            if not self._source.excerpt:
+                self._source.excerpt = text
         extracted = extra or {}
         title = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")[:200]
         values = {"path": rel, "kind": kind, "supplier_id": supplier_id or "", "language": language(text),
@@ -766,14 +827,22 @@ class IngestNormalizer(Agent):
             why = "offline mode" if llm.is_mock() else "Claude was not reachable"
             self.raise_issue(
                 type="scans_unread", kind=IssueKind.HUMAN_CHECK, severity=2, key="scans",
-                summary=f"{len(self._scans)} scanned delivery notes stored but not read yet ({why})",
+                summary=f"{len(self._scans)} scans need verification ({why})",
                 reason="Receiving books what is on the paper, so a scan can hide a short or damaged delivery. "
                        "File names already link each scan to its delivery-note number; the content needs OCR.",
                 subject_type="drop", subject_id="scans",
                 impact={"note": f"{len(self._scans)} scans; quantities on paper not yet compared with goods receipts"},
                 suggested_actions=[{"type": "human_review", "owner": "human",
-                                    "label": "Switch to live mode (MOCK_MODE=false + API key) so Claude reads the scans"}],
+                                    "label": "Compare the original scans with posted receipts before accepting quantities"}],
                 evidence=[{"path": p} for p in self._scans[:20]], confidence=1.0)
+        # A corrected schema should clear the old review case, including on partial imports.
+        from ..core.models import SourceVersion
+        known = {x.path: x for x in sorted(all_rows(SourceVersion), key=lambda x: x.id)}
+        self._unmapped = [x.path for x in known.values() if x.note == "Unrecognized schema" or x.state == "failed"]
+        if not self._unmapped:
+            for finding in all_rows(Issue):
+                if finding.raised_by == self.name and finding.type == "unmapped_files" and finding.status != "resolved":
+                    self.resolve_issue(finding.id, "The latest versions have recognized schemas.")
         if self._unmapped:
             self.raise_issue(
                 type="unmapped_files", kind=IssueKind.HUMAN_CHECK, severity=1, key="unmapped",
@@ -782,7 +851,7 @@ class IngestNormalizer(Agent):
                        "(e.g. routes, ports, price lists).",
                 subject_type="drop", subject_id="unmapped",
                 suggested_actions=[{"type": "human_review", "owner": "human",
-                                    "label": "Check if any of these files matter for the launch"}],
+                                    "label": "Review the columns before using this source for planning"}],
                 evidence=[{"path": p} for p in self._unmapped[:30]], confidence=1.0)
         if self._unresolved:
             self.raise_issue(

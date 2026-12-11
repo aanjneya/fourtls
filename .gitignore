@@ -32,3 +32,6 @@ __pycache__/
 *.db
 *.log
 backend/data/
+frontend/test-results/
+frontend/playwright-report/
+*.db.sources/

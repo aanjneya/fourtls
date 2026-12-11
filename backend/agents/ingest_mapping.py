@@ -76,7 +76,7 @@ TARGETS: dict[str, Target] = {
         parent_id="parent|product", child_id="child|component", qty_per="quantity per|qty", valid_from="",
         valid_to="")),
     "products": Target(Product, ("product_id",), ("product_id", "name"), _syn(
-        product_id="", name="", product_line="", lifecycle="", launch_date="", weekly_plan_qty="plan_weekly_units|weekly plan",
+        product_id="product", name="", product_line="", lifecycle="", launch_date="", weekly_plan_qty="plan_weekly_units|weekly plan|pumps per week|units per week",
         day_one_qty="day one demand", std_cost_eur="standard cost", valid_from="sop_date")),
     "engineering_changes": Target(EngineeringChange, ("change_id",), ("change_id", "rev_new"), _syn(
         change_id="ecn", parent_id="", child_id="", action="", rev_old="", rev_new="", use_up_old_rev="use up",
@@ -226,9 +226,14 @@ def map_columns(headers: list[str], rows: list[dict], *, path: str, agent: str, 
                 has_title_date: bool = False) -> Mapping:
     fp = fingerprint(headers + (["<title-date>"] if has_title_date else []))
     with session() as s:
-        saved = s.exec(select(ColumnMapping).where(ColumnMapping.fingerprint == fp)).first()
-    if saved:
-        return Mapping(saved.target_table or None, dict(saved.mapping), dict(saved.options), saved.method,
+        saved = s.exec(select(ColumnMapping).where(ColumnMapping.fingerprint == fp).order_by(ColumnMapping.id.desc())).first()
+    if saved and not saved.target_table and not _score(headers, TARGETS["products"])[0]:
+        return Mapping(None, method=saved.method, fingerprint=fp, reused=True)
+    if saved and saved.target_table:
+        # Fingerprints ignore case and punctuation. Bind to the actual incoming column spellings.
+        normalized = {norm_header(k): v for k, v in saved.mapping.items()}
+        columns = {h: normalized[norm_header(h)] for h in headers if norm_header(h) in normalized}
+        return Mapping(saved.target_table, columns, _options(headers, rows, columns, delimiter), saved.method,
                        saved.score or 0, fp, reused=True)
 
     best: tuple[float, str, dict] = (0.0, "", {})

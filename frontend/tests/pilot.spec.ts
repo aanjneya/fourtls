@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test'
+
+test('exploded model → supplier graph → purchase order → evidence', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  const canvas = page.locator('canvas')
+  await expect(canvas).toBeVisible()
+  await page.getByText('Control board', { exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('CMP-ECP-001')
+  await page.getByLabel('Close', { exact: true }).click()
+  await page.getByText('Supply network').click()
+  await page.getByText('Boise Semi', { exact: true }).first().click()
+  await page.getByText('3D assembly').click()
+  await page.getByLabel('Choose product').selectOption('FG-ECP-HV')
+  await expect(page.locator('.metric')).toContainText('4,500')
+  await page.getByLabel('Choose product').selectOption('FG-ECP-48')
+  await page.getByText('Review recovery plan').click()
+  await page.getByText('Close gap', { exact: false }).click()
+  await expect(page.locator('.result')).toContainText('24,000 / 24,000')
+  await page.getByText('Supplier confirmation ·', { exact: false }).click()
+  await expect(page.getByRole('dialog')).toContainText('SHA-256')
+  await page.getByLabel('Back', { exact: true }).click()
+  await expect(page.getByLabel('Buyer draft')).toHaveValue(/SHP-2026-04287/)
+  await page.keyboard.press('Escape')
+  await page.getByLabel('Search all records').click()
+  await page.getByRole('searchbox').fill('4500318981')
+  await page.getByText('4500318981 / 1', { exact: false }).first().click()
+  await expect(page.getByRole('dialog')).toContainText('No posted receipt')
+  await page.keyboard.press('Escape')
+  await page.getByText('Data hub', { exact: true }).click()
+  await page.getByText('Conflicts ·', { exact: false }).click()
+  await expect(page.locator('.conflict').first()).toContainText('open_shipments.csv')
+  expect(errors).toEqual([])
+})
+
+test('drag a correction onto the page, update without refresh, deduplicate', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.metric')).toContainText('19,481')
+  async function drop() {
+    const transfer = await page.evaluateHandle(() => {
+      const dt = new DataTransfer()
+      const csv = 'snapshot_date,site,material_id,batch,quantity\n2026-12-12,PLT-HAM,CMP-ECP-009,TEST,36500\n'
+      dt.items.add(new File([csv], 'correction.csv', { type: 'text/csv' }))
+      return dt
+    })
+    await page.locator('main').dispatchEvent('drop', { dataTransfer: transfer })
+    await page.getByRole('button', { name: 'Import file', exact: true }).click()
+  }
+  await drop()
+  await expect(page.getByRole('status')).toContainText('Import complete')
+  await expect(page.getByRole('status')).toContainText('19,481 → 24,000 units')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.metric')).toContainText('24,000 / 24,000')
+  await drop()
+  await expect(page.getByRole('status')).toContainText('Already up to date')
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 390, height: 850 })
+  await expect(page.locator('nav')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})

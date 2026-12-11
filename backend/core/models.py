@@ -626,3 +626,20 @@ class AgentLog(SQLModel, table=True):
     detail: str = ""
     evidence: list = _json(list)
     data: dict = _json(dict)  # small structured payload (ids, counts, model, tokens)
+
+
+class SourceVersion(SQLModel, table=True):
+    """Immutable file version, alongside field_changes. Bytes live next to the local DB."""
+    __tablename__ = "source_versions"
+    id: int | None = Field(default=None, primary_key=True)
+    path: str = Field(index=True)
+    sha256: str = Field(index=True)
+    bytes: int
+    run_id: str = Field(index=True)
+    created_at: datetime = Field(default_factory=utcnow)
+    state: str
+    note: str = ""
+    tables: list = _json()
+    mapping: dict = _json(dict)
+    excerpt: str = ""
+    links: list = _json()

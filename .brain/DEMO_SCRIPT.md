@@ -1,17 +1,11 @@
-# Demo Script (2–3 Minutes)
+# LineGuard launch film
 
-> Write the exact judge demo flow early. Every feature we build should map directly to a beat below — cut anything that doesn't appear in the demo.
+**Opening, 0–10s** Show the pump coming apart. “A pump can pass every test and still miss its truck. This time, the missing part is the box.”
 
-## 1. The Hook (0:00 – 0:30)
-- **Problem**: _TBD_
-- **Opening visual**: _TBD_
+**Proof, 10–30s** Switch to the supply network and isolate the carton supplier. Open the ECP-48 recovery plan. Show what the buyer told us about checking a supplier PDF against the actual order item. Click through to the confirmation, then point to the absence of a posted receipt.
 
-## 2. Live Demo Flow (0:30 – 2:15)
-1. **Step 1**: _User action → what the judges see_
-2. **Step 2**: _Core AI / sponsor API magic moment_
-3. **Step 3**: _Tangible output / impact metric_
+**Decision, 30–50s** Model the number of usable cartons needed across all three products. Keep the scenario label visible. Show the buyer's draft for the named shipment. Explain why checking a delivery first can avoid a duplicate rush order.
 
-## 3. Backup Plan
-- **Layer 1 (Primary)**: Live deployed cloud URL from `main` (no single-laptop/HDMI failure point).
-- **Layer 2 (Wi-Fi / API drop)**: Flip `MOCK_MODE=true` instantly via runtime toggle (`?mock=1` or UI hotkey with subtle `MOCK` indicator badge).
-- **Layer 3 (Total fallback)**: Tag `demo-safe` on the last green `main` commit 60 min before submission + record a 60–90s backup screen recording.
+**Update, 50–65s** If a genuine new export is available, import it, show the effect and open the new evidence. If it is unavailable, show the actual conflict between ERP and the logistics spreadsheet. Keep rehearsal corrections out of the submission.
+
+**Close, 65–75s** “LineGuard gives factory buyers one place to verify what will actually arrive.” Proposed business model is a per-plant subscription for manufacturers whose supplier promises, inventory and receipts live in different systems. Show the brand and end on the assembly.

@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Assembly explorer, versioned file drops and evidence links (frontend/, backend/app/atlas.py, backend/core/atlas.py, API_CONTRACT.ts)
-
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
 - [ ] Fill in `.brain/GOAL.md` (Core Goal, Must-Have Scope, Non-Goals)
 - [ ] Define initial endpoints & types in `API_CONTRACT.ts` + mock payloads
@@ -18,6 +16,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Assembly explorer, versioned file drops and evidence links (frontend/, backend/app/atlas.py, backend/core/atlas.py, API_CONTRACT.ts)
 
 - [x] `@aanjneya` Initialize 4-person hackathon repo, `second-brain` skill, `AGENTS.md`, and symlinks
 - [x] `@aanjneya` Harden hackathon infra: 3-way `brain-push.sh`, `.githooks/pre-push`, `verify.sh`, `setup.sh`, `@AGENTS.md`, zero-intervention brain sync

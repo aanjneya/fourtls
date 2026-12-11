@@ -28,3 +28,7 @@
   2. Added `.githooks/pre-push` (fast-passes `.brain/` & `challenge/`, verifies code on `main`, blocks `.env` & >25MB, has `ALLOW_MAIN_PUSH=1` escape hatch), stack-agnostic `scripts/verify.sh`, and `scripts/setup.sh`.
   3. Replaced `CLAUDE.md` symlink with `@AGENTS.md`, added `.claude/settings.json` allowlist for zero-intervention brain sync, collapsed live docs to 3-file core + 3h staleness guard, and added 2–3h rolling merge cadence.
 - **Trade-offs**: `.githooks/pre-push` requires each teammate to run `./scripts/setup.sh <id>` once; Antigravity/Codex users click "Always allow `./scripts/brain-push.sh`" once for zero-prompt auto-sync.
+
+### LineGuard local workspace (shaurya)
+- Keep the team's FastAPI agents as the only supply-chain writer. The assembly and evidence views use a common read model in `backend/core/atlas.py`. The new `source_versions` table points to private, content-addressed files beside the local SQLite database.
+- Use `./scripts/lineguard.sh` to run a private offline pilot. The UI polls activity and refreshes after a change. The local folder watcher runs every 15 seconds. External API calls and email delivery are off.

@@ -707,3 +707,8 @@ def truth_rows(table: str, limit: int = 1000, q: Optional[str] = None) -> dict:
     for r in rows:
         r["last_source"] = last.get(r.get("id"), "")
     return ok(rows)
+
+
+from .atlas import router as atlas_router
+
+app.include_router(atlas_router)

@@ -20,3 +20,5 @@
 -->
 
 - _None yet — log high-ROI upgrades that boost our odds of winning CSEE Hack._
+
+- [x] A shared shipping carton limits all three pumps in the initial book-stock scenario. Check the order confirmation and the missing posted receipt before requesting more cartons. Stock coverage excludes quality releases, inbound and actual line capacity. Keep the distinction on screen.

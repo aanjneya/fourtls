@@ -15,6 +15,7 @@ from ..core.models import (
 )
 from ..core.parsing import parse_datetime
 from ..core.store import all_rows, session
+from ..core.versions import current_lots
 from .base import Agent, register
 from .planner_delivery import already_requested, review_key
 from .planner_forecast import simulate
@@ -127,15 +128,16 @@ class LaunchPlanner(Agent):
         boms = list(all_rows(BomLine))
         if not products or not boms:
             return False
-        stock_lots = list(all_rows(StockLot))
+        stock_lots = current_lots(all_rows(StockLot))
         latest_snap = max((s.snapshot_date for s in stock_lots if s.snapshot_date), default=date.today())
         stock_by_part: dict[str, int] = defaultdict(int)
-        safety_by_part: dict[str, int] = defaultdict(int)
+        evidence = defaultdict(set)
+        embedded = {x.component_id for x in all_rows(SupplierPartMap)
+                    if "not ordered" in x.note.lower() and "fitted" in x.note.lower()}
         for lot in stock_lots:
-            if lot.snapshot_date == latest_snap:
-                stock_by_part[lot.material_id] += int(lot.quantity or 0)
-                safety_by_part[lot.material_id] = max(safety_by_part[lot.material_id], int(lot.safety_stock or 0))
-
+            if lot.quantity is not None:
+                stock_by_part[lot.material_id] += int(lot.quantity)
+                evidence[lot.material_id].add(lot.source)
         bom_by_parent: dict[str, list[BomLine]] = defaultdict(list)
         total_weekly_demand: dict[str, float] = defaultdict(float)
         for line in boms:
@@ -148,31 +150,44 @@ class LaunchPlanner(Agent):
         horizon_dt = datetime.combine(latest_snap + timedelta(days=7), datetime.min.time(), tzinfo=timezone.utc)
         changed = []
         pending_issues: list[dict] = []
+        active = set()
         with session() as s:
             for prod in products:
                 pid = prod.product_id
                 weekly_units = int(prod.weekly_plan_qty or 0)
                 part_rows = []
+                missing = []
                 min_cover = float("inf")
                 limiting_part = ""
                 for line in bom_by_parent.get(pid, []):
                     cid = line.child_id
                     on_hand = stock_by_part.get(cid, 0)
-                    # Skip non-stocked sub-components (0 stock & 0 safety stock, e.g., embedded magnet segments)
-                    if on_hand == 0 and safety_by_part.get(cid, 0) == 0:
+                    if cid in embedded:
+                        continue
+                    if cid not in stock_by_part:
+                        missing.append(cid)
                         continue
                     daily_use = total_weekly_demand.get(cid, 0.0) / 5.0
-                    doc = round(on_hand / daily_use, 1) if daily_use > 0 else 999.0
-                    part_rows.append({"part": cid, "on_hand": on_hand, "daily_demand": round(daily_use, 1), "days_of_cover": doc})
+                    doc = on_hand / daily_use if daily_use > 0 else 999.0
+                    part_rows.append({"part": cid, "on_hand": on_hand, "daily_demand": round(daily_use, 1), "days_of_cover": round(doc, 2)})
                     if doc < min_cover:
                         min_cover = doc
                         limiting_part = cid
-                if min_cover == float("inf"):
-                    min_cover = 0.0
+                if not part_rows or missing:
+                    # Do not publish a precise forecast when stock evidence is incomplete.
+                    self.log("awaiting_stock", f"{pid} missing stock evidence for {missing}")
+                    continue
                 cover_ratio = min(1.0, min_cover / horizon_days) if horizon_days > 0 else 1.0
                 projected = int(round(weekly_units * cover_ratio))
                 shortfall = max(0, weekly_units - projected)
-                first_shortage = (latest_snap + timedelta(days=int(min_cover))).isoformat() if min_cover < 14 else ""
+                # End-of-day inventory. Count only the following production weekdays.
+                day, remaining = latest_snap, int(min_cover) + 1
+                while shortfall and remaining:
+                    day += timedelta(days=1)
+                    remaining -= int(day.weekday() < 5)
+                first_shortage = day.isoformat() if shortfall else ""
+                if shortfall:
+                    active.add((pid, limiting_part))
                 forecast = Forecast(
                     product_id=pid,
                     edition=prod.name or pid,
@@ -184,7 +199,7 @@ class LaunchPlanner(Agent):
                     details={
                         "mode": "steady_state",
                         "as_of": latest_snap.isoformat(),
-                        "days_of_cover": min_cover,
+                        "days_of_cover": round(min_cover, 2),
                         "first_shortage_date": first_shortage,
                         "recovery_state": "open" if shortfall > 0 else "covered",
                         "parts": sorted(part_rows, key=lambda x: x["days_of_cover"]),
@@ -223,8 +238,13 @@ class LaunchPlanner(Agent):
                 reason="Continuous production Days-of-Cover falls below 5-day weekly build plan.",
                 impact={"product_id": item["pid"], "copies_at_risk": item["shortfall"], "note": f"days_of_cover={item['min_cover']}, first_shortage={item['first_shortage']}"},
                 suggested_actions=[{"type": "human_review", "owner": "buyer", "label": "Open recovery case & draft supplier inquiry"}],
-                evidence=[{"path": "acme/erp/stock_snapshot.csv", "locator": item["limiting_part"]}],
+                evidence=[{"path": path, "locator": item["limiting_part"]}
+                          for path in sorted(evidence[item["limiting_part"]])],
             )
+        for issue in all_rows(Issue):
+            if (issue.raised_by == self.name and issue.type == "forecast_exposure"
+                    and issue.status != "resolved" and (issue.product_id, issue.part_id) not in active):
+                self.resolve_issue(issue.id, "Superseded by the latest book-stock scenario.")
         if changed:
             self.log("forecast", f"Recomputed steady-state Days-of-Cover for {len(products)} products",
                      data={"forecast_ids": changed, "mode": "steady_state"})
