@@ -1,0 +1,5 @@
+component_id,description,category,share,unit_price,currency,lead_time_days,moq,primary,note
+CMP-ECP-003,Impeller (PPS GF40),Motor Parts,0.6,6.09,CNY,70,5000,Y,
+CMP-ECP-005,Pump Housing (die-cast aluminium),Castings,1.0,21.01,CNY,70,5000,Y,
+CMP-ECP-006,Mounting Bracket (die-cast aluminium),Castings,1.0,3.33,CNY,70,10000,Y,
+CMP-ECP-007,HV Pump Housing with Cooling Jacket (die-cast aluminium),Castings,0.8,83.31,CNY,77,500,Y,

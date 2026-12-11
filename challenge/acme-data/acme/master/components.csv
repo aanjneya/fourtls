@@ -1,0 +1,13 @@
+component_id,description,category,uom,abc_class,critical,drawing_rev
+CMP-ECP-001,Motor Control Board MCB-48 (ECP-48 / ECP-HV),Electronics,PC,A,Y,A
+CMP-ECP-002,Motor Control Board MCB-12 (ECP-12),Electronics,PC,B,N,A
+CMP-ECP-003,Impeller (PPS GF40),Motor Parts,PC,B,Y,C
+CMP-ECP-004,Rotor Assembly with Magnets,Motor Parts,PC,A,Y,A
+CMP-ECP-005,Pump Housing (die-cast aluminium),Castings,PC,A,N,A
+CMP-ECP-006,Mounting Bracket (die-cast aluminium),Castings,PC,C,N,A
+CMP-ECP-007,HV Pump Housing with Cooling Jacket (die-cast aluminium),Castings,PC,B,N,A
+CMP-ECP-008,"Type Label (PET, laser-markable)",Packaging & Print,PC,C,N,A
+CMP-ECP-009,Shipping Carton with Insert,Packaging & Print,PC,B,N,A
+CMP-ECP-010,Installation Leaflet (12 languages),Packaging & Print,PC,C,N,A
+CMP-ECP-011,HV Warning Label Set (orange),Packaging & Print,PC,C,N,B
+CMP-MAG-005,NdFeB Magnet Segment N42SH (rotor),Magnets,PC,C,N,A

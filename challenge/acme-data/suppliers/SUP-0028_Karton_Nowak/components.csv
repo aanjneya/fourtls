@@ -1,0 +1,5 @@
+component_id,description,category,share,unit_price,currency,lead_time_days,moq,primary,note
+CMP-ECP-008,"Type Label (PET, laser-markable)",Packaging & Print,1.0,0.03,EUR,21,20000,Y,
+CMP-ECP-009,Shipping Carton with Insert,Packaging & Print,1.0,0.42,EUR,21,5000,Y,
+CMP-ECP-010,Installation Leaflet (12 languages),Packaging & Print,1.0,0.06,EUR,21,20000,Y,
+CMP-ECP-011,HV Warning Label Set (orange),Packaging & Print,1.0,0.22,EUR,21,2000,Y,

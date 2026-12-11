@@ -1,0 +1,4 @@
+component_id,description,category,share,unit_price,currency,lead_time_days,moq,primary,note
+CMP-ECP-003,Impeller (PPS GF40),Motor Parts,0.4,5.72,CNY,56,5000,N,
+CMP-ECP-004,Rotor Assembly with Magnets,Motor Parts,1.0,24.63,CNY,63,5000,Y,
+CMP-MAG-005,NdFeB Magnet Segment N42SH (rotor),Magnets,1.0,0.0,CNY,63,0,Y,"fitted by supplier into CMP-ECP-004; not ordered, received or stocked separately"
