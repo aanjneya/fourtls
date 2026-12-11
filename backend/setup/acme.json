@@ -1,0 +1,43 @@
+{
+  "product_name": "LineGuard",
+  "customer": "Acme Corporation GmbH",
+  "source": "PP-07 Approval Policy v3.2 + Acme stakeholder interviews (11 Dec 2026)",
+  "demo_buyer": "Felix Brunner",
+  "site": "PLT-HAM",
+  "timezone": "Europe/Berlin",
+  "currency": "EUR",
+  "autonomy": {
+    "mode": "control",
+    "auto_execute_below_eur": 0,
+    "note": "Read-only SAP pilot (ACME-08): every supplier message or PO proposal requires buyer approval."
+  },
+  "approval_matrix": [
+    {"below_eur": 50000, "approvers": ["Buyer"]},
+    {"below_eur": 500000, "approvers": ["Category Lead"]},
+    {"below_eur": 2000000, "approvers": ["Head of Procurement"]},
+    {"below_eur": 5000000, "approvers": ["Chief Procurement Officer"]},
+    {"below_eur": null, "approvers": ["Chief Procurement Officer", "Chief Financial Officer"]}
+  ],
+  "air_freight_monthly_limit_eur": 200000,
+  "vacant_roles": [
+    "Category Lead Castings"
+  ],
+  "risk_circuit_breakers": {
+    "grade_5": {
+      "force_human_approval": true,
+      "freeze_new_auto_pos": false,
+      "qc_inspection": "100%_AQL",
+      "share_cap_pct": 50,
+      "escalate_approver_tiers": 0,
+      "label": "Grade B (5/6) — Control Lock + 100% Dock QC"
+    },
+    "grade_6": {
+      "force_human_approval": true,
+      "freeze_new_auto_pos": true,
+      "qc_inspection": "100%_AQL_QUARANTINE",
+      "share_cap_pct": 0,
+      "escalate_approver_tiers": 1,
+      "label": "Grade CCC (6/6) — Auto-PO Frozen + Share Shift + Executive Escalation"
+    }
+  }
+}

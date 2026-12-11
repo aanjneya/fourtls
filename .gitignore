@@ -31,3 +31,4 @@ __pycache__/
 *.sqlite
 *.db
 *.log
+backend/data/
