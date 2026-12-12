@@ -19,7 +19,8 @@ def _best(paths):
                 grades.get(row.risk_rating, 7),
                 row.net_12m_eur is None, -(row.net_12m_eur or 0), row.path != "dual_source_70_30",
                 row.part_id, row.alternative_id)
-    return min((p for p in paths if p.path != "hold_renegotiate" and p.alternative_id),
+    return min((p for p in paths if p.path != "hold_renegotiate" and p.alternative_id
+                and (p.details.get("annual_units_moved") is None or p.details["annual_units_moved"] > 0)),
                key=rank, default=None)
 
 
@@ -62,15 +63,13 @@ def prepare_brief(supplier_id):
         affected = set(notice["prices"]) if notice else {a.part_id for a in audits if a.part_id}
         candidate = _best([p for p in paths if not affected or p.part_id in affected])
         part = candidate.part_id if candidate else min(affected, default="")
-        orders = for_supplier(m.PurchaseOrder)
+        orders = for_supplier(m.PurchaseOrder).where(m.PurchaseOrder.status.not_in(["cancelled", "canceled"]))
         if part:
             orders = orders.where(m.PurchaseOrder.material_id == part)
-        orders = db.exec(orders.order_by(m.PurchaseOrder.order_date.desc(), m.PurchaseOrder.id.desc()).limit(3)).all()
+        orders = db.exec(orders.order_by(m.PurchaseOrder.order_date.desc(), m.PurchaseOrder.id.desc())).all()
         if not part and orders:
             part = orders[0].material_id
             orders = [o for o in orders if o.material_id == part]
-        term = db.exec(for_supplier(m.ContractTerm).where(m.ContractTerm.part_id == part)
-                       .order_by(m.ContractTerm.effective_from.desc(), m.ContractTerm.key)).first()
         relevant = [a for a in audits if a.part_id in ("", part)]
         # Lead with the latest open item for each distinct concern.
         relevant.sort(key=lambda a: a.po_number, reverse=True)
@@ -80,7 +79,20 @@ def prepare_brief(supplier_id):
         for finding in relevant:
             by_kind.setdefault(finding.kind, finding)
         findings = list(by_kind.values())[:3]
-        focus = next((o for o in orders if o.status in {"open", "confirmed"}), None)
+        open_lines = [o for o in orders if o.status in {"open", "confirmed", "partially_delivered"}]
+        linked = {(a.po_number, a.po_line) for a in relevant if not notice or a.kind == "unilateral_notice"}
+        focus = next((o for o in open_lines if (o.po_number, o.po_line) in linked), None)
+        if not focus and not notice and not relevant:
+            focus = next(iter(open_lines), None)
+        if focus:
+            orders = [focus] + [o for o in orders if o.id != focus.id]
+        orders = orders[:3]
+        # An expiry or conflicting agreement is a review item, never a current price.
+        effective = orders[0].order_date if orders else None
+        terms = db.exec(for_supplier(m.ContractTerm).where(m.ContractTerm.part_id == part)).all()
+        active = [t for t in terms if effective and t.effective_from and t.effective_to
+                  and t.effective_from <= effective <= t.effective_to]
+        term = active[0] if len(active) == 1 else None
         blockers = candidate.details.get("blockers", []) if candidate else []
         advice = ("Request a volume and route check before using this alternative." if candidate else
                   "Obtain a comparable written quote before proposing a switch.")
@@ -92,7 +104,7 @@ def prepare_brief(supplier_id):
             advice += " Avoid: " + contact.avoid_strategies[-1]
         return dict(
             supplier_id=supplier_id, supplier=supplier.name, part_id=part, profile=profile, contact=contact,
-            agreement=term, audits=findings, audit_count=len(relevant), batna=candidate,
+            agreement=term, agreement_as_of=effective, audits=findings, audit_count=len(relevant), batna=candidate,
             alternative_status=("unavailable" if not candidate else "blocked" if blockers else "requires_quote"),
             strategy=advice,
             price_history=[dict(po_number=o.po_number, po_line=o.po_line, date=o.order_date,

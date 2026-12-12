@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import timedelta
 from decimal import Decimal
 
 from sqlmodel import select
@@ -67,7 +68,7 @@ def _risk(sid, profiles, grades):
     return risk
 
 
-def _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, sources):
+def _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, sources, as_of):
     sid, part = inc.supplier_id, inc.component_id
     vendor = vendors.get(sid)
     alt = vendors.get(other.supplier_id) if other else None
@@ -80,7 +81,10 @@ def _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, sourc
     current = other.share if other else 0
     for path in SCENARIOS:
         hold, dual = path == "hold_renegotiate", path == "dual_source_70_30"
-        target = current if hold else (.30 if dual else 1.0)
+        # Promote a 30–69% alternate to 70%. Never shift volume back to a
+        # price-hiking incumbent when the alternate is already the larger source.
+        dual_share = .30 if current is None or current < .30 else max(.70, current)
+        target = current if hold else (dual_share if dual else 1.0)
         costs, details = _economics(path, inc, other, volume, current, target)
         gates = []
         delta = 0 if hold else None
@@ -102,16 +106,22 @@ def _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, sourc
                 gates.append("No mapped alternative. Obtain a qualified quote before claiming savings.")
             elif not qualified:
                 gates.append("Conditional or unverified release. Verify dates and written approval before placing orders.")
+            elif alt.qualification_valid_until and alt.qualification_valid_until < as_of + timedelta(weeks=SCENARIOS[path][0][1]):
+                gates.append("Release expires before cutover. Verify written renewal.")
             if not separate:
                 gates.append("Independent geography unverified. Check shared origin and shipping ports.")
             else:
                 pros.append("Different supplier countries. Verify actual origin ports and common routes.")
-            if floor and not dual:
-                gates.append(f"Full exit conflicts with the allocation memo's {floor}% floor. Obtain an exception.")
+            if floor is not None:
+                milestones.insert(-1, "Get written capacity and Head of Procurement approval for the allocation.")
+                if round(100 * min(target, 1-target)) < floor:
+                    gates.append(f"Allocation conflicts with the memo's {floor}% floor. Obtain an exception.")
             if other and (not inc.currency or not other.currency or inc.currency != other.currency):
                 gates.append("Different currencies. Request Finance and Dr. Maren Vogt review before comparison.")
-            if dual and current is not None and current >= .30:
-                cons.append("The alternate already has at least 30%. This split adds no diversification.")
+            if current is None:
+                gates.append("Verify current share before reallocating volume.")
+            elif target <= current:
+                gates.append("The alternate already has this share. No additional volume moves.")
             if other and other.lead_time_days is not None and inc.lead_time_days is not None:
                 delta = other.lead_time_days - inc.lead_time_days
             risk = initial * (1-target) + alternative_risk * target + (5 if dual else 15)
@@ -120,7 +130,7 @@ def _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, sourc
             if not qualified:
                 risk = max(risk, 80)
             cons.extend(gates)
-        details.update(triggers=triggers, sources=sources, country=country,
+        details.update(as_of=as_of.isoformat(), triggers=triggers, sources=sources, country=country,
                        alternative_country=alt.country if alt else "", independent_country=separate,
                        qualification=alt.qualification_status if alt else None, blockers=gates,
                        rfq_countries=[] if separate or hold else [c for c in SAFE_CANDIDATE_COUNTRIES if c != country],
@@ -142,9 +152,13 @@ def build_paths(db):
     for link in latest_by(rows(m.SupplierPartMap), "component_id", "supplier_id"):
         if "not ordered" not in link.note.lower():
             mapping[link.component_id].append(link)
+    as_of = db.exec(select(m.PurchaseOrder.order_date).order_by(m.PurchaseOrder.order_date.desc())).first()
+    as_of = as_of or m.utcnow().date()
     plans = {p.product_id: p.weekly_plan_qty for p in latest_by(rows(m.Product), "product_id")}
     demand = defaultdict(float)
     for line in latest_by(rows(m.BomLine), "parent_id", "child_id"):
+        if (line.valid_from and line.valid_from > as_of) or (line.valid_to and line.valid_to < as_of):
+            continue
         demand[line.child_id] += line.qty_per * (plans.get(line.parent_id) or 0)
     parts = {p.component_id: {"name": p.description} for p in rows(m.Material)}
     docs = latest_by(rows(m.Document), "path")
@@ -188,7 +202,7 @@ def build_paths(db):
         if memo and part in memo["volumes"]:
             volume, floor = memo["volumes"][part], memo["floor"]
             sources.append(memo["memo"])
-        yield from _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, list(filter(None, sources)))
+        yield from _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, list(filter(None, sources)), as_of)
 
 
 @register

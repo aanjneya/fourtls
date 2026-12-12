@@ -57,7 +57,10 @@ def test_real_sourcing_paths():
             return {p["path"]: p for p in data}
         carton = for_part("CMP-ECP-009")["dual_source_70_30"]
         assert not carton["alternative_id"] and carton["annual_savings_eur"] is None
-        impeller = for_part("CMP-ECP-003")["full_switch"]
+        cases = for_part("CMP-ECP-003")
+        assert cases["dual_source_70_30"]["details"]["target_alternative_share"] == .70
+        assert cases["dual_source_70_30"]["details"]["annual_units_moved"] > 0
+        impeller = cases["full_switch"]
         assert impeller["alternative_id"] == "SUP-0029" and not impeller["details"]["independent_country"]
         assert impeller["details"]["annual_savings_native"] > 0
         assert impeller["annual_savings_eur"] is None
