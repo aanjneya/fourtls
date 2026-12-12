@@ -11,6 +11,8 @@
 - [ ] Define initial endpoints & types in `API_CONTRACT.ts` + mock payloads
 - [ ] Fill in `.brain/DESIGN_SYSTEM.md` and `.brain/DEMO_SCRIPT.md`
 
+- [~] @shaurya One negotiation test covering alternatives, competing volume, evidence and deadlines (backend/agents/negotiation.py, backend/app/atlas.py, frontend/src/negotiation/, frontend/src/Overview.tsx, API_CONTRACT.ts)
+
 ## Next
 
 - [ ] _Add vertical slices here once the challenge is chosen_
