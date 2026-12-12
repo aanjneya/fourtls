@@ -4,6 +4,7 @@ import { Title, Modal } from './UI'
 import { productApi } from './product-data.mjs'
 import { FindingCards, findingsFor, readable, supplierActionable } from './ProductFindings'
 import { AgentAssignment } from './AgentAssignment'
+import { LoadError, WorkspaceLoading } from './LoadingState'
 
 export function ConnectedNetwork(props) {
   const [atlas, setAtlas] = useState(null)
@@ -23,8 +24,9 @@ export function ConnectedNetwork(props) {
     const timer = setInterval(load, 15000)
     return () => { request.abort(); clearInterval(timer) }
   }, [version])
-  if (!atlas) return <section className="panel section"><h2>Supplier network</h2>
-    <p>{error || 'Loading supply risks…'}</p><button className="secondary" onClick={() => refresh(version + 1)}>Retry</button></section>
+  if (!atlas) return error
+    ? <LoadError title="Supplier risks unavailable" message={error} retry={() => { setError(''); refresh(version + 1) }} />
+    : <WorkspaceLoading page="home" heading={!props.embedded} listOnly={props.listOnly} />
   const risks = atlas.parts.flatMap((part) => findingsFor({
     part, issues: atlas.issues.filter((issue) => issue.part_id === part.id && issue.status !== 'resolved'),
   }).map((row) => ({ ...row, part, supplierId: atlas.issues.find((issue) => issue.id === row.issueId)?.supplier_id })))

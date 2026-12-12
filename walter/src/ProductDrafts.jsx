@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fmtDate } from './logic.mjs'
 import { openOrder, productApi } from './product-data.mjs'
+import { Loading, LoadingRows } from './LoadingState'
 
 export function ProductDrafts({ atlas, part, initial, onChange }) {
   const [supplier, setSupplier] = useState(part.suppliers[0].id)
@@ -12,7 +13,7 @@ export function ProductDrafts({ atlas, part, initial, onChange }) {
   const [buyer, setBuyer] = useState(atlas.buyer || '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [replies, setReplies] = useState([])
+  const [replies, setReplies] = useState(null)
   const [replyError, setReplyError] = useState('')
   const draft = drafts.find((row) => row.id === selected)
   const text = edit ?? draft?.body ?? ''
@@ -22,7 +23,7 @@ export function ProductDrafts({ atlas, part, initial, onChange }) {
     if (!selected) return
     const request = new AbortController()
     productApi('inbox?outbox_id=' + selected, { signal: request.signal })
-      .then(setReplies)
+      .then((rows) => { if (!request.signal.aborted) { setReplies(rows); setReplyError('') } })
       .catch((failure) => {
         if (!request.signal.aborted) setReplyError(failure.message)
       })
@@ -32,7 +33,7 @@ export function ProductDrafts({ atlas, part, initial, onChange }) {
   function choose(id) {
     select(id)
     setEdit(null)
-    setReplies([])
+    setReplies(null)
     setReplyError('')
   }
 
@@ -108,9 +109,10 @@ export function ProductDrafts({ atlas, part, initial, onChange }) {
       </div>
       {replyError && <p role="status">{replyError}</p>}
       <h3>Supplier replies</h3>
-      {replies.length ? replies.map((reply) => <div className="productFact" key={reply.id}>
+      {replies?.length ? replies.map((reply) => <div className="productFact" key={reply.id}>
         <b>{reply.subject} · {fmtDate(reply.received_at, true)}</b><p className="multiline">{reply.body_en || reply.body}</p>
-      </div>) : !replyError && <p>No linked supplier replies.</p>}
+      </div>) : !replyError && (replies ? <p>No linked supplier replies.</p>
+        : <Loading label="Loading supplier replies"><LoadingRows count={2} /></Loading>)}
     </>}
   </>
 }

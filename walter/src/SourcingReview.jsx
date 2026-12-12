@@ -4,6 +4,7 @@ import { Title } from './UI'
 import { productApi } from './product-data.mjs'
 import { readable } from './ProductFindings'
 import { fmtDate, money } from './logic.mjs'
+import { AssessmentLoading, LoadError, Loading, LoadingRows, WorkspaceLoading } from './LoadingState'
 
 const agentNames = {
   contract_guard: 'Contract Guard', profiler: 'Supplier Profiler', sourcing_paths: 'Sourcing Scout',
@@ -182,10 +183,9 @@ export function SourcingReview({ view, remember }) {
   const part = active?.part
   return <>
     <Title sub="Decide where to buy, when to shift volume, and what to verify first.">Supplier recommendations</Title>
-    {!records && <section className="panel section" aria-live="polite">
-      <p>{error || 'Loading recommendations…'}</p>
-      {error && <button className="secondary" onClick={() => { setError(''); retry(version + 1) }}>Retry</button>}
-    </section>}
+    {!records && (error ? <LoadError title="Supplier recommendations unavailable" message={error}
+      retry={() => { setError(''); retry(version + 1) }} />
+      : <WorkspaceLoading page="paths" heading={false} assessment={selected?.startsWith('CMP-')} />)}
     {scan?.state === 'stale' && <p role="status">Showing the last completed sourcing scan.</p>}
     {records && !queue.length && <section className="panel section"><p>
       {scan.state === 'pending' ? 'The first sourcing scan is pending.' : 'No sourcing actions need attention.'}
@@ -299,11 +299,12 @@ function PartReview({ atlas, part, needsBackup }) {
     findings.push(finding)
     byAgent.set(finding.agent, findings)
   }
+  if (!report) return error ? <LoadError title="Assessment unavailable" message={error}
+    retry={() => { setError(''); setActivityError(''); retry(version + 1) }} /> : <AssessmentLoading />
   return <div className="sourcingReview">
     <section className="panel section sourcingRecommendation" aria-live="polite">
       <div className="eyebrow">{showScout ? 'Backup supplier search' : 'Supplier switch'}</div>
-      <h2>{!report ? (error ? 'Assessment unavailable' : 'Assessing ' + part.name) : switchTitle}</h2>
-      {error && <><p>{error}</p><button className="secondary" onClick={() => { setError(''); setActivityError(''); retry(version + 1) }}>Retry</button></>}
+      <h2>{switchTitle}</h2>
       {report && <>
         {destination && <div className="sourcingSwitchMove">
           <strong>{units(change.units_moved)} units per year</strong>
@@ -363,6 +364,7 @@ function PartReview({ atlas, part, needsBackup }) {
         <section className="panel section">
           <h3>What agents found</h3>
           {activityError && <p role="status">{activityError}</p>}
+          {!activity && !activityError && <Loading label="Loading agent evidence"><LoadingRows /></Loading>}
           {activity && !activity.findings.length && <p>No agent findings are recorded for this part.</p>}
           {[...byAgent].map(([agent, findings]) => <details className="sourcingAgentFinding sourcingAgentGroup" key={agent}>
             <summary>

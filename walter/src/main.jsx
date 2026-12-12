@@ -44,6 +44,7 @@ import acmeLogo from './branding/acme.png'
 import { Profiles } from './Profiles'
 import { Suppliers } from './Suppliers'
 import World from './World'
+import { LoadError, WorkspaceLoading } from './LoadingState'
 import { Desk } from './Desk'
 import { Lab } from './Lab'
 import { Sourcing } from './Sourcing'
@@ -612,18 +613,6 @@ function Shell() {
     }, hasActiveOrders ? 2500 : 12000)
     return () => clearInterval(timer)
   }, [offline, demo, hasActiveOrders])
-  if (!data)
-    return (
-      <div className="loading">
-        <Sign />
-        <strong>{err || 'Opening Walter…'}</strong>
-        {err && (
-          <button className="secondary" onClick={() => reload()}>
-            Retry
-          </button>
-        )}
-      </div>
-    )
   const context = {
     remember,
     focusTarget: tour[step]?.[2],
@@ -733,7 +722,10 @@ function Shell() {
           if (demo) setPaused(true)
         }}
       >
-        {demo && tour[step][2] === 'close' ? <WalterIntro data={data} selected={s} /> : (
+        {!data ? (err ? <LoadError title="Workspace unavailable" message={err}
+          retry={() => { setErr(''); reload() }} />
+          : <WorkspaceLoading page={page} assessment={view?.startsWith('CMP-')} />)
+          : demo && tour[step][2] === 'close' ? <WalterIntro data={data} selected={s} /> : (
           <View {...context} section={page} />
         )}
       </main>

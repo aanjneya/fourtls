@@ -3,6 +3,7 @@ import { Info } from 'lucide-react'
 import { Modal } from './UI'
 import { productApi } from './product-data.mjs'
 import { fmtDate } from './logic.mjs'
+import { LoadError, PerformanceLoading, Skeleton, WorkspaceLoading } from './LoadingState'
 
 const tabs = [
   ['profile', 'Performance'],
@@ -115,10 +116,10 @@ export function ConnectedSupplierProfiles({ s, select, view, go }) {
       .catch(() => { if (!request.signal.aborted) setScoresError(true) })
     return () => request.abort()
   }, [version])
-  if (!atlas) return <section className="panel section" aria-live="polite">
-    <p>{error || 'Loading suppliers…'}</p>
-    {error && <button className="secondary" onClick={() => { setError(''); refresh(version + 1) }}>Retry</button>}
-  </section>
+  if (!atlas) return error
+    ? <LoadError title="Supplier profiles unavailable" message={error}
+      retry={() => { setError(''); setScoresError(false); refresh(version + 1) }} />
+    : <WorkspaceLoading page="profiles" heading={false} />
   const vendor = atlas.vendors.find((row) => row.id === selectedId) || atlas.vendors[0]
   if (!vendor) return <p>No suppliers have been indexed.</p>
   const rankedVendors = [...atlas.vendors].sort((a, b) =>
@@ -126,7 +127,7 @@ export function ConnectedSupplierProfiles({ s, select, view, go }) {
   return <div className="supplierCombinedLayout">
     <aside className="panel supplierPicker" aria-label="Suppliers">
       <small className="supplierRankingLabel">
-        {scoresError ? 'Reliability scores unavailable' : scores ? 'Ranked by reliability' : 'Loading reliability scores…'}
+        {scoresError ? 'Reliability scores unavailable' : scores ? 'Ranked by reliability' : 'Suppliers'}
       </small>
       {rankedVendors.map((row) => <button key={row.id}
         className={row.id === vendor.id ? 'selectedSupplier' : ''} aria-pressed={row.id === vendor.id}
@@ -137,6 +138,7 @@ export function ConnectedSupplierProfiles({ s, select, view, go }) {
           title={scores.get(row.id) == null ? 'No reliability score' : 'Reliability out of 100'}>
           {scores.get(row.id)?.toFixed(1) ?? '—'}
         </span>}
+        {!scores && !scoresError && <Skeleton width={34} height={19} />}
       </button>)}
     </aside>
     <SupplierDetails key={vendor.id} {...{ atlas, vendor, view, go }} />
@@ -192,7 +194,7 @@ function SupplierDetails({ atlas, vendor, view, go }) {
           aria-pressed={tab === id} onClick={() => go('profiles', id)}>{label}</button>)}
       </nav>
     </section>
-    {tab === 'profile' && <div className="supplierScorecards">
+    {tab === 'profile' && (!results ? <PerformanceLoading /> : <div className="supplierScorecards">
       <section className="panel section supplierRiskCard">
         <h3>Supply risk</h3>
         <div className="supplierRiskHeadline">
@@ -220,7 +222,6 @@ function SupplierDetails({ atlas, vendor, view, go }) {
       </section>
       <section className="panel section supplierPerformanceCard">
       <h3>Delivery performance</h3>
-      {!results && <p role="status">Loading performance and risk…</p>}
       {profile?.reason && <p role="status">{profile.reason.message}</p>}
       {metrics && <>
         <div className="supplierDeliveryHeadline">
@@ -252,7 +253,7 @@ function SupplierDetails({ atlas, vendor, view, go }) {
         </Modal>}
       </>}
       </section>
-    </div>}
+    </div>)}
     {tab === 'lines' && <section className="panel section">
       <h3>Orders with posted receipts</h3>
       {!history.length && <p>No posted receipts are linked to this supplier’s purchase orders.</p>}

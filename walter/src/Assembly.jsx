@@ -17,6 +17,7 @@ import { fmt, imp, partName } from './logic.mjs'
 import { ProductReview } from './ProductReview'
 import { ProductFindings, findingsFor } from './ProductFindings'
 import { productApi, productParts } from './product-data.mjs'
+import { LoadError, WorkspaceLoading } from './LoadingState'
 const map = { housing: ['005', '007'], impeller: ['003'], rotor: ['004'], board: ['001', '002'], bracket: ['006'] }
 const label = { housing: 'Housing', impeller: 'Impeller', rotor: 'Rotor', board: 'Board', bracket: 'Bracket' }
 const color = { red: '#c54a37', amber: '#c67a20', green: '#12856b' }
@@ -79,12 +80,9 @@ function ConnectedAssembly(props) {
     setError('')
     reload((value) => value + 1)
   }
-  if (!atlas) return (
-    <section className="panel section" aria-live="polite">
-      <h2>{error ? 'Product data unavailable' : 'Loading indexed product data…'}</h2>
-      {error && <><p>{error}</p><button className="secondary" onClick={refresh}>Retry</button></>}
-    </section>
-  )
+  if (!atlas) return error
+    ? <LoadError title="Product data unavailable" message={error} retry={refresh} />
+    : <WorkspaceLoading page="assembly" />
   return <AssemblyScene {...props} atlas={atlas} refresh={refresh} refreshError={error} />
 }
 
