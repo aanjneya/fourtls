@@ -47,6 +47,14 @@ export interface MaterialPerformance extends SupplierLearning {
   mapping: {lead_days: number | null, share: number | null, moq: number | null,
     unit_price: number | null, currency: string, source: string} | null
   evidence: string[]
+  delivery_window: SamplingWindow | null
+  negotiation_window: SamplingWindow | null
+  recent_lines: Array<{
+    po_number: string, po_line: number | null, quantity: number | null, status: string,
+    ordered: string | null, requested: string | null, agreed: string | null, actual: string | null,
+    full_posted: string | null, receipts: Array<{id: string, quantity: number | null, posted: string | null}>,
+    reasons: Array<{root_cause: string, reason: string, issue: string, key: string}>, sources: string[]
+  }>
 }
 
 export interface SupplierMetrics extends SupplierLearning {
@@ -61,4 +69,16 @@ export interface MaterialComparison {
   suppliers: Array<MaterialPerformance & {supplier_id: string, name: string, category: string,
     qualification: string, hint: 'positive_benchmark' | 'slower_benchmark' | null}>
   limitations: string[]
+}
+interface SamplingWindow {start: string, end: string, days: number, observations: number}
+
+/** GET /api/profiles/materials/{part_id}/activity. All links are inert suggestions. */
+export interface MaterialActivity {
+  part_id: string
+  headline: string
+  timeline: Array<{
+    at: string, agent: string, action: string, narrative: string, supplier_id: string | null, href: string
+  }>
+  findings: Array<{agent: string, narrative: string, sources: string[], href: string}>
+  next_actions: Array<{label: string, method: 'GET' | 'POST', href: string, supplier_id: string | null}>
 }

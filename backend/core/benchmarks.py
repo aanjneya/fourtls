@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 import math
+from datetime import date
 from hashlib import sha256
 from statistics import median
 from typing import Iterable
+
+from sqlmodel import select
+
+from .models import SupplierProfile
 
 METRICS = ("reply_hours", "avg_slip_days", "on_time_pct", "quantity_accuracy_pct")
 
@@ -49,7 +54,8 @@ def compare_peers(profile, profiles) -> None:
     the subject. Fall back to the wider workspace before changing the metric.
     """
     store = BenchmarkStore()
-    store.ingest_tenant_metrics("peers", (p.model_dump() for p in profiles if p.supplier_id != profile.supplier_id))
+    store.ingest_tenant_metrics("peers", (p.model_dump(include={"category", *METRICS})
+                                          for p in profiles if p.supplier_id != profile.supplier_id))
     cohorts = [("category", store.market_average(profile.category)), ("global", store.market_average())]
     for metric, count in (("reply_hours", "threads"), ("avg_slip_days", "timed_lines")):
         actual = getattr(profile, metric)
@@ -66,3 +72,60 @@ def compare_peers(profile, profiles) -> None:
             profile.metrics.update(benchmark_metric=metric, benchmark_scope=scope, benchmark_n=n,
                                    benchmark_median=reference, benchmark_sample_size=profile.metrics[count])
             return
+
+
+def _sustained(row, window, metric):
+    evidence = row.get(window)
+    value = row.get(metric)
+    try:
+        if not evidence or evidence["observations"] < 3 or value is None or not 0 <= value <= 100:
+            return None
+        start, end = date.fromisoformat(evidence["start"]), date.fromisoformat(evidence["end"])
+    except (ValueError, KeyError, TypeError):
+        return None  # Historic projections may lack dates. An incomplete history cannot justify outreach.
+    return (start, end) if (end - start).days >= 42 else None
+
+
+def comparison_hint(parts, supplier_id):
+    """Return a single direction and an anonymous sentence, or abstain.
+
+    Thresholds are product disclosure policy. A 5 percentage point deadband
+    suppresses marginal gaps. Individually thin or nonconcurrent samples never
+    justify competitor claims. Internal pairwise comparisons remain available.
+    """
+    subject = parts.get(supplier_id, {})
+    for metric, window, name in (
+        ("on_time_pct", "delivery_window", "on-time full receipt rate against written dates"),
+        ("flexibility_pct", "negotiation_window", "frequency of improving an opening price"),
+    ):
+        period = _sustained(subject, window, metric)
+        if not period:
+            continue
+        peers = []
+        for sid, other in parts.items():
+            if sid == supplier_id:
+                continue
+            interval = _sustained(other, window, metric)
+            if interval and (min(interval[1], period[1]) - max(interval[0], period[0])).days >= 42:
+                peers.append(other[metric])
+        if len(peers) < 2:
+            continue
+        delta = subject[metric] - median(peers)
+        if abs(delta) < 5:
+            continue
+        positive = delta > 0
+        direction = "above" if positive else "below"
+        note = (f"Across our recorded histories for this material, your {name} was {direction} the peer "
+                f"median. Your observations cover {period[0]} to {period[1]}. ")
+        if positive:
+            return True, note + "Thank you for the continued support."
+        return False, note + ("Could we check the receipt dates together and agree on a delivery plan?"
+                              if metric == "on_time_pct" else "Could we discuss options to improve the terms?")
+    return None
+
+
+def material_hint(db, supplier_id, part_id, positive: bool) -> str | None:
+    rows = {p.supplier_id: p.metrics.get("materials", {}).get(part_id, {})
+            for p in db.exec(select(SupplierProfile))}
+    hint = comparison_hint(rows, supplier_id)
+    return hint[1] if hint and hint[0] == positive else None
