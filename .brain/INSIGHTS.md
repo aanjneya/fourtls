@@ -38,6 +38,8 @@
 
 ## 2. Better Approaches & Winning Ideas
 
+- [ ] **Film idea · “Same as last time?”** Mei Lin ordered 44,000 impellers twice from Dongguan, both times alongside pump housings. In 2025, PO 4500318680/1 says delivered on Dec 8, two days before the promise but three after Acme's request. [Receipt 5000413123](../challenge/acme-data/acme/erp/goods_receipts.csv#L448) shows 40,823, leaving 3,177 short. Match cut to [4500319000/2](../challenge/acme-data/acme/erp/purchase_orders_2025H2-2026.csv#L587) in 2026. Ask who earns the next order. Moving only the impeller leaves the housing relationship intact. Show consolidation separately as a [portfolio simulation](../backend/tests/test_portfolio.py#L62). Keep peer feedback and any invented recovery labelled as scenarios.
+
 - [ ] **Auction demo option**. Four of twelve purchased parts have two listed suppliers each. MCB-48 has Hwaseong ($9.80, 63 days) and Boise ($10.20, 28 days). These are reference terms. Collect fresh bids for the same specification and deadline before comparing. The existing quote form covers freight, and the negotiation screen exports an internal plan.
 
 - [ ] **Pitch candidate – trade time across orders**. Hwaseong PO 4500318973 has 11,800 MCB-12s scheduled Jan 18 and 18,500 MCB-48s slipping to Jan 25. Have Walter seek a partial schedule swap under a preapproved outreach policy, recalculate coverage for both board types after each reply, and secure a written proposal. Verify shared capacity and slack first. A PO change still needs buyer approval. See Felix’s third interview.
