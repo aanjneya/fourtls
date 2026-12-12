@@ -6,6 +6,8 @@
 
 ## Now (Active Sprint)
 
+- [~] @shaurya Walter launch film, supplier decision replay and pitch research (launch/, frontend/src/launch/, frontend/src/main.tsx, frontend/public/launch/). Leave both guided demos and narration intact.
+
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
