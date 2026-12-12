@@ -46,6 +46,17 @@ def poll_inbox():
         raise HTTPException(502, f"Mailbox error: {exc}") from exc
 
 
+@router.post("/benchmark-nudge")
+def benchmark_nudge(cadence_days: int = 60, dry_run: bool = False):
+    init_db()
+    try:
+        return ok(order_agent.send_benchmark_nudges(cadence_days=cadence_days, dry_run=dry_run))
+    except order_agent.LiveConfigError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    except MailError as exc:
+        raise HTTPException(502, f"Mailbox error: {exc}") from exc
+
+
 @router.get("")
 def get_orders():
     init_db()
