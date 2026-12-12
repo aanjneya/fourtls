@@ -7,7 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
-- [ ] **Negotiation demo at 6e8766c**. Acme produced five workspace-wide benchmarks and one unknown, with no same-category benchmarks. All 22 split or switch scenarios had blockers and lacked 12-month net savings in EUR. Show the impeller's 14-day lead-time difference as conditional. Review the actual outreach email because it uses a separate template from the brief. Competitive bidding and supplier consolidation remain open.
+- [x] **Negotiation and learning demo**. Run `backend/.venv/bin/python -m backend.examples.negotiation_demo --step` to ingest the held-out letter, follow the evidence and prepare a reviewed inquiry. The impeller has two sources, enough for a buyer comparison only. An anonymous supplier hint needs two other measured peers.
+- [ ] **2027 impeller proposal**. Guangzhou indicated 5.80 CNY from 60%. Ask Dongguan for 700,800 units at 40%. Gross parity is 6.385 CNY on the provisional baseline. Signed prices, landed costs, written capacity and release remain open. Both use Yantian. Preserve the 20% floor. See [tier assumptions](../backend/examples/impeller.md).
 
 - [x] Acme stays in control mode per ACME-08. Peer medians cover this workspace only. The supplied data has no linked email threads, so show delivery timing instead of claiming observed reply times.
 - [x] The held-out notice test in `backend/tests/test_acme_e2e.py` ingests the actual Dongguan PDF after the baseline. The brief flags the 6% proposal and leaves SAP prices unchanged. Both impeller suppliers share country exposure, so the alternative still needs review.

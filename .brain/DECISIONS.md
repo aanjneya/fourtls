@@ -37,3 +37,8 @@
 - Reprocess the mirror with `POST /api/run` after upgrading an existing database. New tables are created automatically. Ingest owns the source records, while the six modules maintain separate projections and review history. See `backend/README.md` for the demo.
 - Use a separate offline database for rehearsals. Mock planner mail can appear as sent and block another open thread. The two scanned agreements use verified excerpts keyed by file digest. A changed scan needs review.
 - Langfuse v3 exports redacted measurements in live mode only. Local scores remain available at `/api/observability/scores`. Use the API run ID to look up evidence and feedback.
+
+### Sourcing case handoff (shaurya)
+- `sourcing_rounds` tracks private RFQs, counters and buyer decisions. `negotiation_outcomes` stores repeatable tactic evidence. Use separate offline and live DB files. Commercial mail does not update orders.
+- Start at [the negotiation guide](../backend/NEGOTIATION.md) and `GET /api/profiles/materials/{part_id}/activity`. A submitted offer requires original evidence and buyer verification. Inquiries end with a nonbinding preference.
+- Tested at e033e51 with 161 passing, 10 legacy fixture skips, 408 Acme files and local HTTP checks. SMTP/IMAP transport tested with stubs. The supplier indications came through separate challenge correspondence.

@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Buyer headroom, supplier learning, portfolio decisions and approved negotiation rounds (backend/, API_CONTRACT.ts)
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Buyer headroom, supplier learning, portfolio decisions and approved negotiation rounds (backend/, API_CONTRACT.ts)
 
 - [x] @shaurya Procurement discrepancy attribution, profiles, contract audits, sourcing paths, negotiation briefs, outreach review and Langfuse (backend/, API_CONTRACT.ts, .env.example)
 
