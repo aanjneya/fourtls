@@ -1,5 +1,13 @@
 # Walter launch film
 
+## Keep the line running · 3:58 · V9
+
+Use `launch/build/Walter-V9-Captioned-1080p.mp4` on the editing Mac or `launch/v9/Walter-V9.mp4` on shaurya at 0a8bf6c. Both play offline with visible English subtitles. The local `Walter-V9-1080p.mp4` offers selectable subtitles. Keep Acme within the team and authorized judging channel. See `launch/v9/README.md` for evidence and reproduction. The existing browser tour is a separate earlier edit.
+
+At **0:25** Contract Guard links the 6% letter to order 4500319000/2. The recorded run keeps the price unchanged. At **0:37** watch the supplier profile separate promises from factory needs. At **1:18** three successful attempts inform the negotiator. The supplier reply is illustrated. At **1:49** distinguish a single order’s delay probability from Radar’s supplier risk score.
+
+At **2:40** Walter OS tests a shared port closure. At **2:58** 20,000 wheels by air in the simulation leave 427 at day fourteen. At **3:18** the buyer sees why the switch needs a new quote. At **3:43** the proposed price is €490 per client per month. A target of 200 clients gives €1.176m annual revenue. The potential savings and adoption target are projections.
+
 ## Keep the line running · 3:58 · V7
 
 Play `launch/build/Walter-V7-1080p.mp4` for the clean cut or `launch/v7/Walter-V7.mp4` from shaurya for portable playback. Both carry selectable subtitles. The local captioned copy has them burned in. Keep Acme within the team and authorized judging channel. See `launch/v7/README.md` for evidence. The existing browser player still uses V3.

@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **V9 judging** · Use €490 per client per month across sites. The 200-client target implies €1.176m a year. Older tours still price by plant. The 70% supplier scenario loses its estimate when revision C is required. The 20,000-wheel flight is a simulation against an existing order. No booking or savings were confirmed. See `launch/v9/README.md` on shaurya.
+
 - [x] **V7 evidence for judging** · Use the recorded run for the price letter. The one-in-five delay estimate is for one historical order, 68% is a simulated Red Sea market reading and 44/100 is a supplier risk score. The port outage is a separate stress test. On shaurya, `python3 launch/v7/evidence.py` checks the numbers offline.
 
 - [x] **V6 jury questions** · The one-in-five estimate covers a single order in a historical replay with 321 settled order lines. Radar separately measures risk in points with simulated market inputs. “We can send half tomorrow” is an illustrative reply. No supplier committed to this. See `launch/v6/README.md` on shaurya.
