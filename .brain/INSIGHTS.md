@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **V5 jury limits** · Acme uses control mode. Routine follow-ups can run automatically for clients who enable them. Negative benchmarks always require review and two eligible peers. The three-supplier example is separate from the two-source pilot. Forecasts are order probabilities. Radar uses points. The €12.94bn EU model assumes one €490/month plant per manufacturer. See `launch/v5/README.md` on shaurya.
+
 - [x] **Walter V4 · jury figures.** CNY 842,063.50 is the disputed 11 December letter exposure on 24 lines. On the later Hamburg book, CNY 106.47m across two suppliers × 1% gives CNY 1.06m potential gross savings at unchanged volume and mix. No gain has been realized. Do not add these figures to each other or the withdrawn 70% scenario. The draft asks about the smaller 60% tier. Peer timing covers Acme alone. See `launch/v4/README.md` on shaurya.
 
 - [x] **Walter V3 · date and prediction claims.** PO 4500318907/1 met the supplier promise 19 days after Acme wanted it. The price letter concerns other orders, including 4500319000/2. In a retrospective test, supplier identity lowered Brier error 4.6% over 122 later lines, but raised it 2.6% on 14 impeller lines. A simple per-supplier rate was slightly better overall. Use this to justify checking the common route, never promise a general gain. See `launch/PROFILING.md` on shaurya.
