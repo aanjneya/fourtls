@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Standalone Walter V4 film, supplier profiles, Shortage Radar and Sourcing Scout with original sound (launch/v4/, frontend/film/v4/ only). Retain V3 and circuit unchanged.
-
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
@@ -22,6 +20,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Walter V4 · 3:58 supplier decisions, shortage radar and financial scenarios (launch/v4/, frontend/film/v4/). [Playback notes](DEMO_SCRIPT.md) on shaurya. V3 unchanged.
 
 - [x] @shaurya Walter V3 · 2:54 supplier intelligence film, interactive Profiles and timing study (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). [Demo beats](DEMO_SCRIPT.md) and paired study on shaurya.
 

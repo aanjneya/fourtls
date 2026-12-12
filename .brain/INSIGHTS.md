@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **Walter V4 · jury figures.** CNY 842,063.50 is the disputed 11 December letter exposure on 24 lines. On the later Hamburg book, CNY 106.47m across two suppliers × 1% gives CNY 1.06m potential gross savings at unchanged volume and mix. No gain has been realized. Do not add these figures to each other or the withdrawn 70% scenario. The draft asks about the smaller 60% tier. Peer timing covers Acme alone. See `launch/v4/README.md` on shaurya.
+
 - [x] **Walter V3 · date and prediction claims.** PO 4500318907/1 met the supplier promise 19 days after Acme wanted it. The price letter concerns other orders, including 4500319000/2. In a retrospective test, supplier identity lowered Brier error 4.6% over 122 later lines, but raised it 2.6% on 14 impeller lines. A simple per-supplier rate was slightly better overall. Use this to justify checking the common route, never promise a general gain. See `launch/PROFILING.md` on shaurya.
 
 - [x] **German market sizing**. [Destatis 2025, section C](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Unternehmensregister/Tabellen/unternehmen-beschaeftigtengroessenklassen-wz08.html?view=main%5BPrint%5D) gives 200,623 manufacturing legal units across Germany. Only 20,766 have 50+ employees. One paying plant per legal unit is an assumption.
