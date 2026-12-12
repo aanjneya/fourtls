@@ -1,37 +1,39 @@
-# Walter · CSEE Hack
+# Walter — Autonomous Procurement & Supply Chain OS
 
-See [SETUP.md](SETUP.md) for required API keys (OpenAI/Anthropic), Gmail SMTP/IMAP credentials, and live-mode launch instructions.
+**Walter** is an autonomous procurement and supply chain operating system built for mid-market manufacturers (piloted on **Acme Corporation GmbH** for the **CSEE × OpenAI Hackathon — Lio Challenge**).
 
-Start the local pilot with `./scripts/walter.sh` from the repository root, then open [Walter](http://127.0.0.1:5177). Select **Network** for the 2D supplier map or **Walter** for the operations view. The [workspace guide](walter/README.md) covers setup, the supplier inbox, sourcing and the narrated demo.
+Manufacturers lose production days when delivery slips, unilateral price notices, engineering changes, and unconfirmed POs stay buried across SAP exports, carrier trackers, PDFs, and supplier email threads. Walter unifies ERP truth, supplier reliability, contract audits, and live multi-round email negotiation into a single shared workspace — keeping buyers in control of every purchase order commitment.
 
-4-person CSEE Hack repository for `aanjneya`, `leo`, `devansh`, and `shaurya` — powered by an automatic, zero-intervention **Second Brain** across Antigravity, Claude Code, and Codex CLI.
+---
 
-## 60-Second Onboarding
+## What Walter Does
 
-**Option A — Let your coding agent do it (Recommended):**
+- **Autonomous New Orders & Live Supplier Negotiation**: Describe an order in plain English (e.g., *"50,000 impellers by Feb 20 under CNY 6.00"*). Walter matches the component to Acme's BOM, auto-enforces active Engineering Change Notices (such as `ECN-2026-118 rev. C`), emails all eligible suppliers in parallel over SMTP, polls IMAP for live replies, parses quotes and clarifications with OpenAI/Anthropic, runs adaptive multi-round counter-offers (up to 4 rounds), and notifies the buyer for **PP-07 policy sign-off** before sending the PO confirmation and tracking the supplier's formal acknowledgement.
+- **3D Product & BOM Risk Inspector**: Interactive 3D pump assembly view linking every component to live stock coverage, open PO lines, contract audits, ECN drawing revisions, and downloadable source evidence.
+- **Supply Network & Continuity Modeling**: 2D supplier map across all connected vendors and shipments with on-time delivery histories, shared-port outage exposure (e.g., Yantian concentration), and live Walter-created PO tracking.
+- **Contract Guard, Discrepancy Attribution & Sourcing Advisor**: Automatically detects unilateral price notices, confirmation mismatches, capacity limits, and outdated revision quotes (holding outdated rev. B quotes when rev. C is mandated), and models multi-supplier transition paths with ECB FX normalization.
+- **Supplier Reliability & Bi-Monthly Benchmark Nudges**: Tracks supplier-weighted on-time performance and average delivery slip against anonymous workspace peer medians, with a 60-day rate-limited benchmark follow-up workflow (`POST /api/orders/benchmark-nudge`).
+- **Buyer-Controlled Governance (`PP-07`)**: Keeps baseline ERP files read-only, enforces approval thresholds by EUR order value, and logs full provenance across SQLite (`OutboxMessage`, `InboxMessage`, `PurchaseOrder`, `AgentLog`) with optional Langfuse telemetry.
+
+---
+
+## Architecture
+
+| Layer | Path | Purpose |
+| :--- | :--- | :--- |
+| **Walter OS Frontend** | `walter/` | React + Vite workspace (Product 3D assembly, Supply network, New Order, Inbox, Supplier profiles, Sourcing, Evidence) served on `http://127.0.0.1:5177` |
+| **FastAPI Multi-Agent Backend** | `backend/` | FastAPI + SQLite truth store (`backend/app/`, `backend/agents/`, `backend/core/`) running on `http://127.0.0.1:8017` — includes Ingestion, Reconciler, Contract Guard, Risk/Profiler, Sourcing Advisor, Chaser, and Autonomous Order Agent |
+| **Shared API Contract** | `API_CONTRACT.ts` | Single source of truth for REST endpoints and domain types across frontend and backend |
+
+---
+
+## Getting Started
+
+- **Live setup (OpenAI/Anthropic keys, Gmail SMTP/IMAP, `.env`, launch)**: See **[SETUP.md](SETUP.md)**
+- **Workspace & narrated demo guide**: See **[walter/README.md](walter/README.md)**
+
+Quick start after configuring `.env`:
 ```bash
-git clone <repo-url>
-cd csee-hack
+./scripts/walter.sh
 ```
-Open the repo in **Antigravity, Claude Code, or Codex CLI** and start working (or say `"set up the repo for me"`). Your agent automatically runs `./scripts/setup.sh`, detects your teammate ID, enables `.githooks`, verifies skill symlinks, creates `.env`, and switches to your personal branch.
-
-**Option B — Manual one-liner:**
-```bash
-./scripts/setup.sh          # auto-detects your ID (or pass: aanjneya | leo | devansh | shaurya)
-```
-
-## Zero-Intervention Second Brain
-
-- **Agents update & push `.brain/` automatically** via `./scripts/brain-push.sh` (using a temporary worktree + 3-way per-file merge — never touches WIP code and never silently overwrites teammates).
-- **One-time setup for 0 prompts**:
-  - **Claude Code**: Pre-allowed automatically via `.claude/settings.json`.
-  - **Antigravity / Codex**: Click **"Always allow `./scripts/brain-push.sh`"** once on first run so all future brain syncs happen silently.
-- **Only exception**: `.brain/GOAL.md` requires explicit chat approval before edits so no agent silently pivots scope.
-
-## Core Team Rules
-
-1. **Rolling 2–3h merges to `main`**: Keep personal branches (`aanjneya`, `leo`, `devansh`, `shaurya`) short-lived. Merge working vertical slices to `main` every 2–3 hours after `./scripts/verify.sh` passes.
-2. **Hub-first commits**: Changes to `API_CONTRACT.ts`, `package.json`, or root router go to `main` immediately so nobody diverges.
-3. **Secrets & `.env`**: Share sponsor API keys via the pinned team `.env` note (never commit `.env` — `.githooks/pre-push` blocks it). `./scripts/verify.sh` flags missing keys automatically.
-4. **Stage survival (`MOCK_MODE=true`)**: Support both `MOCK_MODE=true` env var and a runtime toggle (`?mock=1` or hotkey with a subtle `MOCK` indicator). Tag `demo-safe` on `main` 60 minutes before submission.
-5. **Emergency hook bypass**: If `.githooks/pre-push` ever blocks an urgent pre-demo fix, run `ALLOW_MAIN_PUSH=1 git push origin main`.
+Then open **[http://127.0.0.1:5177/](http://127.0.0.1:5177/)** (or `http://127.0.0.1:5177/?mock=1` for the offline snapshot preview).
