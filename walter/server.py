@@ -3,7 +3,8 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import sqlite3,os,datetime
 import json,mimetypes,sys,contextlib,re,threading,hashlib
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
+from agents.service import evaluate,encode,economics
 from engine import build,open_db,ROOT,DB
 
 cached={}
@@ -31,6 +32,19 @@ def check_action(db,p):
     if not isinstance(p.get('text'),str) or not 1<=len(p['text'].strip())<=3600: raise ValueError('Missing text')
     topic=p.get('topic')
     if not isinstance(topic,str):raise ValueError('Missing topic')
+    if 'replyTo' in p:
+        if p['actor']!='Supplier' or p['type']!='route' or topic!='route' or not isinstance(p['replyTo'],str):
+            raise ValueError('Invalid reply')
+        if not db.execute("select 1 from events where json_extract(payload,'$.supplier')=? and json_extract(payload,'$.mid')=? and json_extract(payload,'$.checkRef')=?",(p['supplier'],p.get('mid'),p['replyTo'])).fetchone():
+            raise ValueError('Transport request missing')
+    if 'checkRef' in p:
+        ref=p['checkRef']
+        if (p['actor']!='Buyer' or p['type']!='route' or topic!='route' or not isinstance(ref,str)
+            or not any('check-'+l['reference']==ref and p.get('mid') in l['material_ids'].split('|')
+                       for s in state['suppliers'] if s['id']==p['supplier'] for l in s['transit'])):
+            raise ValueError('Invalid transport check')
+        if db.execute("select 1 from events where json_extract(payload,'$.supplier')=? and json_extract(payload,'$.checkRef')=?",(p['supplier'],ref)).fetchone():
+            raise ValueError('Transport request exists')
     if p['actor']=='Walter' or p['type']=='handoff' or topic.startswith('brief-'):
         # A handoff is an internal review. It can never count as a buyer's request.
         case=next((c for c in state['cases'] if c['id']==p.get('caseId')),None)
@@ -79,19 +93,28 @@ class Handler(BaseHTTPRequestHandler):
         if self.command!='HEAD':self.wfile.write(b)
     def do_HEAD(self): self.do_GET()
     def do_POST(self):
-        if self.path!='/api/events':return self.send_error(404)
+        if self.path not in ('/api/events','/api/agents','/api/business'):return self.send_error(404)
         if self.headers.get('Host','').split(':')[0] not in ('127.0.0.1','localhost') or self.headers.get('Origin')!='http://'+self.headers['Host']:return self.send_error(403)
         if self.headers.get_content_type()!='application/json':return self.send_error(415)
         try:
             n=int(self.headers.get('Content-Length',0))
             if n>48000 or n<=0:return self.send_error(413)
             data=json.loads(self.rfile.read(n))
+            if self.path=='/api/business':return self.send(encode(economics(data)),'application/json')
+            if self.path=='/api/agents':return self.send(evaluate(data,read_state,ledger),'application/json')
             return self.send(ledger(data),'application/json')
+        except BlockingIOError:
+            return self.send_error(429,'Agent review in progress')
         except (ValueError,TypeError):
             return self.send_error(409,'Record changed. Refresh.')
     def do_GET(self):
         path=urlsplit(self.path).path
         if self.headers.get('Host','').split(':')[0] not in ('127.0.0.1','localhost'):return self.send_error(403)
+        if path=='/api/agents':
+            try:
+                mid=parse_qs(urlsplit(self.path).query).get('part',[''])[0]
+                return self.send(evaluate({'part':mid},read_state,ledger,preview=True),'application/json')
+            except (TypeError,ValueError):return self.send_error(400,'Unknown part')
         if path=='/api/version':
             return self.send(str((ROOT/'dist/index.html').stat().st_mtime_ns).encode(),'text/plain')
         if path=='/api/events':return self.send(ledger(),'application/json')

@@ -61,10 +61,12 @@ const trialOption = position(recording, { simulate: true }).offers.find((o) => o
 import Evidence, { FileModal } from './Evidence'
 import { fmt, pct, fmtTime, fmtDate, dong, imp, seal, verify, packet, twin, contest, short } from './logic.mjs'
 import './style.css'
+import { Agents } from './Agents.jsx'
 
 const menu = [
   ['ops', 'Work', Layers3, 'work'],
   ['assembly', 'Product', Boxes, 'assembly'],
+  ['agents', 'Agents', Activity, 'work'],
   ['home', 'Network', Globe2, 'network'],
   ['inbox', 'Inbox', MessagesSquare, 'all'],
   ['client', 'Clients', BriefcaseBusiness, 'buyer'],
@@ -283,7 +285,7 @@ function Shell() {
     toastTimer.current = setTimeout(() => notify(''), 3400)
   }
   const go = (dest, tab, keep = false) => {
-    if (!keep && !tab && ['assembly', 'home', 'ops', 'paths'].includes(dest)) tab = focusPart.current
+    if (!keep && !tab && ['assembly', 'home', 'ops', 'paths', 'agents'].includes(dest)) tab = focusPart.current
     if (!keep && !tab && dest === 'inbox') tab = data?.cases.find((c) => c.lines[0].mid === focusPart.current)?.id
     if (dest === 'profiles' && ['buyer', 'team'].includes(tab)) dest = 'client'
     if (['ops', 'client', 'evidence'].includes(dest)) operate(true)
@@ -590,6 +592,7 @@ function Shell() {
     paths: Sourcing,
     ops: Operator,
     assembly: Assembly,
+    agents: Agents,
     inbox: Inbox,
     home: Routes,
     profiles: Profiles,
@@ -636,8 +639,8 @@ function Shell() {
             {menu
               .filter(([k]) =>
                 (operator
-                  ? ['ops', 'client', 'profiles', 'evidence']
-                  : ['assembly', 'home', 'inbox', 'profiles', 'paths']
+                  ? ['ops', 'agents', 'client', 'profiles', 'evidence']
+                  : ['assembly', 'agents', 'home', 'inbox', 'profiles', 'paths']
                 ).includes(k),
               )
               .map(([key, label, Icon]) => (

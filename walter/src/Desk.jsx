@@ -118,6 +118,7 @@ export function Desk({ data, s, select, go, view, events, write, actor, setActor
       text: message.trim(),
       reference,
       fields: isRoute ? route : null,
+      ...(isRoute && last?.checkRef && !isBuyer ? { replyTo: last.checkRef, mid: last.mid } : {}),
     })
     if (ok) {
       setMessage('')

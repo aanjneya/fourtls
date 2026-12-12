@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walter • Business case calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#14223d;background:#f4f6fa;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:auto;padding:26px 36px}header,.logo,.nav,.row,.pair,.label,.btns,.stats,.barname{display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:21px;font-weight:650;gap:8px;letter-spacing:-.7px}.logo b{font:bold 23px/1 Arial;color:#2c47d2;letter-spacing:-2px}.label,.over{font:11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.07em;color:#4d5e75}.label{margin-top:37px;color:#314fc7}h1{font:normal clamp(30px,3.8vw,48px)/1.07 Georgia,serif;letter-spacing:-1.6px;margin:9px 0 11px}p{margin:0;color:#4b5a72}a{color:#2c49c2}button,input{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;font-size:14px;font-weight:550;padding:8px 0}button:focus-visible,input:focus-visible{outline:3px solid #8096ec;outline-offset:3px}button:hover,.nav button[aria-pressed=true]{color:#2c49d2}.nav{justify-content:flex-start;border-bottom:1px solid #d6deed;gap:29px;margin:18px 0}.nav button{padding:10px 0 13px;border-bottom:2px solid transparent}.nav button[aria-pressed=true]{border-color:#2c49d2}.btns{gap:20px}.btns button{font-size:13px;color:#374d82}section{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0,1.24fr);gap:18px}.box{background:#fff;border:1px solid #e0e5ef;padding:25px;border-radius:16px;min-width:0}h2{font-size:20px;letter-spacing:-.6px;margin:0 0 16px}label.row{border-top:1px solid #edf0f5;padding:7px 0;min-height:51px;font-size:14px;cursor:pointer}input{width:103px;padding:8px;border-radius:7px;border:1px solid #cbd6e6;color:#253fba;background:#f8faff;text-align:right;font-weight:560}input:invalid{border-color:#c05931}small,.sm{font-size:12.5px;line-height:1.55;display:block;color:#54647a}small{margin-top:14px}.hero{background:#142743;border-radius:14px;padding:24px;color:white}.hero .over,.hero p{color:#dbe5ff}.hero strong{display:block;font:normal clamp(32px,3.7vw,46px) Georgia,serif;letter-spacing:-1px;margin:4px 0 10px;overflow-wrap:anywhere}.hero p{font-size:14px}.stats{align-items:flex-start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:19px 0 24px}.stats b{font-size:20px;letter-spacing:-.55px;display:block;overflow-wrap:anywhere}.stats span{font-size:12px;color:#55637b}.barname{font-size:13px;margin:12px 0 6px}.track{height:9px;border-radius:4px;background:#edf1f7}.track div{width:0;height:100%;border-radius:4px;background:#425fc5}.insight{margin-top:21px;font-size:14px;color:#075d48;background:#e6f4ee;padding:13px 15px;border-radius:9px}.insight.loss{background:#fff0df;color:#87421f}details{margin-top:19px;border-top:1px solid #d4dfeb;padding-top:14px;font-size:13px;color:#506178}summary{cursor:pointer;color:#203658;font-weight:600}details p{margin:10px 0}.ref{display:flex;flex-wrap:wrap;gap:14px}footer{margin-top:18px;color:#65728b;font-size:12px}.srow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.srow button{background:#edf1fc;color:#2846ba;padding:7px 11px;border-radius:7px;font-size:12px}#err{color:#a3481c} .pair {gap:8px}.tag{white-space:nowrap} @media(max-width:850px){section{grid-template-columns:1fr}main{padding:20px} .box{padding:19px}.nav{gap:20px}.nav button{font-size:13px}.label{margin-top:28px}.hero{padding:17px}.stats b{font-size:17px}.btns{gap:12px}}@media(max-width:430px){main{padding:14px}.stats{grid-template-columns:1fr 1fr}.nav{gap:15px}.hero strong{font-size:35px}.btns button{font-size:12px}input{width:87px}.box{padding:16px}.logo{font-size:18px}label.row{font-size:13px}}@media print{body{background:white}main{padding:15px}button,.nav,footer{display:none}.box{border:none}.hero{color:#14223d;background:#edf1fd}.hero .over,.hero p{color:#243660}section{display:grid;grid-template-columns:1fr 1.15fr}}
+</style>
+<main>
+<header><div class="logo"><b>W</b> Walter</div><div class="btns"><button id="reset">Reset all</button><button onclick="window.print()">Print scenario</button></div></header>
+<div class="label">Four TLs &nbsp;/&nbsp; Commercial assumptions &nbsp;/&nbsp; 12 Dec 2026</div>
+<h1 id="title"></h1><p id="subtitle"></p>
+<div class="nav" aria-label="Model view"><button aria-pressed="true">Plant value</button><button aria-pressed="false">Walter revenue</button><button aria-pressed="false">Market size</button></div>
+<section>
+<div class="box"><h2>Change the assumptions</h2><div id="inputs"></div><p id="err" role="status"></p><div id="presets" class="srow"></div><small id="foot"></small></div>
+<div class="box" id="results" aria-live="polite"></div>
+</section>
+<details open><summary>How to read this estimate</summary><p id="how"></p><div class="ref" id="refs"></div></details>
+<footer>Independent scenario model • No live data or tracking • Changes last until the page closes • EUR unless indicated</footer>
+</main>
+<script>
+const sources={"euro": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sbs_sc_ovw?lang=EN&indic_sbs=ENT_NR&geo=DE&geo=EU27_2020&size_emp=50-249&size_emp=GE250&nace_r2=C&nace_r2=C25&nace_r2=C26&nace_r2=C27&nace_r2=C28&nace_r2=C29&nace_r2=C293&time=2024&time=2023", "table": "https://ec.europa.eu/eurostat/databrowser/view/sbs_sc_ovw/default/table", "ifo": "https://www.ifo.de/en/press-release/2026-12-02/material-shortages-german-electronics-industry-continue-worsen", "dest": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/04/PD26_148_624.html", "tacto": "https://www.tacto.ai/en/product", "sourceday": "https://support.sourceday.com/hc/en-us/articles/41351001951892-Core-SourceDay-Workflows", "lio": "https://www.lio.ai/product/strategic-procurement", "debatin": "https://www.tacto.ai/en/resources-posts/webinaraufnahme-agentische-ab-pruefungen-bei-anton-debatin-intelligente-automatisierung-bis-zur-dunkelbuchung", "price": "https://www.procuredesk.com/pricing/", "bme": "https://www.bme.de/netzwerk/mittelstand/", "vdma": "https://vdma.eu/en/organization"}
+const money=n=>(n<0?'−':'')+'€'+fmt(Math.abs(n)),fmt=n=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:1}).format(n),pct=n=>fmt(100*n)+'%',months=n=>n===null?'No payback':fmt(n)+' mo'
+const $=id=>document.getElementById(id)
+const f={
+ n:['Complex cases a month',60,0,5000],before:['Manual minutes per case',34,0,480],after:['Review minutes with Walter',8,0,480],wage:['Employer cost per hour (€)',45,0,500],reuse:['Freed time put to use (%)',75,0,100],fee:['Monthly price per plant (€)',490,1,10000],setup:['One-time pilot and setup (€)',1500,0,100000],
+ plants:['Subscribed plants',6,0,100000],base:['Monthly compute and data per site (€)',45,0,10000],support:['Support hours per plant per month',1,0,200],rate:['Loaded staff cost per hour (€)',65,0,1000],cac:['Cost to win one plant (€)',3000,0,100000],fixed:['Annual fixed costs (€)',300000,0,10000000],attrition:['Annual lost plants (%)',10,0,100],
+ fit:['Companies fitting the workflow (%)',25,0,100],penetration:['Share of qualified buyers won (%)',1,0,100],sites:['Average plants per account',1,1,50]}
+const titles=['Does a factory get its money back?','Can Walter serve a plant profitably?','How large is the reachable market?']
+const subtitles=['Test the work saved on one disruption, including corrections and follow-ups.','Model one annual subscription per site. The setup fee covers the pilot in the base case.','Start with enterprise counts, then test how many companies fit and would buy.']
+const fields=[['n','before','after','wage','reuse','fee','setup'],['plants','fee','base','support','rate','cac','fixed','attrition'],['fit','penetration','sites','fee']]
+const inputs=()=>Object.fromEntries(Object.entries(f).map(([k,a])=>[k,a[1]]))
+const seg=[['German automotive parts',334],['German parts and machinery',3202],['Germany, four sectors',5220],['EU, four sectors',17481]]
+let tab=0,v=inputs(),region=2
+const presetSets=[[['30 cases',{n:30}],['60 cases',{n:60}],['100 cases',{n:100}]],[['6 plants',{plants:6}],['100 plants',{plants:100}],['Heavy support',{support:4}]],[['10% fit',{fit:10}],['25% fit',{fit:25}],['50% fit',{fit:50}]]]
+function select(i){
+ tab=i;document.querySelectorAll('.nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ $('title').textContent=titles[i];$('subtitle').textContent=subtitles[i]
+ $('inputs').innerHTML=(i===2?'<label class="row">Sales territory<select aria-label="Sales territory" id="region" style="color:#2443b7;max-width:58%;border:1px solid #cbd6e6;padding:8px;border-radius:6px">'+seg.map(([k],j)=>'<option value="'+j+'" '+(region===j?'selected':'')+'>'+k+'</option>').join('')+'</select></label>':'')+fields[i].map(k=>{
+ const [name,base,min,max]=f[k];return '<label class="row">'+name+'<input id="'+k+'" type="number" step="'+(['support','sites','after','before','rate','wage','fee','fit','penetration','attrition','reuse'].includes(k)?'any':'1')+'" required min="'+min+'" max="'+max+'" value="'+v[k]+'"></label>'}).join('')
+ for(const k of fields[i])$(k).oninput=()=>{if($(k).validity.valid)v[k]=+$(k).value;refresh()}
+ if(i===2)$('region').onchange=()=>{region=+$('region').value;refresh()}
+ $('presets').innerHTML=presetSets[i].map(([label],j)=>'<button data-index="'+j+'">'+label+'</button>').join('')
+ for(const b of $('presets').children)b.onclick=()=>{Object.assign(v,presetSets[tab][b.dataset.index][1]);select(tab)}
+ $('foot').textContent=['The €45 rate is Germany’s 2025 labour cost average. Case count, preparation time and the share that can be reused need a measured pilot.','The monthly price carries over across all views. Keep fixed overhead separate from direct support and selling costs. Attrition is an unverified stress assumption.','Manufacturers with 50+ people employed. The four sectors are automotive parts, machinery, computers and electronics including optical equipment, and electrical equipment.'][i]
+ $('how').textContent=[
+ 'Annual value equals hours freed × 12 × hourly cost × share reused. Extra work counts in full. First-year cost includes setup plus 12 monthly fees. Setup payback starts with the subscription. No savings from prices or prevented shutdowns enter the calculation.',
+ 'Recurring gross profit equals subscription revenue less computing, data and support. The annual balance deducts fixed costs and the expected cost of replacing departing plants, holding the number of sites flat. It excludes expansion, tax, financing and one-time pilot profit. Every new site requires separate acquisition investment.',
+ 'The Eurostat count is for enterprises in 2024. The territories overlap and must never be added. EU figures include estimates. Qualification and adoption are assumptions. We round down to whole accounts and whole sites before multiplying by annual fees.'][i]
+ const refs=[[['dest','Destatis labour costs'],['debatin','Routine confirmation comparison']],[['price','ProcureDesk pricing comparison'],['bme','BME buyer network']],[['euro','Exact Eurostat query'],['table','Eurostat dataset'],['ifo','ifo shortage survey']]][i]
+ $('refs').innerHTML=refs.map(([k,n])=>'<a target="_blank" rel="noreferrer" href="'+sources[k].replaceAll('&','&amp;')+'">'+n+' ↗</a>').join('')
+ refresh()
+}
+function draw(label,num,sub,stats,bars,insight,bad=false){
+ const max=Math.max(1,...bars.map(a=>Math.abs(a[1])))
+ $('results').innerHTML='<div class="hero"><div class="over">'+label+'</div><strong id="answer">'+num+'</strong><p>'+sub+'</p></div><div class="stats">'+stats.map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('')+'</div>'+bars.map(([key,val],i)=>'<div class="barname"><span>'+key+'</span><b>'+money(val)+'</b></div><div class="track"><div style="width:'+Math.abs(val)/max*100+'%;background:'+(val<0?'#ab5326':i===0?'#167663':'#5169cc')+'"></div></div>').join('')+'<div class="insight '+(bad?'loss':'')+'">'+insight+'</div>'
+}
+function refresh(){
+ const invalid=fields[tab].some(k=>!$(k).validity.valid)
+ $('err').textContent=invalid?'Check the highlighted values. Percentages range from 0 to 100.':''
+ if(invalid){$('results').innerHTML='<p>Complete the inputs to see this scenario.</p>';return}
+ const annual=12*v.fee
+ if(tab===0){
+ const delta=v.before-v.after,h=v.n*delta/60,valuePerCase=delta/60*v.wage*(delta>0?v.reuse/100:1),gross=v.n*12*valuePerCase,cost=annual+v.setup,net=gross-cost
+ const cases=valuePerCase>0?Math.ceil(cost/(12*valuePerCase)-1e-10):null
+ const minutes=v.wage*v.reuse*v.n>0?cost*60/(v.n*12*v.wage*v.reuse/100):null
+ const pay=gross/12>v.fee?v.setup/(gross/12-v.fee):null
+ draw('Plant • year-one value after fees',money(net),fmt(Math.abs(h))+' hours '+(h>=0?'freed':'of extra work')+' each month. This measures the value of time. Cash savings require separate evidence.',
+ [[fmt(delta)+' min','saved per case'],[cases===null?'None':fmt(cases),'cases per month to cover fees'],[months(pay),'setup payback']],
+ [['Annual time value',gross],['Subscription and setup',cost]],
+ minutes===null?'No positive break-even at these settings.':('At '+fmt(v.n)+' cases per month, the plant must save at least '+fmt(Math.ceil(minutes*10-1e-8)/10)+' minutes per case. '+(net>=0?'Verify that threshold with timed cases.':'This volume and time saving do not cover the fees.')),net<0)
+ }else if(tab===1){
+ const delivery=v.base+v.support*v.rate,gp=v.fee-delivery,contrib=gp*12-v.cac*v.attrition/100
+ const x=contrib>0?Math.ceil(v.fixed/contrib):null,net=v.plants*contrib-v.fixed
+ draw('Walter • annual recurring revenue',money(v.plants*annual),money(gp)+' gross profit per site each month. Pilot fees are excluded.',
+ [[pct(gp/v.fee),'gross margin'],[months(gp>0?v.cac/gp:null),'acquisition payback'],[x===null?'None':fmt(x),'sites to cover costs with replacements']],
+ [['Annual gross profit',gp*12*v.plants],['Fixed and replacement costs',v.fixed+v.cac*v.attrition/100*v.plants]],
+ 'At a steady customer count, the annual balance is '+money(net)+'. '+(contrib<=0?'Improve the contribution from each site before expanding.':'Before replacing departing accounts, fixed costs need '+fmt(Math.ceil(v.fixed/(gp*12)))+' sites.'),net<0)
+ }else{
+ const [name,n]=seg[region],qualified=Math.floor(n*v.fit/100+1e-9),accounts=Math.floor(qualified*v.penetration/100+1e-9),sites=Math.floor(v.sites*accounts+1e-9)
+ draw('Scenario • annual recurring revenue',money(sites*annual),name+' · '+fmt(n)+' enterprises with 50 or more people employed.',
+ [[fmt(qualified),'qualified accounts'],[fmt(accounts),'buyers won'],[fmt(sites),'subscribed plants']],
+ [['All firms with one plant each',n*annual],['Qualified firms at assumed site count',Math.floor(qualified*v.sites+1e-9)*annual]],
+ 'Treat this scenario as a hypothesis. Test the fit rate by counting firms with enough complex cases, accessible order data and a budget owner.')
+ }}
+document.querySelectorAll('.nav button').forEach((b,i)=>b.onclick=()=>select(i));$('reset').onclick=()=>{v=inputs();region=2;select(tab)};select(0)
+</script></html>

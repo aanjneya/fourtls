@@ -8,3 +8,6 @@ public/state.json
 
 history/.lock
 playwright-report/
+
+.venv/
+agent-cache/
