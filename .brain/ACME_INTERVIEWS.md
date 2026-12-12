@@ -695,3 +695,38 @@ All five contacts responded to a written description of the prototype. Their rep
 >
 > Kind regards,
 > Clara
+
+## Contract Guard follow-up · 12 December 2026
+
+### Felix Brunner · unit price, amendments and FX
+
+**Takeaway:** Felix does not use a buyer tolerance for changed unit prices. He would flag €4.25 against €4.20 and ask why. Use the applicable agreement, effective dates and amendments to determine the baseline; expect the existing PO price on an open order unless a change was properly agreed. A supplier notice alone does not authorize the change. Route EUR/USD mismatches to human review with Finance or Maren, without automatic conversion. Felix identifies Maren as the owner of the approval rules and points to PP-07 and its change sheet. The approval limits, exact effective-date rule and authorized FX source, rate date and rounding are not established by this reply.
+
+**Question**
+
+> Hi Felix,
+>
+> We’re defining how Walter should check order prices against the agreement. Could you sanity-check three examples?
+>
+> 1. Small difference: The contract says €4.20 per unit, but the supplier confirms €4.25 for the same item, currency and unit. Do you accept the 5-cent difference, flag it, or ask for a correction? Is there a tolerance in cents per unit, percentage, or total order-line value? If several limits apply, which one wins? Does it differ for POs, confirmations, or invoices?
+> 2. Price changes over time: If we agreed on €4.20 three months ago and the supplier now asks for more, when would you still expect €4.20 and when would you accept the new price? What counts as evidence: a contract clause, an amended agreement, or a written approval? Which date determines the price, and does it apply to already-open POs or only new orders?
+> 3. Currency changes: If the agreement is in EUR but the supplier confirms or invoices in USD, is that allowed at all? If yes, which exchange-rate source, date and rounding rule do you use? Who absorbs FX changes, and how do you tell a currency conversion from an actual price increase?
+>
+> If a price needs an exception, who can approve it and where is that recorded? A policy name or non-sensitive example is plenty. If there’s no formal rule, what do buyers actually do?
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+>
+> I do not work from a buyer tolerance for a changed unit price. A confirmation at €4.25 against an agreed €4.20 gets flagged and I ask why, even when it is five cents. Small differences become expensive surprisingly quickly, and once we accept one without a record, it becomes the new “understanding”.
+>
+> The agreement, its effective dates and any amendment are the evidence I would use. For an open PO, I expect the price on that PO unless we have agreed a change properly. A supplier email may explain the request, it does not settle it by itself. The contracts are in the supplier contract folders, PO history is in the ERP purchase-order files, and Boise price notices sit in their notices folder. Before a negotiation I spend a day stitching those together, which is exactly the work Walter should save.
+>
+> Currency and FX rules are not mine to invent. Boise is a good example of paper saying one thing and our order saying another, and their freight terms have been muddled since the vendor was created. I would flag an agreement in EUR and a USD confirmation for review, then check the agreement and speak to Finance or Maren before accepting anything.
+>
+> Approval limits, exceptions and where the formal approval must be recorded are Maren’s area. The policy documents you received are approval_policy_PP-07.pdf and its change sheet. Walter should show the mismatch, the governing document and the decision trail. It should not silently convert currencies or decide that a price increase is fine, because that is how buyers end up typing explanations into SAP after the invoice arrives.
+>
+> Felix
