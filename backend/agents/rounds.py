@@ -13,7 +13,7 @@ from ..core.config import get_settings
 from ..core.store import latest_by
 from .chaser_autonomy import Identifier, OutreachError
 from .negotiation import allocation
-from . import revisions
+from . import reply_review, revisions
 
 Price = Annotated[float, Field(ge=1e-8, le=1e9, strict=True)]
 Units = Annotated[int, Field(gt=0, le=10**10, strict=True)]
@@ -88,7 +88,7 @@ def require(condition, message, status=409):
         raise OutreachError(message, status)
 
 
-def create(db, req):
+def _validate_terms(db, req, *, opening):
     require(req.deadline.year <= 9900 and req.deadline >= bids.today(), "Response deadline has passed", 422)
     suppliers = {link.supplier_id for link in db.exec(select(m.SupplierPartMap).where(
         m.SupplierPartMap.component_id == req.part_id)) if "not ordered" not in link.note.lower()}
@@ -96,21 +96,32 @@ def create(db, req):
     documents = latest_by(db.exec(select(m.Document)), "path")
     memo = max((a for d in documents if d.kind != "reply" and not d.supplier_id
                 and (a := allocation(d)) and req.part_id in a["volumes"]), key=lambda a: a["year"], default=None)
+    horizon = max(req.deadline, date(memo["year"], 1, 1)) if memo else req.deadline
+    revision = revisions.required(revisions.revisions(db)[req.part_id], horizon)
+    if revision:
+        require((opening and not revisions.REV.search(req.specification)) or
+                revisions.matches(req.specification, revision.rev_new),
+                f"{revision.change_id} requires rev. {revision.rev_new} for this award", 422 if opening else 409)
+        if not revisions.REV.search(req.specification):
+            req = req.model_copy(update={"specification": f"{req.specification} rev. {revision.rev_new}"})
     if memo:
         require(memo["year"] >= bids.today().year, "Refresh the expired allocation memo", 422)
-        revision = revisions.required(revisions.revisions(db)[req.part_id], max(bids.today(), date(memo["year"], 1, 1)))
-        if revision:
-            require(not revisions.REV.search(req.specification) or
-                    revisions.matches(req.specification, revision.rev_new),
-                    f"{revision.change_id} requires rev. {revision.rev_new} for this award", 422)
-            if not revisions.REV.search(req.specification):
-                req = req.model_copy(update={"specification": f"{req.specification} rev. {revision.rev_new}"})
         require(set(req.supplier_ids) == suppliers and req.additional_quantities,
                 "The allocation memo requires both sources at multiple volumes", 422)
         total = memo["volumes"][req.part_id]
         require(all(memo["floor"] * total <= 100 * q <= (100 - memo["floor"]) * total
                     for q in [req.quantity, *req.additional_quantities]),
                 "Requested volume would breach the memo share floor", 422)
+    return req, memo
+
+
+def recheck_before_send(db, case):
+    """A buyer can leave a draft open while new SAP and engineering files arrive."""
+    _validate_terms(db, OpenRound.model_validate(case.terms), opening=False)
+
+
+def create(db, req):
+    req, memo = _validate_terms(db, req, opening=True)
     case = m.SourcingRound(id=uuid4().hex, part_id=req.part_id, terms=req.model_dump(mode="json"),
                            mock=get_settings().mock_mode)
     bids.append(case, "opened", buyer=req.buyer, source=memo["memo"] if memo else "buyer")
@@ -125,9 +136,18 @@ def draft(db, case, req, service):
     counter = isinstance(req, CounterOffer)
     latest = next((e for e in reversed(case.timeline) if e.get("supplier_id") == sid
                    and e["action"] in {"invite", "counter"}), None)
+    followup = None
     if latest and db.get(m.OutboxMessage, latest["outbox_id"]).status == "replied":
+        received = next((e for e in reversed(case.timeline) if e["action"] == "received"
+                         and e["outbox_id"] == latest["outbox_id"]), None)
+        require(received, "Check the linked reply before requesting another round.")
+        facts = reply_review.inspect_message(db, case, received["inbox_id"])
+        gate = reply_review.reply_gate(facts, terms["deadline"], bids.today().isoformat())
+        if gate:
+            raise OutreachError(gate[1])
+        followup = reply_review.clarification(facts)
         linked = [e for e in case.timeline if e["action"] == "verified"
-                  and e.get("outbox_id") == latest["outbox_id"]]
+                  and e["inbox_id"] == received["inbox_id"]]
         if len(linked) >= 1 + len(terms["additional_quantities"]):
             require(counter, "Already verified. Use a counteroffer.")
     tiers = ", ".join(map(str, [terms["quantity"], *terms["additional_quantities"]]))
@@ -136,6 +156,12 @@ def draft(db, case, req, service):
         history = [r for r in bids.offers(case) if r["supplier_id"] == sid and r["quantity"] == terms["quantity"]]
         require(history and not {"Newer supplier reply", "Expired quote"}.intersection(history[-1]["blockers"]),
                 "Verify a current written offer at the comparison quantity first")
+        require(history[-1]["capacity"] >= terms["quantity"], "Resolve the capacity shortfall first")
+        require(not _repeat(case, sid, req.target_price, req.target_lead_days),
+                "The supplier has already answered that counter. Review terms or choose a different target.")
+        window = advice(db, case, sid)["headroom"]
+        require(not window or (window["negotiation_days"] != 0 and window["possible_rounds"] != 0),
+                "Protect immediate supply before further counters.")
         require(req.target_price <= history[-1]["unit_price"] and req.target_lead_days <= history[-1]["lead_days"]
                 and (req.target_price < history[-1]["unit_price"] or req.target_lead_days < history[-1]["lead_days"]),
                 "Improve price or time without weakening the other term", 422)
@@ -149,8 +175,8 @@ def draft(db, case, req, service):
         ask = "Could you quote each annual quantity separately?"
         if len(terms["supplier_ids"]) > 1:
             ask += " We plan to compare offers on the same specification, delivered cost and timing."
-        if latest:
-            ask += " Please clarify the open tiers using the confirmation line below."
+        if followup:
+            ask += " " + followup
     profile = db.get(m.SupplierProfile, sid)
     material = profile.metrics.get("materials", {}).get(case.part_id, {}) if profile else {}
     flags = material.get("discrepancy_types", {})
@@ -228,6 +254,11 @@ def view(db, case):
                     flags = bids.review_flags(msg.body)
         if not candidates and next_step in {"Verify reply", "Verify remaining tiers"}:
             next_step = "Review unstructured reply and request clarification"
+            if event.get("inbox_id"):
+                facts = reply_review.inspect_message(db, case, event["inbox_id"])
+                gate = reply_review.reply_gate(facts, terms["deadline"], bids.today().isoformat())
+                if gate:
+                    next_step = gate[1]
         history = material if material.get("outcome_count") else metrics
         checks = material.get("playbook", [])
         if history.get("outcome_count") and not material.get("outcome_count"):
@@ -256,7 +287,7 @@ def view(db, case):
 def close(db, case, req):
     snapshot = view(db, case)
     pending = {e["outbox_id"] for e in case.timeline if e["action"] in {"invite", "counter"}}
-    require(all(db.get(m.OutboxMessage, i).status not in {"draft", "sending", "sent", "approved"} for i in pending),
+    require(all(db.get(m.OutboxMessage, i).status not in {"draft", "sending", "sent", "approved", "failed"} for i in pending),
             "Resolve outstanding threads before closing")
     if req.preferred_inbox_id:
         require(snapshot["recommendation"] and any(row["inbox_id"] == req.preferred_inbox_id
@@ -302,11 +333,17 @@ def close(db, case, req):
     return outcomes
 
 
-def advice(db, case, sid):
+def _repeat(case, sid, price, days):
+    answered = {e["outbox_id"] for e in case.timeline if e["action"] == "received"}
+    return any(e["action"] == "counter" and e["supplier_id"] == sid and e["outbox_id"] in answered
+               and e["target_price"] == price and e["target_lead_days"] == days for e in case.timeline)
+
+
+def advice(db, case, sid, *, snapshot=None):
     """The model can prioritize supported tactics. It cannot change quantities, prices or eligibility."""
     from .headroom import HeadroomScenario, headroom
 
-    snapshot = view(db, case)
+    snapshot = snapshot or view(db, case)
     action = next((a for a in snapshot["actions"] if a["supplier_id"] == sid), None)
     require(action, "Supplier is outside this inquiry", 422)
     terms = case.terms
@@ -339,6 +376,8 @@ def advice(db, case, sid):
             reasons.append("Ask for a written accelerated schedule and any extra charge.")
         elif own["capacity"] < own["quantity"]:
             reasons.append("Obtain written capacity before pursuing a lower price.")
+        elif _repeat(case, sid, price, days):
+            reasons.append("This target has already been answered. Compare eligible alternatives with the buyer.")
         elif price < own["unit_price"] or days < own["lead_days"]:
             target = dict(supplier_id=sid, target_price=price, target_lead_days=days,
                           strategy="Request the supplier's own better tier at unchanged volume")

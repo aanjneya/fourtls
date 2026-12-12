@@ -22,17 +22,17 @@ from typing import Any, Optional
 
 from sqlmodel import select
 
-from ..core import events, llm, observability, policy, trace
+from ..core import bids, events, llm, observability, policy, trace
 from ..core import mail as mailbox
 from ..core.config import BACKEND_ROOT, get_settings, offline_request
 from ..core.coordinator import Event
-from ..core.models import DecisionCard, InboxMessage, Issue, IssueKind, OutboxMessage, Supplier, utcnow
+from ..core.models import DecisionCard, InboxMessage, Issue, IssueKind, OutboxMessage, OutboxReview, Supplier, utcnow
 from ..core.parsing import file_text, safe_rel
 from ..core.store import session
 from .base import Agent, register
 
 FIXTURE_DIR = BACKEND_ROOT / "fixtures" / "chaser"
-OPEN_STATUSES = ("draft", "approved", "sending", "sent")
+OPEN_STATUSES = ("draft", "approved", "sending", "sent", "failed")
 
 SYSTEM_PROMPT = """You are the Chaser, a procurement agent keeping manufacturing lines running without harming buyer-supplier relationships.
 You get ONE finding where information from a supplier or carrier is missing or unclear. Your job: prepare or send
@@ -424,30 +424,109 @@ class Chaser(Agent):
 
     # -- replies, escalation ----------------------------------------------------
     def _file_sent(self, row):
+        with session() as db:
+            review = db.get(OutboxReview, row.id)
+            parent = review.history[-1].get("in_reply_to") if review and review.history else None
         try:
-            mailbox.file_sent(row.to_email, row.subject, row.body, row.message_id)
-        except mailbox.MailError as exc:
-            self.log("sent_copy_pending", str(exc), data={"outbox_id": row.id})
+            mailbox.file_sent(row.to_email, row.subject, row.body, row.message_id, in_reply_to=parent or "")
+        except mailbox.MailError:
+            self.log("sent_copy_pending", "Sent filing unavailable. Retry filing only.", data={"outbox_id": row.id})
         else:
             self._set_outbox(row.id, sent_copy_pending=False)
+
+    def resolve_dispatch(self, outbox_id, *, sent, buyer="", evidence=""):
+        """Record proof of a prior attempt. No SMTP retries and no fabricated Sent copy."""
+        from .planner import DISPATCH_CHECK
+
+        with session() as db:
+            db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+            row = db.get(OutboxMessage, outbox_id)
+            review = db.get(OutboxReview, outbox_id)
+            if (not row or row.status not in {"sending", "failed"} or row.sent_at or not row.message_id
+                    or not review or not review.history or review.history[0].get("mock")
+                    or review.history[-1].get("action") not in {"approve", "auto_send"}):
+                return None
+            now = utcnow()
+            row.status = "sent" if sent else "rejected"
+            row.sent_at = now if sent else None
+            row.sent_copy_pending = False
+            event = "confirmed_sent" if sent else "confirmed_unsent"
+            source = "buyer" if buyer else "imap_sent"
+            review.history = [*review.history, dict(action=event, at=now.isoformat(), source=source,
+                                                   buyer=buyer, evidence=evidence)]
+            case = bids.case_for_outbox(db, row.id)
+            if case:
+                bids.append(case, event, outbox_id=row.id, supplier_id=row.supplier_id, source=source, buyer=buyer)
+            if sent and row.issue_id:
+                issue = db.get(Issue, row.issue_id)
+                if issue and issue.status != "resolved":
+                    issue.status, issue.updated_at = "asked", now
+            db.commit()
+        self.log(event, source, data={"outbox_id": outbox_id, "buyer": buyer})
+        if sent and row.decision_id:
+            self.emit(DISPATCH_CHECK, {"decision_id": row.decision_id})
+        return row
+
+    def _recover_dispatches(self):
+        with session() as db:
+            uncertain = db.exec(select(OutboxMessage).where(
+                OutboxMessage.status.in_(["sending", "failed"]), OutboxMessage.sent_at.is_(None)
+            ).order_by(OutboxMessage.id)).all()
+        recovered, unresolved = [], [row.id for row in uncertain]
+        for row in uncertain:
+            try:
+                if (mailbox.sent_evidence(row.to_email, row.subject, row.message_id)
+                        and self.resolve_dispatch(row.id, sent=True)):
+                    recovered.append(row.id)
+                    unresolved.remove(row.id)
+            except mailbox.MailError:
+                self.log("recovery_pending", "Sent evidence unavailable. No retry of SMTP.",
+                         data={"outbox_id": row.id})
+                break
+        return {"recovered": recovered, "unresolved": unresolved}
+
+    def _resume_replies(self):
+        """Recover stored replies even when their mailbox copy has since disappeared."""
+        # A rebuilt bus already queued its saved replies. Retry failures only on an idle bus.
+        enqueue = not self.bus.pending()
+        with session() as db:
+            pending = db.exec(select(InboxMessage).where(
+                InboxMessage.processed == False, InboxMessage.transport_message_id.is_not(None)
+            ).order_by(InboxMessage.id)).all()
+            for msg in pending:
+                row = db.get(OutboxMessage, msg.outbox_id) if msg.outbox_id else None
+                if (not row or not row.sent_at or row.supplier_id != msg.supplier_id
+                        or row.to_email.casefold() != msg.from_email.strip().casefold()):
+                    continue
+                row.status = "replied"
+                if enqueue:
+                    self.emit(events.REPLY_RECEIVED, {"inbox_id": msg.id, "supplier_id": row.supplier_id,
+                                                      "issue_id": row.issue_id})
+            db.commit()
 
     def poll_inbox(self) -> dict:
         """Read new mails from the shared mailbox and hand them to Ingest. Only on the CHASER_SEND instance."""
         settings = get_settings()
         if llm.is_mock() or not settings.chaser_send or not mailbox.is_configured():
             return {"polled": False, "reason": "mock mode, CHASER_SEND off, or mailbox not configured"}
+        self._resume_replies()
+        recovery = self._recover_dispatches()
         try:
             with session() as s:
                 pending = s.exec(select(OutboxMessage).where(OutboxMessage.sent_copy_pending == True)).all()
                 sent = s.exec(select(OutboxMessage.message_id, OutboxMessage.to_email).where(
                     OutboxMessage.sent_at.is_not(None), OutboxMessage.message_id != "")).all()
+                stored = set(s.exec(select(InboxMessage.transport_message_id).where(
+                    InboxMessage.transport_message_id.is_not(None))))
             for row in pending:
                 self._file_sent(row)
-            mails = mailbox.fetch_replies([mid for mid, _ in sent], {address for _, address in sent})
-        except mailbox.MailError as exc:
-            self.log("error", f"inbox poll failed: {exc}")
-            return {"polled": False, "error": str(exc)}
+            mails = mailbox.fetch_replies([mid for mid, _ in sent], {address for _, address in sent},
+                                          stored=stored)
+        except mailbox.MailError:
+            self.log("error", "Inbox unavailable. Retry on next poll.")
+            return {"polled": False, "error": "Inbox unavailable. Retry on next poll.", **recovery}
         matched = 0
+        seen = set()
         for m in mails:
             row = self._match(m)
             if row is None:
@@ -456,20 +535,14 @@ class Chaser(Agent):
             if not m.message_id:
                 self.log("unmatched_mail", "Reply has no Message-ID", data={"uid": m.uid})
                 continue
-            with session() as s:
-                existing = s.exec(select(InboxMessage).where(
-                    InboxMessage.transport_message_id == m.message_id)).first()
-            if existing:
-                if not existing.processed:
-                    self._set_outbox(row.id, status="replied")
-                    self.emit(events.REPLY_RECEIVED, {"inbox_id": existing.id, "supplier_id": row.supplier_id,
-                                                      "issue_id": row.issue_id})
+            if m.message_id in seen or m.message_id in stored:
                 continue
+            seen.add(m.message_id)
             self._deliver_reply(row.id, row.supplier_id, m.body, subject=m.subject, from_email=m.from_email,
                                 note="mailbox", transport_message_id=m.message_id)
             matched += 1
         escalated = self.check_silence()
-        return {"polled": True, "new": len(mails), "matched": matched, "escalated": escalated}
+        return {"polled": True, "new": len(seen), "matched": matched, "escalated": escalated, **recovery}
 
     def _match(self, m: mailbox.IncomingMail) -> Optional[OutboxMessage]:
         parents = m.in_reply_to.split() or m.references.split()[-1:]
@@ -479,9 +552,8 @@ class Chaser(Agent):
             rows = s.exec(select(OutboxMessage).where(OutboxMessage.message_id.in_(parents))).all()
             if len(rows) != 1:
                 return None
-            from ..core.models import OutboxReview
             row = rows[0]
-            if s.get(OutboxReview, row.id) and (
+            if (not get_settings().mock_mode or s.get(OutboxReview, row.id)) and (
                     not row.sent_at or row.to_email.casefold() != m.from_email.strip().casefold()):
                 return None
             return row

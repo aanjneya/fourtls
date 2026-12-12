@@ -12,3 +12,5 @@ def supplier_discovery(query: DiscoveryQuery):
         return ok(discover(query))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

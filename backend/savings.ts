@@ -26,3 +26,20 @@ export interface SavingsReport {
   margin_delta_pp: number | null; blockers: string[]; methodology: string;
   settlements: ReceiptSettlement[];
 }
+
+/** GET /api/sourcing/receipts/:part_id -> ReceiptMatch[] in the buyer workspace.
+ * Missing values stay null. Only settled rows have reconciled Finance evidence.
+ */
+export interface ReceiptSource {
+  source: string; row_id: number; ingested_at: string;
+}
+export interface ReceiptMatch {
+  part_id: string; mock: boolean; po_number: string; po_line: number | null;
+  supplier_id: string; gr_number: string; gr_date: string | null;
+  received_units: number | null; ordered_units: number | null;
+  status: 'review' | 'needs_baseline' | 'needs_settlement' | 'settled';
+  blockers: string[]; missing_fields: string[]; missing_margin_fields: string[];
+  po_source: ReceiptSource | null; gr_source: ReceiptSource | null;
+  delivery_note: string | null; remark: string | null;
+  basis: SavingsBasis | null; settlement: ReceiptSettlement | null;
+}

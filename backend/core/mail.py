@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from email.header import decode_header, make_header
 from email.message import EmailMessage
-from email.utils import make_msgid, parseaddr
+from email.utils import getaddresses, make_msgid, parseaddr
 
 import certifi
 
@@ -137,27 +137,59 @@ def _special_folder(box, flag):
     return None
 
 
-def file_sent(to, subject, body, message_id):
+def file_sent(to, subject, body, message_id, *, in_reply_to=""):
     """File an accepted SMTP message once, including on providers that auto-file it."""
     with _connection() as box:
         folder = _special_folder(box, b"\\Sent")
         if not folder or box.select(folder, readonly=True)[0] != "OK":
             raise MailError("Sent folder unavailable")
         status, ids = box.uid("search", None, "HEADER", "Message-ID", message_id)
-        if status != "OK":
+        if status != "OK" or not ids or ids[0] is None:
             raise MailError("Sent folder search failed")
         if not ids[0]:
             from email.policy import SMTP
-            msg = _message(to, subject, body, message_id)
+            msg = _message(to, subject, body, message_id, in_reply_to)
             if box.append(folder, r"(\Seen)", None, msg.as_bytes(policy=SMTP))[0] != "OK":
                 raise MailError("Could not file Sent copy")
 
 
-def fetch_replies(message_ids: list[str], contacts: set[str]) -> list[IncomingMail]:
+def sent_evidence(to: str, subject: str, message_id: str) -> bool:
+    """Only inspect the provider's existing Sent headers. An empty result proves nothing."""
+    if not message_id:
+        return False
+    with _connection() as box:
+        folder = _special_folder(box, b"\\Sent")
+        if not folder or box.select(folder, readonly=True)[0] != "OK":
+            raise MailError("Sent folder unavailable")
+        status, ids = box.uid("search", None, "HEADER", "Message-ID", message_id)
+        if status != "OK" or not ids or ids[0] is None:
+            raise MailError("Sent search unavailable")
+        # A substring match or multiple copies need review, not an automatic decision.
+        uids = ids[0].split()
+        if len(uids) != 1:
+            return False
+        status, parts = box.uid("fetch", uids[0], "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM TO SUBJECT)])")
+        if status != "OK" or not parts or not isinstance(parts[0], tuple):
+            raise MailError("Sent evidence unavailable")
+        msg = email.message_from_bytes(parts[0][1])
+
+        def addresses(field):
+            return [addr.casefold() for _, addr in getaddresses(msg.get_all(field, []))]
+
+        return (msg.get_all("Message-ID") == [message_id]
+                and addresses("From") == [get_settings().mail_address.casefold()]
+                and addresses("To") == [to.casefold()]
+                and len(msg.get_all("Subject", [])) == 1 and _header(msg, "Subject") == subject)
+
+
+def fetch_replies(message_ids: list[str], contacts: set[str], *,
+                  stored: set[str] | None = None) -> list[IncomingMail]:
     """Read only messages referencing our outbox. Works even if the buyer read them first."""
     if not message_ids:
         return []
     out = []
+    known = set(message_ids) | (stored or set())
+    allowed = {address.casefold() for address in contacts}
     with _connection() as box:
         for folder in filter(None, [b"INBOX", _special_folder(box, b"\\Junk")]):
             if box.select(folder, readonly=True)[0] != "OK":
@@ -166,7 +198,7 @@ def fetch_replies(message_ids: list[str], contacts: set[str]) -> list[IncomingMa
             for mid in message_ids:
                 status, data = box.uid("search", None, "OR", "HEADER", "In-Reply-To", mid,
                                        "HEADER", "References", mid)
-                if status != "OK":
+                if status != "OK" or not data or data[0] is None:
                     raise MailError("Reply search failed")
                 uids.update(data[0].split())
             # Some providers index Message-ID for arbitrary HEADER searches. FROM supplies
@@ -175,21 +207,25 @@ def fetch_replies(message_ids: list[str], contacts: set[str]) -> list[IncomingMa
                 if not re.fullmatch(r"[a-zA-Z0-9_.+@-]+", address):
                     continue
                 status, data = box.uid("search", None, "FROM", address)
-                if status != "OK":
+                if status != "OK" or not data or data[0] is None:
                     raise MailError("Contact search failed")
                 uids.update(data[0].split())
             for uid in sorted(uids, key=int):
-                status, headers = box.uid("fetch", uid, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES)])")
+                status, headers = box.uid("fetch", uid, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES FROM)])")
                 if status != "OK" or not headers or not isinstance(headers[0], tuple):
-                    continue
+                    raise MailError("Could not read reply headers")
                 header = email.message_from_bytes(headers[0][1])
                 parents = _header(header, "In-Reply-To").split() or _header(header, "References").split()[-1:]
-                if _header(header, "Message-ID").strip() in message_ids or not set(parents).intersection(message_ids):
+                mid = _header(header, "Message-ID").strip()
+                sender = parseaddr(_header(header, "From"))[1].casefold()
+                if (not mid or mid in known or (sender and sender not in allowed)
+                        or not set(parents).intersection(message_ids)):
                     continue
                 status, parts = box.uid("fetch", uid, "(BODY.PEEK[])")
                 if status != "OK" or not parts or not isinstance(parts[0], tuple):
                     raise MailError("Could not fetch matched reply")
                 msg = email.message_from_bytes(parts[0][1])
+                known.add(mid)
                 out.append(IncomingMail(uid.decode(), _header(msg, "Message-ID").strip(),
                                         _header(msg, "In-Reply-To").strip(), _header(msg, "References").strip(),
                                         parseaddr(_header(msg, "From"))[1].lower(), _header(msg, "Subject"),

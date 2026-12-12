@@ -37,7 +37,7 @@ def _watch_loop(stop) -> None:
         try:
             system.watch_once()
         except Exception as exc:  # keep the timer alive
-            trace.log("watcher", "error", f"timer: {type(exc).__name__}: {exc}")
+            trace.log("watcher", "error", f"timer: {type(exc).__name__}")
 
 
 def _risk_loop(stop) -> None:
@@ -45,7 +45,22 @@ def _risk_loop(stop) -> None:
         try:
             system.refresh_risk("risk_timer")
         except Exception as exc:
-            trace.log("risk", "error", f"refresh timer: {type(exc).__name__}: {exc}")
+            trace.log("risk", "error", f"refresh timer: {type(exc).__name__}")
+
+
+def _strategy_loop(stop) -> None:
+    # Also run on startup. A missed deadline must surface after a restart without new mail.
+    minutes = get_settings().strategy_refresh_interval_min
+    if minutes <= 0 or get_settings().mock_mode:
+        return
+    while not stop.is_set():
+        try:
+            system.emit(events.STRATEGY_REFRESH_REQUESTED, {}, source="strategy_timer")
+        except Exception as exc:
+            trace.log("opportunities", "error", f"refresh timer: {type(exc).__name__}",
+                      data={"trigger": events.STRATEGY_REFRESH_REQUESTED, "mock": False})
+        if stop.wait(minutes * 60):
+            return
 
 
 def _chaser_poll_loop(stop) -> None:
@@ -56,7 +71,7 @@ def _chaser_poll_loop(stop) -> None:
                 _chaser().poll_inbox()
                 system.bus().run_until_idle()
         except Exception as exc:  # keep the timer alive
-            trace.log("chaser", "error", f"poll timer: {type(exc).__name__}: {exc}")
+            trace.log("chaser", "error", f"poll timer: {type(exc).__name__}")
 
 
 @asynccontextmanager
@@ -74,8 +89,16 @@ async def lifespan(_: FastAPI):
         threading.Thread(target=_risk_loop, args=(stop,), daemon=True, name="risk-refresh").start()
     if s.chaser_poll_min > 0 and s.chaser_send and not s.mock_mode:
         threading.Thread(target=_chaser_poll_loop, args=(stop,), daemon=True, name="chaser-poll").start()
-    yield
-    stop.set()
+    strategy = None
+    if s.strategy_refresh_interval_min > 0 and not s.mock_mode:
+        strategy = threading.Thread(target=_strategy_loop, args=(stop,), daemon=True, name="strategy-refresh")
+        strategy.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        if strategy:
+            strategy.join(timeout=3)
 
 
 app = FastAPI(title="CSEE Hack Procurement Agent Backend", lifespan=lifespan)

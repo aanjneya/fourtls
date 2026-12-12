@@ -24,6 +24,7 @@ FEATURES = {
     "discovery": "discovery",
     "savings": "savings",
     "opportunities": "opportunities",
+    "watch_plan": "watch_plan",
 }
 
 

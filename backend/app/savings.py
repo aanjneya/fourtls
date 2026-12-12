@@ -9,6 +9,12 @@ from . import ok
 router = APIRouter(prefix="/api/sourcing")
 
 
+@router.get("/receipts/{part_id}")
+def list_receipts(part_id: str):
+    with session() as db:
+        return ok(savings.receipt_matches(db, part_id))
+
+
 @router.get("/savings")
 def list_savings():
     with session() as db:

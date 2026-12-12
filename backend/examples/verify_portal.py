@@ -14,7 +14,7 @@ def main():
         raise SystemExit("Set MOCK_MODE=false for this command and configure the HTTPS portal and team token.")
     from backend import system
     from backend.agents.opportunities import latest
-    from backend.core import llm, models as m, store
+    from backend.core import events, llm, models as m, store
     from backend.examples.check_integrations import compare_manifest
     token = llm.local_analysis.set(True)
     try:
@@ -33,6 +33,9 @@ def main():
             raise SystemExit("Mirror differs from latest listing. Recheck before relying on it.")
         print("Rows", {cls.__name__: len(store.all_rows(cls)) for cls in
                        (m.Supplier, m.PurchaseOrder, m.GoodsReceipt, m.ContractAudit, m.SupplierProfile)})
+        refreshed = system.emit(events.STRATEGY_REFRESH_REQUESTED, {}, source="integration_check")
+        if refreshed["failures"] or latest()["state"] != "current":
+            raise SystemExit("Sourcing monitor could not refresh the synchronized evidence.")
         print("Opportunity monitor", latest()["state"], len(latest()["opportunities"]))
     finally:
         llm.local_analysis.reset(token)

@@ -61,6 +61,7 @@ class Settings:
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     replay_db_path: Path | None = None
+    strategy_refresh_interval_min: float = 15.0
     risk_refresh_interval_min: float = 0.0
     # Chaser mailbox (shared team mailbox; see .brain/tasks/4-chaser.md)
     mail_address: str = ""
@@ -117,6 +118,7 @@ def _configured() -> Settings:
         portal_api_token=get("PORTAL_API_TOKEN", get("SOONY_API_TOKEN")),
         customer_setup=get("CUSTOMER_SETUP", "acme"),
         watch_interval_min=float(get("WATCH_INTERVAL_MIN", "0") or 0),
+        strategy_refresh_interval_min=float(get("STRATEGY_REFRESH_INTERVAL_MIN", "15")),
         risk_refresh_interval_min=float(get("RISK_REFRESH_INTERVAL_MIN", "0")),
         portal_mirror=Path(get("PORTAL_MIRROR", str(BACKEND_ROOT / "data" / "portal"))),
         supplier_catalog_url=get("SUPPLIER_CATALOG_URL"),

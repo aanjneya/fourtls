@@ -9,9 +9,10 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlmodel import select
 
-from ..core import models as m
+from ..core import llm, models as m
 from ..core.config import get_settings
 from ..core.store import latest_by, session
+from . import public_directory
 
 Text = Annotated[str, Field(min_length=1, max_length=400)]
 Country = Annotated[str, Field(pattern=r"^[A-Z]{2}$")]
@@ -53,11 +54,18 @@ class SupplierCatalogue(Input):
 
 class DiscoveryQuery(Input):
     part_id: Text
+    public_capability: public_directory.Capability | None = None
     catalogue: SupplierCatalogue | None = None
     countries: list[Country] = Field(default_factory=list, max_length=250)
     annual_units: Units | None = None
     max_lead_days: Days | None = None
     required_certifications: list[Text] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def single_source(self):
+        if self.public_capability and self.catalogue is not None:
+            raise ValueError("Select either a public search or a buyer catalogue.")
+        return self
 
 
 def _download(url: str) -> SupplierCatalogue:
@@ -79,7 +87,7 @@ def _catalogue(query):
     if query.catalogue is not None:
         return query.catalogue.suppliers, "buyer", None
     settings = get_settings()
-    if settings.mock_mode:
+    if llm.is_mock():
         return [], "unavailable", "Offline mode. Supply a catalogue in the request."
     if not settings.supplier_catalog_url:
         return [], "unavailable", "Configure SUPPLIER_CATALOG_URL or supply a catalogue."
@@ -107,7 +115,18 @@ def discover(query: DiscoveryQuery) -> dict:
     material, mapped, names = _context(query.part_id)
     category = material.category if material else ""
     drawing = material.drawing_rev if material else ""
-    entries, origin, warning = _catalogue(query)
+    summaries = {}
+    if query.public_capability:
+        if not material or query.public_capability not in public_directory.suggestions(material.description, category):
+            raise ValueError("Public capability does not match the material description or category.")
+        leads, warning = public_directory.search(query.public_capability)
+        origin = "public_search" if leads else "unavailable"
+        entries = []
+        for lead in leads:
+            summaries[lead["supplier_id"]] = lead["summary"]
+            entries.append(DirectorySupplier(**{k: v for k, v in lead.items() if k != "summary"}))
+    else:
+        entries, origin, warning = _catalogue(query)
     excluded = Counter()
     candidates = []
     required = {cert.casefold() for cert in query.required_certifications}
@@ -115,7 +134,7 @@ def discover(query: DiscoveryQuery) -> dict:
         exact = query.part_id in entry.part_ids
         if entry.supplier_id.casefold() in mapped or entry.name.casefold() in names:
             excluded["mapped"] += 1
-        elif not exact and category.casefold() not in {c.casefold() for c in entry.categories}:
+        elif not query.public_capability and not exact and category.casefold() not in {c.casefold() for c in entry.categories}:
             excluded["scope"] += 1
         elif query.countries and entry.country not in query.countries:
             excluded["country"] += 1
@@ -126,8 +145,12 @@ def discover(query: DiscoveryQuery) -> dict:
         elif not required.issubset({cert.casefold() for cert in entry.certifications}):
             excluded["certifications"] += 1
         else:
-            reasons = ([f"Lists {query.part_id}."] if exact else
-                       [f"Lists category {category}. Confirm capability for {query.part_id}."])
+            if query.public_capability:
+                match, reasons = "capability", [summaries[entry.supplier_id]]
+            elif exact:
+                match, reasons = "part", [f"Lists {query.part_id}."]
+            else:
+                match, reasons = "category", [f"Lists category {category}. Confirm capability for {query.part_id}."]
             if query.annual_units:
                 reasons.append(f"Lists annual capacity of {entry.annual_capacity:,} against {query.annual_units:,} required.")
             if query.max_lead_days:
@@ -140,8 +163,9 @@ def discover(query: DiscoveryQuery) -> dict:
                 "Confirm dedicated capacity, origin, route and delivery date in writing.",
                 "Obtain a comparable landed quote including freight, duties and tooling before allocation.",
             ]
-            candidates.append(dict(**entry.model_dump(), status="unverified", match="part" if exact else "category",
+            candidates.append(dict(**entry.model_dump(), status="unverified", match=match,
                                    reasons=reasons, verification_required=checks))
     candidates.sort(key=lambda c: (c["match"] != "part", c["lead_days"] or 3651, c["supplier_id"]))
     return dict(part_id=query.part_id, category=category, origin=origin, warning=warning,
+                public_capability=query.public_capability,
                 searched=len(entries), excluded=dict(excluded), candidates=candidates)

@@ -18,6 +18,9 @@ export interface PortfolioInputs {
     annual_units?: number;
     current_landed?: Record<string, {unit_price: number; currency: string; source: string}>;
     tooling_eur?: number;
+    tooling_dispositions?: Record<string, {
+      inbox_id: number; engineering_ref: string; finance_ref: string; quality_ref: string
+    }>;
     ramp_weeks?: number;
     buyer_hours?: number;
     avoided_charges?: {eur: number; source: string};
@@ -67,6 +70,12 @@ export interface PortfolioReport {
     sources: string[]; protected: string[]; minimum_share_pct: number;
     award_year: number | null; memo_status: 'current' | 'upcoming' | 'expired' | 'none';
     cautions: string[];
+    tooling_inbox_ids: Record<string, number>;
+    release_checks: {
+      supplier_id: string; change_id: string; revision: string; effective_from: string;
+      status: 'missing' | 'held' | 'expired' | 'released' | 'drawing_issued'; record_id: number | null;
+      valid_until: string | null; evidence: string[]; tooling: boolean; reviewer: string | null;
+    }[];
     revision_checks: {supplier_id: string; quote: string; change: string; warning: string}[];
     inquiry: null | {part_id: string; supplier_ids: string[]; currency: string;
       quantity: number; additional_quantities: number[]};

@@ -2,11 +2,18 @@
 from fastapi import APIRouter
 from sqlmodel import select
 
+from ..agents import amendments
 from ..core.models import ContractAudit, ContractTerm
 from ..core.store import session
 from . import ok
 
 router = APIRouter(prefix="/api/contracts")
+
+
+@router.get("/amendments")
+def draft_amendments(supplier_id: str | None = None):
+    with session() as db:
+        return ok(amendments.reports(db, supplier_id))
 
 
 @router.get("/terms")

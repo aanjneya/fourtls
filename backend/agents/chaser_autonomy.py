@@ -11,7 +11,7 @@ from sqlmodel import select
 from ..core import bids, mail, observability, policy, trace
 from ..core.config import get_settings
 from ..core.models import (
-    DecisionCard, OutboxMessage, OutboxReview, PurchaseOrder, SupplierPartMap, utcnow,
+    DecisionCard, InboxMessage, OutboxMessage, OutboxReview, PurchaseOrder, SupplierPartMap, utcnow,
 )
 from ..core.store import session
 from .chaser import Chaser, OPEN_STATUSES, _aware
@@ -53,6 +53,8 @@ def _check_thread(db, supplier_id, current_id=None):
     for other in db.exec(select(OutboxMessage).where(OutboxMessage.supplier_id == supplier_id)):
         if other.id == current_id:
             continue
+        if other.status == "failed":
+            raise OutreachError(f"Check provider evidence for mail #{other.id} before resuming outreach", 429)
         if other.status in OPEN_STATUSES:
             raise OutreachError(f"Supplier thread #{other.id} is still open")
         attempted = other.sent_at or (other.created_at if other.status in ("failed", "replied", "escalated") else None)
@@ -99,6 +101,21 @@ _TEMPLATES = {
 def _transport_enabled():
     s = get_settings()
     return not s.mock_mode and s.chaser_send and mail.is_configured()
+
+
+def _reply_parent(db, case, row):
+    """Keep the conversation attached to this supplier's own most recent linked reply."""
+    for event in reversed(case.timeline):
+        if event["action"] != "received" or event.get("supplier_id") != row.supplier_id:
+            continue
+        reply = db.get(InboxMessage, event["inbox_id"])
+        if (reply and reply.processed and reply.supplier_id == row.supplier_id
+                and reply.outbox_id == event["outbox_id"]
+                and reply.from_email.strip().casefold() == row.to_email.casefold()
+                and re.fullmatch(r"<[^<>\s]+@[^<>\s]+>", reply.transport_message_id or "")):
+            return {"in_reply_to": reply.transport_message_id}
+        break
+    return {}
 
 
 class ChaserAutonomyService:
@@ -175,6 +192,9 @@ class ChaserAutonomyService:
                 if case and (case.mock != get_settings().mock_mode or
                              case.terms["deadline"] < bids.today().isoformat()):
                     raise OutreachError("Check inquiry mode and response deadline")
+                if case:
+                    from .rounds import recheck_before_send
+                    recheck_before_send(db, case)
                 if review.category in ("positive_benchmark", "slower_benchmark"):
                     _benchmark(db, OutreachRequest(supplier_id=row.supplier_id, category=review.category,
                                                    part_id=info.get("part_id")))
@@ -197,19 +217,20 @@ class ChaserAutonomyService:
                 row.message_id = row.message_id or mail.new_message_id()
             if case:
                 bids.append(case, req.action, buyer=req.buyer, outbox_id=row.id, supplier_id=row.supplier_id)
+            thread = _reply_parent(db, case, row) if case and row.status == "sending" else {}
             review.buyer = req.buyer
             review.history = [*review.history, {"action": req.action, "buyer": req.buyer,
-                              "at": utcnow().isoformat(), "run_id": trace.current_run_id(), "body": row.body}]
+                              "at": utcnow().isoformat(), "run_id": trace.current_run_id(), "body": row.body, **thread}]
             db.commit()
-        return self._finish(row, review.category, req, original)
+        return self._finish(row, review.category, req, original, thread)
 
-    def _finish(self, row, category, review=None, original=None):
+    def _finish(self, row, category, review=None, original=None, thread=None):
         dispatch = row.status == "sending"
         approved = review is not None and review.action == "approve"
         compliant = not dispatch or (_transport_enabled() and (approved or policy.may_auto_send(category)))
         if dispatch and compliant:
             try:
-                mail.send(row.to_email, row.subject, row.body, message_id=row.message_id)
+                mail.send(row.to_email, row.subject, row.body, message_id=row.message_id, **(thread or {}))
             except mail.MailError:
                 # An uncertain SMTP outcome needs review. Never retry automatically.
                 self.chaser._set_outbox(row.id, status="failed")

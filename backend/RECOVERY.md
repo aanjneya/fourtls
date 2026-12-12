@@ -1,0 +1,10 @@
+# Recovering supplier mail
+
+Run one live backend worker with the mailbox configured and `CHASER_SEND=true`. The timer uses `CHASER_POLL_MIN`. Set it above zero for unattended recovery or use `POST /api/chaser/poll`. Offline mode skips transport and dispatch resolution.
+
+- **SMTP interrupted**. A `sending` or `failed` message blocks further outreach to that supplier. Polling reads Sent headers and recovers only one exact match for the Message-ID, sender, recipient and subject. A successful match adds the outbox ID to `recovered`. This indicates evidence of dispatch. Delivery and supplier acceptance remain unverified. For recovered mail `sent_at` records the time of confirmation.
+- **Missing or conflicting evidence**. Polling leaves the ID in `unresolved`. Absence from Sent is inconclusive. A buyer can record an independently checked provider log with `POST /api/chaser/drafts/{outbox_id}/resolve`, supplying `buyer`, `outcome` and an `evidence` note of 10–500 characters. Never put passwords or secrets in this note. `confirmed_sent` resumes reply monitoring. `confirmed_unsent` rejects the original attempt and permits a fresh draft. Either resolution is audited and never sends email.
+- **IMAP unavailable after SMTP acceptance**. The next poll retries the Sent copy alone. An existing Message-ID skips filing. Polling retries Inbox and Junk without marking messages read. Replies are matched by original message ID and supplier address, then deduplicated across folders. Stored, unprocessed replies can resume from SQLite even if they disappear from IMAP.
+- **Continuing a negotiation**. A reviewed clarification or counter uses the latest linked reply from that supplier in that case as its parent. A new outbound message always has a distinct Message-ID.
+
+Run `backend/.venv/bin/python -m pytest -q backend/tests/test_mail_recovery.py backend/tests/test_rounds_mail.py` from the repository root. Tests use an isolated database and simulated SMTP and IMAP with outbound sockets disabled.

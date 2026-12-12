@@ -9,10 +9,13 @@ from itertools import groupby
 
 from sqlmodel import select
 
-from ..core import events, models as m, observability, policy, store
+from ..core import bids, events, models as m, observability, policy, store
 from ..core.atlas import price_notices
+from ..core.config import offline_request
+from . import amendments
 from .base import Agent, register
 from .negotiation import letter
+from .planner_people import _effective_chart, _effective_policy, approval_assignments, vacant_category_leads
 
 # Verified excerpts from pages 1 and 2 of the two image-only agreements.
 # Key by the digest Ingest computes from the actual bytes, never by file name.
@@ -39,10 +42,12 @@ CMP-ECP-011 HV Warning Label Set (orange) 0.2200 EUR MOQ 2,000 LT 21d""",
 _DATES = re.compile(r"Contract no\. (\S+) · (?:Effective )?([\d-]{10}) (?:· Expires|–) ([\d-]{10})")
 _PRICE = re.compile(r"^(CMP-[A-Z]+-\d+) (?:(?!\nCMP-).){1,180}?\s(\d+(?:\.\d+)?) ([A-Z]{3})\b", re.M | re.S)
 _FX = "Finance + Dr. Maren Vogt"
-_OPEN = {"open", "confirmed", "awaiting_approval", "partially_delivered"}
+_OPEN = {"open", "confirmed", "awaiting_approval", "pending_approval", "partially_delivered"}
 
 
 def parse_terms(doc):
+    if amendments.unsigned(doc):
+        return []
     sha = doc.extracted.get("sha256")
     text = _SCANS.get(sha, doc.text)
     header = _DATES.search(text)
@@ -104,29 +109,182 @@ def _notices(documents, materials):
     return result
 
 
-def _route(value, category):
-    """PP-07 is per PO. Without an authorised EUR value Finance must establish it first."""
-    if value is None:
-        return _FX
-    role = policy.approver_for(value)
-    if role == "Category Lead" and f"{role} {category}" in policy.setup().vacant_roles:
-        return "Head of Procurement"
-    return role or "Head of Procurement"
+_HEAD = "Head of Procurement"
+_MANUAL = "Verify effective PP-07"
+_LIMITS = ("Buyer", "Category Lead", _HEAD, "Chief Procurement Officer")
 
 
-def _approval_details(category, role, contacts, buyer):
-    lead = f"Category Lead {category}"
-    vacant = lead in policy.setup().vacant_roles
-    escalation = "Head of Procurement" if vacant else lead
-    names = []
-    for title in role.split(" + "):
-        if title == "Category Lead":
-            title = escalation
-            if title not in contacts and ("Packaging" in category or "Motor Parts" in category):
-                title = "Category Lead Motor Parts & Packaging"
-        names.append((buyer if title == "Buyer" else contacts.get(title)) or title)
-    return dict(approver_names=names, vacant_role=lead if vacant else None, category_route=escalation,
-                value_approval_pending_fx=role == _FX)
+def _matrix(document):
+    """Recognise the complete per-order table, including the joint-signature boundary."""
+    text = " ".join(document.text.split())
+    if not re.search(r"per PO, in EUR", text, re.I):
+        return ()
+    number = r"(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]|\.\d)"
+    rows = [re.escape(role) + r"\s*<\s*" + number for role in _LIMITS]
+    rows.append(r"CPO and CFO jointly\s*(?:≥|>=)\s*" + number)
+    tables = re.findall(r"\s+".join(rows), text, re.I)
+    if len(tables) != 1:
+        return ()
+    limits = [int(n.replace(",", "")) for n in tables[0]]
+    if not 0 < limits[0] < limits[1] < limits[2] < limits[3] == limits[4]:
+        return ()
+    return tuple(zip(limits[:-1], _LIMITS, strict=True))
+
+
+def _section_five(policies, effective):
+    """Keep the original table only when a change sheet explicitly preserves it."""
+    starts, sheet = effective
+    text = " ".join(sheet.text.split())
+    base = re.search(r"All other sections unchanged from v([\d.]+)\.", text, re.I)
+    if not base or starts == date.min or not re.search(r"Change: §5 amended\b", text, re.I):
+        return sheet, None
+    previous = _effective_policy(policies, starts - timedelta(days=1), r"\bPP-07\b")
+    if not previous or not re.search(r"Version\s+" + re.escape(base[1]) + r"(?=\s|$)", previous[1].text, re.I):
+        return sheet, None
+    return previous[1], sheet
+
+
+def _extension_terms(doc, amendment, day, expiry, order):
+    """A window permits a request. Only the named people can sign and release the PO."""
+    if not amendment:
+        return {}, "Check written PPAP release or one signed extension before dispatch."
+    original = " ".join(doc.text.split())
+    changes = " ".join(amendment.text.split())
+    maximum = re.search(r"extended in writing, once and by at most (\d{1,3}) days", original, re.I)
+    window = re.search(r"may be extended retroactively within (\d{1,3}) days of its expiry", changes, re.I)
+    if not maximum or not window:
+        return {"routing_unverified": True}, "Verify the written extension terms before dispatch."
+    deadline = expiry + timedelta(days=int(window[1]))
+    within = expiry <= day <= deadline
+    facts = dict(retroactive_deadline=str(deadline), retroactive_window_open=within,
+                 retroactive_days=int(window[1]), extension_limit_days=int(maximum[1]),
+                 extension_requires_written_approval=True, maximum_extensions=1)
+    if not within:
+        return facts, "Retroactive window closed. Obtain a fresh written release from Procurement and Supplier Quality."
+    if order.status == "awaiting_approval" and re.search(
+            r"POs in status 'awaiting approval' are then released by the buyer", changes, re.I):
+        facts["buyer_after_extension"] = order.buyer or "Buyer"
+    return facts, (f"Verify no prior extension and request joint written approval by {deadline}. "
+                   "Keep the PO on hold pending signed evidence and buyer review.")
+
+
+def _appointment(amendment, category, day):
+    """The change sheet can also name a dated lead and the interim substitute."""
+    if not amendment or not category:
+        return None
+    pattern = (r"^" + re.escape(category) + r" +(.+?) \(from (\d{4}-\d{2}-\d{2})\) +(.+)$")
+    entries = re.findall(pattern, amendment.text, re.M | re.I)
+    if len(entries) != 1:
+        return None
+    appointed, start, interim = entries[0]
+    try:
+        vacant = day < date.fromisoformat(start)
+    except ValueError:
+        return None
+    return vacant, interim if vacant else appointed
+
+
+def _review_day():
+    with store.session() as db:
+        last = db.exec(select(m.DropRecord.mode, m.DropRecord.label).order_by(m.DropRecord.id.desc()).limit(1)).first()
+    if last and last.mode == "replay":
+        try:
+            return date.fromisoformat(last.label[:10])
+        except ValueError:
+            return None
+    return bids.today()
+
+
+class _Routing:
+    """Select a dated source before looking up a signer. A name never grants approval."""
+
+    def __init__(self, docs):
+        self.policies = [d for d in docs if d.kind == "policy" and re.search(r"\bPP-07\b", d.text, re.I)]
+        self.charts = [d for d in docs if d.kind == "org_chart"]
+        self.contacts = {r["role"]: r["name"] for d in docs if d.kind == "contact"
+                         for r in d.extracted.get("rows", []) if r.get("name") and r.get("role")}
+        self.by_day = {}
+
+    def on(self, day):
+        if day not in self.by_day:
+            effective = _effective_policy(self.policies, day, r"\bPP-07\b") if day else None
+            doc, amendment = _section_five(self.policies, effective) if effective else (None, None)
+            chart = _effective_chart(self.charts, day) if day else None
+            self.by_day[day] = (doc, _matrix(doc) if doc else (), chart, amendment)
+        return self.by_day[day]
+
+    def assign(self, value, category, buyer, day, *, release=False, historical=False):
+        doc, matrix, chart, amendment = self.on(day)
+        sources = [d for d in (doc, chart) if d]
+        lead = f"Category Lead {category}"
+        appointment = _appointment(amendment, category, day) if not self.charts else None
+        if chart:
+            vacant = category in vacant_category_leads(sources, day, [category])
+        elif appointment:
+            vacant = appointment[0]
+        else:
+            vacant = not self.charts and not historical and lead in policy.setup().vacant_roles
+        exception = doc and re.search(
+            r"Exceptions must be (?:documented and )?approved by the Head of Procurement\b",
+            " ".join(doc.text.split()), re.I)
+        if release and amendment:
+            exception = re.search(
+                r"While the position of the responsible Category Lead is vacant, a conditional release is "
+                r"extended by the Head of Procurement together with the Supplier Quality Lead\b",
+                " ".join(amendment.text.split()), re.I)
+        escalation = _HEAD if vacant and (exception or not self.policies) else lead
+        if value is None:
+            role = "Finance + Head of Procurement" if self.charts or historical else _FX
+        elif not day or (self.policies and not matrix):
+            role = _MANUAL
+        elif matrix:
+            role = next((title for limit, title in matrix if value < limit),
+                        "Chief Procurement Officer + Chief Financial Officer")
+        else:
+            role = policy.approver_for(value) or _MANUAL
+        value_role = escalation if role == "Category Lead" and vacant else role
+        route = escalation if release else value_role
+        titles = ["Category Lead"] if release else role.split(" + ")
+        names = []
+        unresolved = (not day or bool(self.policies and not matrix) or bool(self.charts and not chart)
+                      or (vacant and escalation != _HEAD and "Category Lead" in titles)
+                      or (historical and not chart))
+        for title in titles:
+            if title == "Category Lead":
+                title = escalation
+            if chart:
+                lookup = {"Chief Financial Officer": "CFO", lead: "Category Lead"}.get(title, title)
+                assignment, = approval_assignments([lookup], category, day, sources, buyer)
+                name = assignment["person"]
+                unresolved = unresolved or (not name and title != "Finance")
+            elif appointment and (title == lead or (vacant and release and title == _HEAD)):
+                name = appointment[1]
+            elif historical or self.charts:
+                name = buyer if title == "Buyer" else None
+            else:
+                contact = title
+                if title == lead and title not in self.contacts and ("Packaging" in category or "Motor Parts" in category):
+                    contact = "Category Lead Motor Parts & Packaging"
+                name = buyer if title == "Buyer" else self.contacts.get(contact)
+            names.append(name or title)
+        details = dict(approver_names=names, vacant_role=lead if vacant else None, category_route=escalation,
+                       value_approval_pending_fx=value is None, value_approver=value_role,
+                       approval_as_of=str(day) if day else None, policy_source=doc.path if doc else None,
+                       amendment_source=amendment.path if amendment else None,
+                       org_source=chart.path if chart else None, routing_unverified=bool(unresolved),
+                       approval_basis="PP-07" if matrix else ("unverified" if self.policies else "customer setup"))
+        if unresolved:
+            details["blocked"] = True
+        if release and chart:
+            quality, = approval_assignments(["Supplier Quality Lead"], category, day, sources)
+            details["quality_approver_name"] = quality["person"]
+            if not quality["person"]:
+                details.update(routing_unverified=True, blocked=True)
+        elif release and not self.charts:
+            details["quality_approver_name"] = self.contacts.get("Supplier Quality Lead")
+            if not details["quality_approver_name"]:
+                details.update(routing_unverified=True, blocked=True)
+        return route, details
 
 
 def _po_totals(orders):
@@ -177,10 +335,8 @@ def _proposed_totals(orders, totals, confirmations, notices, received):
 def _audits(terms, docs, checks):
     materials = {x.component_id: x for x in store.all_rows(m.Material)}
     suppliers = {x.supplier_id: x for x in store.all_rows(m.Supplier)}
-    contacts = {r["role"]: r["name"] for d in docs if d.kind == "contact" for r in d.extracted.get("rows", [])
-                if r.get("name") and r.get("role")}
-    release_policy = next((doc for doc in docs if "PP-07" in doc.text and
-                           "Conditional releases are limited to 90 days" in doc.text), None)
+    authority = _Routing(docs)
+    review_day = _review_day()
     notices = _notices(docs, materials)
     by_part = defaultdict(list)
     for term in terms:
@@ -222,16 +378,20 @@ def _audits(terms, docs, checks):
             review_fx = kind == "currency_mismatch" or (extra or {}).get("currency_mismatch", False)
             exposure = delta * quantity if delta is not None and quantity is not None else None
             value = None if review_fx else proposed.get(number)
-            route = _route(value, category)
-            if kind == "conditional_release":
-                lead = f"Category Lead {category}"
-                route = "Head of Procurement" if lead in policy.setup().vacant_roles else lead
-            routing = _approval_details(category, route, contacts, po.buyer)
+            historical = po.status not in _OPEN
+            day = po.order_date if historical else review_day
+            route, routing = authority.assign(value, category, po.buyer, day, historical=historical,
+                                              release=kind == "conditional_release")
+            proofs = [{"path": routing[k], "locator": f"{label} as of {day}"}
+                      for k, label in (("policy_source", "PP-07"), ("org_source", "Procurement roles"),
+                                       ("amendment_source", "PP-07 §5 amendment")) if routing[k]]
+            _, initial = authority.assign(total, category, po.buyer, po.order_date, historical=True)
+            routing["at_placement"] = initial
             return m.ContractAudit(
                 key=f"{sid}|{number}|{line}|{kind}|{tag}", supplier_id=sid, part_id=part, po_number=number,
                 po_line=line, kind=kind, reason=reason, approver=route, currency=po.currency,
                 exposure=float(exposure) if exposure is not None else None,
-                evidence=evidence + ([{"path": source, "locator": part}] if source else []),
+                evidence=evidence + ([{"path": source, "locator": part}] if source else []) + proofs,
                 details={**details, **routing, **(extra or {}),
                          "approval_value_eur": float(value) if value is not None else None},
             )
@@ -239,15 +399,24 @@ def _audits(terms, docs, checks):
         if candidates and not term:
             yield audit("term_review", "No unique agreement covers the order date. Verify the signed terms.",
                         source=candidates[0].source)
-        if (term and release_policy and po.status in _OPEN and supplier and
-                supplier.qualification_status == "conditional" and term.details.get("conditional_release")):
-            expiry = date.fromisoformat(term.details["conditional_release"]) + timedelta(days=90)
-            if po.order_date >= expiry:
-                yield audit("conditional_release", "Check written PPAP release or one signed extension before dispatch.",
+        if po.status in _OPEN and supplier and supplier.qualification_status == "conditional":
+            release_policy, _, _, _ = authority.on(po.order_date)
+            days = re.search(r"Conditional releases are limited to (\d{1,3}) days",
+                             " ".join(release_policy.text.split()), re.I) if release_policy else None
+            start = term.details.get("conditional_release") if term else None
+            released = date.fromisoformat(start) if start else None
+            expiry = released + timedelta(days=int(days[1])) if released and days else None
+            if not expiry or po.order_date < released:
+                yield audit("conditional_release", "Verify the release date and PP-07 period at order placement.",
+                            extra=dict(blocked=True, quality_approval="Supplier Quality Lead", routing_unverified=True))
+            elif po.order_date >= expiry:
+                active_policy, _, _, amendment = authority.on(review_day)
+                extension, reason = _extension_terms(active_policy, amendment, review_day, expiry, po)
+                yield audit("conditional_release", reason,
                             source=release_policy.path,
                             extra=dict(conditional_expiry=str(expiry), blocked=True,
                                        release_quote=term.details["release_quote"], quality_approval="Supplier Quality Lead",
-                                       value_approver=_route(proposed.get(number), category)))
+                                       **extension))
         if term:
             mismatch = po.currency != term.currency
             drift = po.unit_price is not None and _decimal(po.unit_price) != _decimal(term.unit_price)
@@ -303,12 +472,12 @@ def _audits(terms, docs, checks):
                                latest_delivery=str(due) if due else None,
                                effective=proposal["from"], proposed_price=proposal["price"], currency_mismatch=not same_currency,
                                notice_days=term.details.get("notice_days") if term else None))
-        checks["no_silent_fx"].append(same_currency or (row.exposure is None and row.approver == _FX))
+        checks["no_silent_fx"].append(same_currency or (row.exposure is None and row.details["value_approval_pending_fx"]))
         yield row
 
 
 def _held_for_fx(row):
-    return bool(row and row.kind == "currency_mismatch" and row.exposure is None and row.approver == _FX)
+    return bool(row and row.kind == "currency_mismatch" and row.exposure is None and row.details["value_approval_pending_fx"])
 
 
 def _sync(db, model, records):
@@ -326,12 +495,29 @@ def _sync(db, model, records):
 @register
 class ContractGuardAgent(Agent):
     name = "contract_guard"
-    subscriptions = {events.TRUTH_UPDATED: "review"}
+    subscriptions = {events.TRUTH_UPDATED: "review", events.STRATEGY_REFRESH_REQUESTED: "refresh_roles"}
+
+    def refresh_roles(self, event):
+        """A dated handover can take effect without an intervening ERP update."""
+        if offline_request.get():
+            return
+        day = _review_day()
+        if day:
+            with store.session() as db:
+                details = m.ContractAudit.details
+                due = db.exec(select(m.ContractAudit.key).where(
+                    details["status"].as_string().in_(_OPEN),
+                    details["approval_as_of"].as_string().is_distinct_from(day.isoformat())
+                ).limit(1)).first()
+            if due:
+                self.review(event)
 
     def review(self, event):
         docs = store.latest_by(store.all_rows(m.Document), "path")
-        agreements = [d for d in docs if d.kind == "contract" or "/contracts/" in d.path]
+        contracts = [d for d in docs if d.kind == "contract" or "/contracts/" in d.path]
+        agreements = [d for d in contracts if not amendments.is_draft(d)]
         terms = [t for d in agreements for t in parse_terms(d)]
+        drafts = amendments.compare(contracts, terms, _review_day())
         checks = defaultdict(list)
         audits = list(_audits(terms, docs, checks))
         with store.session() as db:
@@ -348,14 +534,17 @@ class ContractGuardAgent(Agent):
                 routed = (row.approver == details["category_route"] and details["blocked"]
                           and details["quality_approval"] == "Supplier Quality Lead")
             elif details["approval_value_eur"] is None:
-                routed = row.approver == _FX and details["value_approval_pending_fx"]
+                routed = row.approver.startswith("Finance + ") and details["value_approval_pending_fx"]
             else:
-                required = policy.approver_for(details["approval_value_eur"])
-                if required == "Category Lead" and details["vacant_role"]:
-                    required = "Head of Procurement"
-                routed = row.approver == required
-            checks["pp07_compliance"].append(routed and details["approval_required"]
-                                            and row.approver not in policy.setup().vacant_roles)
+                routed = row.approver == details["value_approver"] and row.approver != _MANUAL
+            if details["status"] not in {"delivered", "closed", "completed", "fulfilled"}:
+                checks["pp07_compliance"].append(details["status"] in _OPEN and routed and details["approval_required"]
+                                                and not details["routing_unverified"]
+                                                and row.approver != details["vacant_role"])
+            else:
+                initial = details["at_placement"]
+                checks["pp07_history_coverage"].append(bool(initial["org_source"] and initial["policy_source"]
+                                                           and not initial["routing_unverified"]))
         active = set()
         for (supplier, kind), group in groups.items():
             first = max(group, key=lambda a: (a.details["status"] in _OPEN, a.po_number))
@@ -366,6 +555,10 @@ class ContractGuardAgent(Agent):
                                              f"Review {first.po_number}/{first.po_line} with {first.approver}.")
             active.add(issue.fingerprint)
         parsed = {row.source for row in terms}
+        indexed = {d.path: d.text for d in contracts}
+        for draft in drafts:
+            checks["amendment_grounding"].append(not draft["missing"] and bool(draft["evidence"]) and all(
+                item["quote"] in indexed.get(item["path"], "") for item in draft["evidence"]))
         for doc in agreements:
             source = _SCANS.get(doc.extracted.get("sha256"), doc.text)
             checks["quote_grounding"].append(doc.path in parsed and all(
@@ -378,7 +571,12 @@ class ContractGuardAgent(Agent):
         for issue in store.all_rows(m.Issue):
             if issue.raised_by == self.name and issue.fingerprint not in active and issue.status != "resolved":
                 self.resolve_issue(issue.id, "Current records no longer trigger this contract check.")
+        scope = {"pp07_compliance": "open reviews with verified approval routing",
+                 "pp07_history_coverage": "historical reviews with dated policy and signer evidence",
+                 "quote_grounding": "agreement candidates with grounded dates and prices",
+                 "amendment_grounding": "unsigned amendments with grounded comparison evidence"}
         for name, results in checks.items():
             observability.record_score(None, name, sum(results) / len(results),
-                                       f"{sum(results)} of {len(results)} contract checks passed.")
-        self.log("contracts_reviewed", data={"agreements": len(agreements), "terms": len(terms), "audits": len(audits)})
+                                       f"{sum(results)} of {len(results)} {scope.get(name, 'contract checks passed')}.")
+        self.log("contracts_reviewed", data={"agreements": len(agreements), "drafts": len(drafts),
+                                            "terms": len(terms), "audits": len(audits)})

@@ -1,5 +1,5 @@
 """Buyer-only material story. Recorded events stay distinct from current projections."""
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import PurePosixPath
 from urllib.parse import quote, urlencode
 
@@ -10,6 +10,7 @@ from ..core import models as m
 from ..core.config import get_settings
 from .headroom import HeadroomScenario, headroom
 from .rounds import view
+from . import releases, watch_plan
 
 _CASE_ACTIONS = {
     "opened": "Opened a nonbinding sourcing inquiry.",
@@ -22,11 +23,15 @@ _CASE_ACTIONS = {
     "verified": "Buyer verified a written price tier.",
     "target_checked": "Checked the revised written offer against the approved price and timing targets.",
     "late_reply": "A reply arrived for an earlier round. Check it separately.",
+    "confirmed_sent": "Dispatch confirmed from provider evidence.",
+    "confirmed_unsent": "Buyer verified no dispatch. Prepare a new draft if needed.",
     "closed": "Buyer closed the inquiry. Purchase orders remain unchanged.",
 }
 
 
 def _event(agent, action, at, narrative, href, supplier_id=None):
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
     return dict(agent=agent, action=action, at=at, narrative=narrative, href=href, supplier_id=supplier_id)
 
 
@@ -58,10 +63,10 @@ def _inquiries(db, part, mode, timeline, actions):
         href = f"/api/negotiation/cases/{quote(case.id, safe='')}"
         for event in case.timeline[-15:]:
             action = event["action"]
-            if action in _CASE_ACTIONS:
+            if action in _CASE_ACTIONS and event.get("at"):
                 timeline.append(_event("negotiation", action, datetime.fromisoformat(event["at"]),
                                        _CASE_ACTIONS[action], href, event.get("supplier_id")))
-        if case.status != "open":
+        if case.status != "open" or not case.terms.get("supplier_ids"):
             continue
         snapshot = view(db, case)
         if snapshot["recommendation"]:
@@ -151,6 +156,18 @@ def material_activity(db, part):
         sid = notices[0].supplier_id
         actions.append(_step("Check the supplier notice against the signed terms.",
                              f"/api/negotiation/brief/{quote(sid, safe='')}", sid))
-    actions.append(_step("Review sourcing options and remaining evidence gaps.", "/api/sourcing/optimize"))
+    encoded = quote(part, safe="")
+    for release in releases.history(db, part)[:5]:
+        text = {"drawing_issued": "Engineering recorded an external drawing handoff. Quality review is pending.",
+                "held": "Quality put the revision on hold.",
+                "released": "Buyer recorded a signed release. Check validity before allocation."}
+        timeline.append(_event("quality", release["decision"], release["recorded_at"],
+                               text[release["decision"]], f"/api/sourcing/releases/{encoded}", release["supplier_id"]))
+    watch = watch_plan.current(db, part)
+    if watch:
+        timeline.append(_event("opportunities", "watch", datetime.fromisoformat(watch["recorded_at"]),
+                               f"Sourcing watch version {watch['version']} is {watch['status']}.",
+                               f"/api/sourcing/watch/{encoded}"))
+    actions.append(_step("Review sourcing options and remaining evidence gaps.", f"/api/sourcing/advisor/{encoded}"))
     return dict(part_id=part, headline=actions[0]["label"], timeline=sorted(timeline, key=lambda x: x["at"])[-30:],
                 findings=findings, next_actions=actions)

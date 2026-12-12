@@ -65,12 +65,21 @@ def get_case(case_id: str):
         return ok(rounds.view(db, _case(db, case_id, False)))
 
 
+@router.get("/cases/{case_id}/review")
+def review_replies(case_id: str):
+    from ..agents.reply_review import review
+
+    with session() as db:
+        return ok(review(db, _case(db, case_id, False)))
+
+
 @router.post("/cases")
 def create(req: rounds.OpenRound):
     with _write("open") as db:
         case = rounds.create(db, req)
         result = rounds.view(db, case)
     trace.log("negotiation_prep", "opened", case.part_id, data={"case_id": case.id})
+    system.emit(events.STRATEGY_REFRESH_REQUESTED, {}, source="inquiry_opened")
     return ok(result)
 
 
@@ -78,7 +87,9 @@ def _draft(case_id, req, category):
     service = ChaserAutonomyService(_chaser())
     with _write(category) as db:
         row = rounds.draft(db, _case(db, case_id), req, service)
-    return ok(service._finish(row, category))
+    result = service._finish(row, category)
+    system.emit(events.STRATEGY_REFRESH_REQUESTED, {}, source="inquiry_draft")
+    return ok(result)
 
 
 @router.post("/cases/{case_id}/invite")

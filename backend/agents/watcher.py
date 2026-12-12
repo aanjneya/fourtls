@@ -3,7 +3,7 @@
 Notices what changed on the customer portal and hands exactly those files to the Ingest agent. No AI.
 
 - Live (MOCK_MODE=false + PORTAL_API_TOKEN): GET /api/v1/files (path + SHA-256 per file), compare with the manifest
-  in `portal_files`, download only added/changed files into PORTAL_MIRROR, then system.process_drop(...).
+  in `portal_files`, repair PORTAL_MIRROR and send only manifest changes to system.process_drop(...).
   Runs on a timer inside the backend when WATCH_INTERVAL_MIN > 0, or via POST /api/watch/check.
 - Offline / demo: drops can be replayed from git history (core/replay.py, POST /api/replay/step).
 """
@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import ssl
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from sqlmodel import select
 
@@ -31,6 +33,21 @@ def _ssl_ctx():
         if Path(ca).exists():
             return ssl.create_default_context(cafile=ca)
     return ssl.create_default_context()
+
+
+def _mirror_path(root: Path, path: str) -> Path:
+    rel = safe_rel(path)
+    if rel.as_posix() != path or "\\" in path or rel.parts[0].casefold().startswith(".portal-"):
+        raise ValueError(f"Invalid portal path: {path!r}")
+    dest = root / rel
+    if dest.resolve() != dest or dest.is_symlink() or (dest.exists() and not dest.is_file()):
+        raise ValueError(f"Invalid mirror destination for {path!r}")
+    return dest
+
+
+def _digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 @register
@@ -65,6 +82,57 @@ class Watcher(Agent):
         removed = [p for p in known if p not in now]
         return added, changed, removed
 
+    def _sync_mirror(self, files: list[dict], removed: list[str]) -> None:
+        """Verify the entire batch before publishing any file. Repair drift without a new drop."""
+        settings = get_settings()
+        root = settings.portal_mirror.resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        destinations = {}
+        for f in files:
+            dest = _mirror_path(root, f["path"])
+            if dest in destinations or not re.fullmatch(r"[a-f0-9]{64}", f["sha256"]):
+                raise ValueError("Invalid or duplicate portal manifest entry")
+            destinations[dest] = f
+        if any(parent in destinations for dest in destinations for parent in dest.parents):
+            raise ValueError("Portal path is both a file and directory")
+        retired = [_mirror_path(root, path) for path in removed]
+        history = root / ".portal-history"
+        if retired and (history.is_symlink() or (history.exists() and not history.is_dir())):
+            raise ValueError("Invalid portal archive")
+
+        # Hidden, private temporary files stay on the mirror filesystem for atomic replacement.
+        with TemporaryDirectory(dir=root, prefix=".portal-stage-") as folder:
+            pending = []
+            for dest, f in destinations.items():
+                digest = f["sha256"]
+                if dest.is_file() and _digest(dest) == digest:
+                    continue
+                cached = settings.data_root / f["path"]
+                data = None
+                if cached.is_file() and cached.resolve().is_relative_to(settings.data_root.resolve()):
+                    content = cached.read_bytes()
+                    if hashlib.sha256(content).hexdigest() == digest:
+                        data = content
+                if data is None:
+                    url = f.get("url") or f"{settings.portal_base_url}/api/v1/files/{urllib.parse.quote(f['path'])}"
+                    data = self._get(url)
+                staged = Path(folder) / f".{len(pending)}"
+                staged.write_bytes(data)
+                staged.chmod(0o600)
+                if _digest(staged) != digest:
+                    self.log("error", f"checksum mismatch for {f['path']}", [{"path": f["path"]}])
+                    raise ValueError(f"checksum mismatch for {f['path']}")
+                pending.append((staged, dest))
+            for _, dest in pending:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+            for staged, dest in pending:
+                staged.replace(dest)
+            # Retain bytes even for older files ingested before the source-version vault existed.
+            for path in retired:
+                if path.is_file():
+                    history.mkdir(mode=0o700, exist_ok=True)
+                    path.replace(history / f".{_digest(path)}")
+
     def check(self) -> dict:
         """One live check (T1.1–T1.4). Returns a summary; in MOCK mode or without a token it does nothing."""
         s = get_settings()
@@ -73,27 +141,11 @@ class Watcher(Agent):
             self.log("skip", "live portal check skipped (MOCK_MODE or no PORTAL_API_TOKEN); use the replay")
             return {"skipped": True}
         files = self.list_portal()
+        if not isinstance(files, list):
+            raise ValueError("Invalid portal manifest")
         added, changed, removed = self.diff(files)
         mirror = s.portal_mirror
-        for f in added + changed:
-            rel = safe_rel(f["path"])
-            url = f.get("url") or f"{s.portal_base_url}/api/v1/files/{urllib.parse.quote(f['path'])}"
-            # Bootstrap a new mirror from matching local bytes. Never reuse stale exports.
-            data = None
-            for root in (mirror, s.data_root):
-                cached = root / rel
-                if cached.is_file() and cached.resolve().is_relative_to(root.resolve()):
-                    content = cached.read_bytes()
-                    if hashlib.sha256(content).hexdigest() == f["sha256"]:
-                        data = content
-                        break
-            if data is None:
-                data = self._get(url)
-            if hashlib.sha256(data).hexdigest() != f["sha256"]:
-                self.log("error", f"checksum mismatch for {f['path']}", [{"path": f["path"]}])
-                raise ValueError(f"checksum mismatch for {rel}")
-            (mirror / rel).parent.mkdir(parents=True, exist_ok=True)
-            (mirror / rel).write_bytes(data)
+        self._sync_mirror(files, removed)
         label = f"portal check +{len(added)} ~{len(changed)} -{len(removed)}"
         self.log("check", label, data={"added": len(added), "changed": len(changed), "removed": len(removed)})
         if not (added or changed or removed):

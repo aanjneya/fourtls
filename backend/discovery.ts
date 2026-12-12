@@ -13,8 +13,13 @@ export interface DirectorySupplier {
 export interface SupplierCatalogue {
   suppliers: DirectorySupplier[];
 }
+/** Only this standardized capability leaves the buyer workspace for a public search. */
+export type PublicCapability = 'aluminium_die_casting' | 'plastic_injection_molding'
+  | 'pcb_assembly' | 'industrial_labels' | 'corrugated_packaging'
+  | 'commercial_printing' | 'permanent_magnets' | 'rotor_assembly';
 export interface DiscoveryQuery {
   part_id: string;
+  public_capability?: PublicCapability | null;
   catalogue?: SupplierCatalogue;
   countries?: string[];
   annual_units?: number;
@@ -24,12 +29,13 @@ export interface DiscoveryQuery {
 export interface DiscoveryReport {
   part_id: string;
   category: string;
-  origin: 'buyer' | 'external' | 'unavailable';
+  origin: 'buyer' | 'external' | 'public_search' | 'unavailable';
+  public_capability: PublicCapability | null;
   warning: string | null;
   searched: number;
   excluded: Record<string, number>;
   candidates: (DirectorySupplier & {
-    match: 'part' | 'category';
+    match: 'part' | 'category' | 'capability';
     reasons: string[];
     verification_required: string[];
     status: 'unverified';

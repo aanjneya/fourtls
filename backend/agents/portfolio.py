@@ -14,7 +14,7 @@ from sqlmodel import select
 from ..core import bids as verified, models as m, policy
 from ..core.store import latest_by
 from .negotiation import allocation
-from . import revisions
+from . import capacity, releases, revisions, supplier_updates
 from .risk_scoring import score_to_grade
 from .sourcing_paths import SCENARIOS, _risk
 
@@ -69,7 +69,15 @@ class IndicativeTier(PriceInput):
                 floor(Decimal(str(self.max_share_pct)) * volume / 100))
 
 
+class ToolingDisposition(_Input):
+    inbox_id: int = Field(gt=0, strict=True)
+    engineering_ref: Source
+    finance_ref: Source
+    quality_ref: Source
+
+
 class PartInputs(_Input):
+    tooling_dispositions: dict[str, ToolingDisposition] = Field(default_factory=dict)
     indicative_tiers: list[IndicativeTier] = Field(default_factory=list, max_length=50)
     specification: Source | None = None
     annual_units: int | None = Field(default=None, gt=0, le=10**10)
@@ -193,6 +201,31 @@ def landed_revision(bids, base, sid, required):
                for r in rows)
 
 
+def _apply_notices(rows, notices, cutover, evidence, blockers):
+    """Compare new orders at the same date on both sides. Never rewrite a bid or a PO."""
+    for row in rows:
+        if row["basis"] not in ("reference", "unquoted"):
+            continue
+        sid = row["supplier_id"]
+        rules = sorted((n for n in notices if n["supplier_id"] == sid),
+                       key=lambda n: n["effective_from"])
+        if not rules:
+            continue
+        for notice in rules:
+            evidence.extend(notice["evidence"])
+        by_date = {}
+        for notice in rules:
+            by_date.setdefault(notice["effective_from"], set()).add((notice["old_days"], notice["new_days"]))
+        if any(len(values) != 1 for values in by_date.values()) or any(
+                a["new_days"] != b["old_days"] for a, b in zip(rules, rules[1:])
+                if a["effective_from"] != b["effective_from"]):
+            row["lead_days"] = None
+            blockers.append(f"{sid}: reconcile conflicting lead-time notices before planning new orders.")
+            continue
+        active = [n for n in rules if n["effective_from"] <= cutover.isoformat()]
+        row["lead_days"] = active[-1]["new_days"] if active else rules[0]["old_days"]
+
+
 def _change(part, current, target, ctx, plan, args):
     source_ids = list(current)
     volume = sum(current.values())
@@ -203,9 +236,10 @@ def _change(part, current, target, ctx, plan, args):
     path = ("hold_renegotiate" if not gaining else
             "dual_source_70_30" if len(after) > 1 else "full_switch")
     (_, ramp), hours, tooling, buffer = SCENARIOS[path]
-    ramp = plan.ramp_weeks if gaining and plan.ramp_weeks is not None else ramp
+    new_tool = any(s in ctx["tooling_inbox_ids"] for s in after)
+    ramp = plan.ramp_weeks if (gaining or new_tool) and plan.ramp_weeks is not None else ramp
     hours = plan.buyer_hours if plan.buyer_hours is not None else hours
-    tooling = plan.tooling_eur if gaining and plan.tooling_eur is not None else tooling
+    tooling = plan.tooling_eur if (gaining or new_tool) and plan.tooling_eur is not None else tooling
     blockers, cautions = [], list(ctx["cautions"])
     if ctx["memo_status"] == "expired":
         blockers.append("Refresh the expired allocation memo and verify demand before proposing an award.")
@@ -229,7 +263,18 @@ def _change(part, current, target, ctx, plan, args):
             for s in before}
     quoted = [row for row in [*bids.values(), *base.values()] if row and "case_id" in row]
     revision_gap = False
-    required = ctx["revision"]
+    cutover = max(ctx["horizon"], ctx["today"] + timedelta(weeks=ramp))
+    for report in ctx["capacity_reports"]:
+        sid, year = report["supplier_id"], report["award_year"]
+        if sid not in after:
+            continue
+        if ctx["award_year"] and year != ctx["award_year"]:
+            continue
+        if not ctx["award_year"] and not cutover.year <= year <= (cutover + timedelta(days=364)).year:
+            continue
+        evidence.extend(report["evidence"])
+        blockers.extend(f"{sid}: {reason}" for reason in capacity.allocation_blockers(report, target[sid]))
+    required = revisions.required(ctx["changes"], cutover)
     if required and any(not revisions.matches(q["specification"], required.rev_new) for q in quoted):
         revision_gap = True
         blockers.append(f"{required.change_id} requires written confirmation of rev. {required.rev_new}.")
@@ -240,11 +285,35 @@ def _change(part, current, target, ctx, plan, args):
             blockers.append(warning)
     if len({q["specification"] for q in quoted}) > 1:
         blockers.append("Compare only bids for the same specification and revision.")
+    for check in ctx["release_checks"]:
+        sid = check["supplier_id"]
+        if sid not in after or not required or check["change_id"] != required.change_id:
+            continue
+        evidence.extend(check["evidence"])
+        if check["status"] != "released":
+            blockers.append(f"{sid}: verify {check['change_id']} rev. {check['revision']} drawing, "
+                            "PPAP and Supplier Quality release before allocation.")
+        elif check["valid_until"] and check["valid_until"] < cutover.isoformat():
+            blockers.append(f"{sid}: renew the revision release through cutover on {cutover}.")
+    for sid, inbox_id in ctx["tooling_inbox_ids"].items():
+        if sid not in after:
+            continue
+        evidence.append(f"inbox/{inbox_id}")
+        covered = any(c["supplier_id"] == sid and c["tooling"] and c["status"] == "released"
+                      and required and c["change_id"] == required.change_id and f"inbox/{inbox_id}" in c["evidence"]
+                      for c in ctx["release_checks"])
+        disposition = plan.tooling_dispositions.get(sid)
+        if disposition and disposition.inbox_id == inbox_id:
+            evidence.extend([disposition.engineering_ref, disposition.finance_ref, disposition.quality_ref])
+        elif not covered:
+            blockers.append(f"{sid}: obtain signed Engineering, Finance and Quality disposition for inbox/{inbox_id}.")
+        if plan.tooling_eur is None or plan.ramp_weeks is None:
+            blockers.append(f"{sid}: confirm the tooling cost in EUR and the additional ramp time.")
     for sid, bid in bids.items():
         vendor = vendors.get(sid)
         if not vendor or vendor.status == "inactive" or vendor.qualification_status != "qualified":
             blockers.append(f"{sid}: verify PPAP and written PP-07 release before award.")
-        elif vendor.qualification_valid_until and vendor.qualification_valid_until < ctx["today"] + timedelta(weeks=ramp):
+        elif vendor.qualification_valid_until and vendor.qualification_valid_until < cutover:
             blockers.append(f"{sid}: renew release through cutover.")
         if bid and bid["capacity"] < target[sid]:
             blockers.append(f"{sid}: written capacity is below {target[sid]:,}.")
@@ -282,6 +351,7 @@ def _change(part, current, target, ctx, plan, args):
         blockers.append("Confirm written capacity, PP-07 release, landed freight, insurance, duty and late costs.")
     prior = _price_terms(current, base, False, landed, ctx, plan, blockers, evidence)
     proposed = _price_terms(target, bids, True, landed, ctx, plan, blockers, evidence)
+    _apply_notices(prior + proposed, ctx["notices"], cutover, evidence, blockers)
     negotiation_target = _ceiling(prior, proposed)
 
     def lines(rows):
@@ -374,7 +444,8 @@ def _change(part, current, target, ctx, plan, args):
                 annual_before_eur=annual_before, annual_after_eur=annual_after, net_12m_eur=net,
                 buyer_hours=hours, switching_cost_eur=cost, tooling_eur=tooling, buffer_cash_eur=cash,
                 ramp_weeks=ramp, buffer_weeks=buffer, payback_weeks=payback, avoided_cost_eur=avoided,
-                break_even_eur_per_unit=ceiling, margin_delta_pp=args.margin(net), blockers=list(dict.fromkeys(blockers)),
+                break_even_eur_per_unit=ceiling, margin_delta_pp=args.margin(net) if landed and not blockers else None,
+                blockers=list(dict.fromkeys(blockers)),
                 evidence=list(dict.fromkeys(filter(None, evidence))), directions=directions, cautions=cautions,
                 risk_rating=score_to_grade(risk_points)[1], risk_points_saved=round(risk(current)-risk_points, 3),
                 case_ids=list(dict.fromkeys(q["case_id"] for q in quoted)))
@@ -508,7 +579,8 @@ def _solve(options, suppliers, args, priced):
                           "Collect missing terms or negotiate the current shares.")
             winners[name] = (rank, dict(changes=changes, supplier_count=len(active),
                                         suppliers_removed=sorted(suppliers - active),
-                                        buyer_hours_saved_12m=hours, net_12m_eur=net, margin_delta_pp=args.margin(net),
+                                        buyer_hours_saved_12m=hours, net_12m_eur=net,
+                                        margin_delta_pp=args.margin(net) if priced else None,
                                         weighted_lead_days_saved=lead, mean_risk_points_saved=risk, next_action=action))
     return {name: result for name, (_, result) in winners.items()}
 
@@ -537,7 +609,7 @@ def _compare_orders(rows, links, today):
     return cautions, paths
 
 
-def optimize(db, args: PortfolioInputs):
+def _options_by_part(db, args: PortfolioInputs):
     def latest(model, *keys):
         return latest_by(db.exec(select(model)), *keys)
 
@@ -557,7 +629,15 @@ def optimize(db, args: PortfolioInputs):
     profiles = {p.supplier_id: p for p in db.exec(select(m.SupplierProfile))}
     grades = {(r.entity_type, r.entity_id): r.grade for r in latest(m.RiskScore, "entity_type", "entity_id")}
     documents = latest(m.Document, "path")
+    tools = releases.tooling_claims(db)
+    checks = releases.release_checks(db, documents, today, tools)
     changes = revisions.revisions(db)
+    capacity_reports, notices = defaultdict(list), defaultdict(list)
+    for report in capacity.reports(db):
+        capacity_reports[report["part_id"]].append(report)
+    for rule in supplier_updates.reports(db):
+        if rule["kind"] == "lead_time_notice" and rule["status"] == "planning_change":
+            notices[rule["part_id"]].append(rule)
     warnings = revisions.quote_checks(db, documents, links, changes)
     memos = [a for d in documents if d.kind != "reply" and not d.supplier_id and (a := allocation(d))]
     plan = {p.product_id: p for p in latest(m.Product, "product_id")}
@@ -592,16 +672,29 @@ def optimize(db, args: PortfolioInputs):
         memo_status = ("none" if not award_year else "upcoming" if award_year > today.year else
                        "current" if award_year == today.year else "expired")
         horizon = max(today, date(award_year, 1, 1)) if award_year else today
-        revision = revisions.required(changes[part], horizon)
-        if revision:
-            paths.append(revision.source)
+        # Different ramps can cross an ECN boundary. Expose upcoming checks and use the
+        # revision effective at each option's actual cutover, including a zero-week hold.
+        current_revision = revisions.required(changes[part], horizon)
+        applicable = [r for r in changes[part] if r == current_revision or
+                      horizon < r.effective_from <= today + timedelta(weeks=51)]
+        paths.extend(r.source for r in applicable)
+        claims = {}
+        for (material, sid, _), inbox_id in tools.items():
+            if material == part and sid in mapping:
+                claims[sid] = max(claims.get(sid, 0), inbox_id)
         ctx = dict(links=mapping, bids=bids[part], vendors=vendors, today=today, award_year=award_year,
-                   revision=revision, quote_checks=warnings[part],
+                   capacity_reports=capacity_reports[part], notices=notices[part],
+                   changes=applicable, quote_checks=warnings[part], horizon=horizon,
+                   tooling_inbox_ids=claims,
+                   release_checks=[check for r in applicable for check in
+                                   checks(part, mapping, r, max(horizon, r.effective_from))],
                    memo_status=memo_status, cautions=cautions[part], memo=bool(memo),
                    floor=(volume * floor + 99) // 100 if volume else 0,
                    sources=list(dict.fromkeys(filter(None, paths))),
                    risks={s: _risk(s, profiles, grades) for s in mapping})
         option = _options(part, ctx, inputs, args, volume, floor)
+        option["release_checks"] = ctx["release_checks"]
+        option["tooling_inbox_ids"] = claims
         option["revision_checks"] = []
         for sid, quote, source, warning in warnings[part]:
             option["revision_checks"].append(dict(supplier_id=sid, quote=quote, change=source, warning=warning))
@@ -614,6 +707,14 @@ def optimize(db, args: PortfolioInputs):
         suppliers.update(s for s, n in option["current"].items() if n)
         options.append(option)
 
+    return today, options, suppliers
+
+
+def optimize(db, args: PortfolioInputs, rank_portfolio=True):
+    today, options, suppliers = _options_by_part(db, args)
+    if not rank_portfolio:
+        # Unscoped monitoring compares parts independently. Never enumerate their cross-product.
+        return dict(as_of=today, options=options)
     # Rank RFQ opportunities within each currency without adding across currencies.
     opportunities = defaultdict(list)
     for option in options:

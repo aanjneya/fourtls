@@ -1,5 +1,6 @@
 """Only buyer-verified, exact-lot, current proposals can price a sourcing scenario."""
 from datetime import date
+import re
 from zoneinfo import ZoneInfo
 
 from sqlmodel import select
@@ -97,18 +98,60 @@ def ingest_negotiation_reply(db, msg):
     return True
 
 
+def current_text(body):
+    """Only the supplier's new content. Ignore previous messages pasted under reply headers."""
+    return re.split(r"(?im)^[ \t]*(?:>|On .+wrote:|Am .+schrieb .+:|"
+                    r"--+\s*(?:Original Message|Forwarded message|Ursprüngliche Nachricht|原始邮件)|"
+                    r"(?:From|Sent|Von|发件人)\s*[:：]|在.+写道[:：])", body, 1)[0].strip()
+
+
+_WITHDRAWN = re.compile(
+    r"(?<!not )\b(?:withdraw(?:ing|n)?|retract(?:ing|ed)?|no longer valid|"
+    r"cannot (?:supply|quote)|decline (?:this|the) (?:request|inquiry))\b|"
+    r"\b(?:ziehen (?:wir )?(?:hiermit )?(?:unser|das) Angebot zurück|"
+    r"Angebot (?:wurde zurückgezogen|ist nicht mehr gültig)|wir können (?:leider )?nicht liefern)\b|"
+    r"(?:我们|我司)(?:现|决定|正式)?(?:撤回|撤销|取消)(?:本次|该|此|原|之前的)?报价|"
+    r"报价(?:已撤回|已撤销|不再有效)|(?:我司|我们)(?:无法|不能)(?:供货|供应|报价)", re.I)
+_CONDITIONAL = re.compile(r"\b(?:indicative|tentative|provisional|unconfirmed|not binding|"
+                          r"cannot confirm|unable to confirm|not confirmed|not a firm|do not rely|"
+                          r"subject to (?:internal |management |factory |final )?(?:review|confirmation|approval)|"
+                          r"unverbindlich(?:es|e)?|freibleibend|unter Vorbehalt|noch nicht bestätigt|"
+                          r"vorbehaltlich (?:der )?(?:Freigabe|Bestätigung))\b|"
+                          r"仅供参考|暂定|尚未确认|待确认|(?:无法|不能)确认|须经.{0,30}(?:批准|确认)", re.I)
+_EXCLUSIONS = re.compile(
+    r"(?<![A-Z])(?:FOB|EXW|FCA)(?![A-Z])|(?:freight|duty|transport).{0,80}(?:excluded|not included)|"
+    r"(?:exclude[sd]?|excluding) (?:ocean )?(?:freight|duty|transport)|"
+    r"(?:Fracht|Versand|Transport|Zoll|Zölle).{0,60}(?:nicht enthalten|nicht inbegriffen|separat berechnet)|"
+    r"(?:ohne|zzgl\.|zuzüglich|exkl\.) (?:Fracht|Versand|Transport|Zoll)|"
+    r"(?:不含|不包括|不包含)(?:海|陆)?(?:运费|运输费|关税|保险)|"
+    r"(?:运费|关税|保险费)[^。\n]{0,60}(?:不含|不包含|不包括|另计|另付)", re.I)
+QUOTED_REVISION = re.compile(
+    r"(?:\b(?:applies to|quoted (?:to|for)|produced to|manufactured to|priced for)"
+    r"(?: the)?(?: drawing)? rev(?:ision)?\.?\s+|"
+    r"\b(?:gilt für|bezieht sich auf|basiert auf|gefertigt nach) (?:die |den )?"
+    r"(?:Zeichnungsstand|Zeichnungsrevision|(?:Zeichnung )?Rev(?:ision)?\.?)\s*|"
+    r"(?<!不)适用于图纸版本\s*|报价(?:基于|适用于)(?:图纸)?版本\s*|已按\s*(?:rev\.|图纸版本)\s*)"
+    r"([A-Z0-9]+)(?![A-Z0-9])", re.I)
+
+
 def tier_lines(case, msg):
     """Only parse exact, affirmative protocol lines. Never infer units from the set of numbers."""
     from decimal import Decimal
-    import re
 
     pattern = re.compile(
         r"CONFIRMED \| (?P<part>[^|]+) \| (?P<spec>[^|]+) \| units=(?P<qty>[0-9]{1,11})"
         r" \| landed=(?P<ccy>[A-Z]{3}) (?P<price>[0-9]{1,10}(?:\.[0-9]{1,8})?)"
         r" \| days=(?P<days>[0-9]{1,4}) \| capacity=(?P<cap>[0-9]{1,11})"
         r" \| until=(?P<expiry>[0-9]{4}-[0-9]{2}-[0-9]{2})")
-    body = re.split(r"(?im)^\s*(?:>|On .+wrote:|-----Original Message-----)", msg.body, maxsplit=1)[0]
+    body = current_text(msg.body)
     terms = case.terms
+    # A protocol line cannot override contradictory prose in the same reply.
+    revisions = {rev.upper() for rev in QUOTED_REVISION.findall(body)}
+    if review_flags(body) or (revisions and any(
+        not re.search(rf"\brev(?:ision)?\b\.?\s*{rev}\b", terms["specification"], re.I)
+        for rev in revisions
+    )):
+        return []
     rows = []
     for line in body.splitlines():
         match = pattern.fullmatch(line.strip())
@@ -131,19 +174,25 @@ def tier_lines(case, msg):
 
 def review_flags(body):
     """Point to missing terms in free-form replies. A match never grants pricing or capacity."""
-    import re
     patterns = [
-        ("drawing", r"(?:not received|please send) (?:the )?(?:rev(?:ision)?\.? \w+ )?drawing",
+        ("drawing", r"(?:not received|please send) (?:the )?(?:rev(?:ision)?\.? \w+ )?drawing|"
+                    r"Zeichnung.{0,50}(?:nicht erhalten|liegt (?:uns )?(?:noch )?nicht vor|fehlt)|"
+                    r"Bitte (?:senden|schicken) Sie.{0,30}Zeichnung|(?:未收到|请发送|请提供).{0,20}图纸",
          "Check the released drawing with Engineering. Get buyer approval before sharing it or changing an order."),
-        ("tooling", r"(?:tool(?:ing)? (?:insert|cost|charge)|new tool\b)",
+        ("tooling", r"tool(?:ing)? (?:insert|cost|charge)|new tool\b|Werkzeug(?:einsatz|kosten)|"
+                    r"neue[rs]? Werkzeug|模具(?:镶件|费|成本)|新(?:的)?模具",
          "Confirm one-time tooling cost, ownership, approval and extra weeks before using the quote."),
-        ("capacity", r"(?:need to confirm|cannot confirm|will check|subject to).{0,140}\bcapacity\b",
+        ("capacity", r"(?:need to confirm|cannot confirm|will check|subject to).{0,140}\bcapacity\b|"
+                     r"Kapazität.{0,60}(?:noch prüfen|prüfen|noch bestätigen|nicht bestätigt)|"
+                     r"(?:无法确认|不能确认|需要.{0,35}确认|将.{0,20}确认).{0,40}产能|产能.{0,15}待确认",
          "Await written capacity and price at the requested volumes. Keep the existing allocation."),
-        ("delivery_basis", r"\bFOB\b|(?:freight|duty|transport).{0,80}(?:excluded|not included)",
+        ("delivery_basis", _EXCLUSIONS.pattern,
          "Reconcile freight, insurance, duty and inland transport with Logistics before comparing delivered cost."),
+        ("withdrawal", _WITHDRAWN.pattern, "Stop this quote and review alternative sources with the buyer."),
+        ("conditional", _CONDITIONAL.pattern, "Request firm, comparable terms before relying on any price."),
     ]
-    text = re.split(r"(?im)^(?:>|On .+ wrote:|--+\s*Original Message)", body, 1)[0]
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])|[\r\n]+", text)
+    text = current_text(body)
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])|(?<=[。！？])|[\r\n]+", text)
     return [dict(check=name, excerpt=excerpt.strip()[:500], action=action)
             for name, pattern, action in patterns
             for excerpt in [next((s for s in sentences if re.search(pattern, s, re.I)), None)] if excerpt]

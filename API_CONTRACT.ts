@@ -504,6 +504,8 @@ export interface SecondSourceCandidate {
 }
 
 export interface SecondSourceScout {
+  discovery: { part_id: string; public_capability: import('./backend/discovery').PublicCapability | null };
+  simulated: boolean;
   part_id: string;
   part_name: string;
   current_supplier_id: string;
@@ -655,6 +657,7 @@ export const API_ROUTES = {
   CUSTOMER_PROFILE: '/api/profiles/customer', // GET -> ProcurementCustomer | null
   BENCHMARKS: '/api/profiles/benchmarks', // GET -> BenchmarkReport
   CONTRACT_TERMS: '/api/contracts/terms', // GET -> ContractTerm[]
+  CONTRACT_AMENDMENTS: '/api/contracts/amendments', // GET -> ContractAmendment[]
   CONTRACT_AUDITS: '/api/contracts/audits', // GET -> ContractAudit[]
   SOURCING_PATHS: '/api/sourcing/paths', // GET -> TransitionPath[]
   PART_PATHS: '/api/sourcing/paths/:part_id',
@@ -664,6 +667,16 @@ export const API_ROUTES = {
   HEADROOM: '/api/negotiation/headroom', // GET baseline or POST assumptions
   PORTFOLIO: '/api/sourcing/optimize', // GET baseline or POST assumptions
   ROADMAP: '/api/sourcing/roadmap', // POST PortfolioInputs -> SourcingRoadmap
+  SOURCING_WATCH: '/api/sourcing/watch/:part_id', // GET or POST SourcingWatchRequest -> SourcingWatch | null
+  RECEIPT_MATCHES: '/api/sourcing/receipts/:part_id', // GET -> ReceiptMatch[]
+  RELEASE_HISTORY: '/api/sourcing/releases/:part_id', // GET -> RevisionRecord[]
+  RECORD_RELEASE: '/api/sourcing/releases', // POST RevisionEvidence -> RevisionRecord
+  ADVISOR: '/api/sourcing/advisor/:part_id', // GET or POST PortfolioInputs -> SourcingAdvice
+  CAPACITY: '/api/sourcing/capacity', // GET -> CapacityReport[]
+  SUPPLIER_UPDATES: '/api/sourcing/supplier-updates', // GET -> SupplierUpdate[]
+  OPPORTUNITY_REFRESH: '/api/sourcing/opportunities/refresh', // POST -> OpportunityReport
+  ROUND_REVIEW: '/api/negotiation/cases/:id/review', // GET -> ReplyReview
+  RESOLVE_DISPATCH: '/api/chaser/drafts/:outbox_id/resolve', // POST DispatchResolution -> OutboxMessage
   OPPORTUNITIES: '/api/sourcing/opportunities', // GET -> OpportunityReport
   DISCOVERY: '/api/sourcing/discover', // POST DiscoveryQuery -> DiscoveryReport
   SAVINGS: '/api/sourcing/savings', // GET -> SavingsReport[], POST SavingsInput -> SavingsReport
@@ -887,18 +900,27 @@ export * from './backend/portfolio'
 export * from './backend/roadmap'
 export * from './backend/discovery'
 export * from './backend/savings'
+export * from './backend/reply_review'
+export * from './backend/recovery'
+export * from './backend/advisor'
+export * from './backend/watch_plan'
+export * from './backend/amendments'
+export * from './backend/capacity'
+export * from './backend/supplier_updates'
 export interface OpportunityReport {
+  interval_minutes: number
   state: 'pending' | 'current' | 'stale'
   checked_at: string | null
   trigger: string | null
   last_change: null | {
     at: string; run_id: string; opened: string[]; revised: string[]; withdrawn: string[]
   }
-  opportunities: {
+  opportunities: (import('./backend/watch_plan').WatchOpportunity | {
     id: string; part_id: string; reason: string; action: string; evidence: string[]
+    part_ids?: string[]; change_id?: string; owner?: string; supplier_id?: string | null; case_id?: string | null; due_on?: string | null
     allocation?: Record<string, number>; lead_days_saved?: number | null
     annual_gross?: {currency: string; amount: number} | null; blockers: string[]
-  }[]
+  })[]
 }
 export interface OpenRound {
   part_id: string; specification: string; quantity: number; currency: string;
