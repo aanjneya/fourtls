@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter supplier profiling film and forecast validation (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts)
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Walter V3 · 2:54 supplier intelligence film, interactive Profiles and timing study (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). [Demo beats](DEMO_SCRIPT.md) and paired study on shaurya.
 
 - [x] @shaurya Walter 4:58 film and interactive risk replay on shaurya (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). Includes the a021ab7 Product and Network captures, next-day receipts and a separate 90-second stage cut. [Viewing notes](DEMO_SCRIPT.md)
 
