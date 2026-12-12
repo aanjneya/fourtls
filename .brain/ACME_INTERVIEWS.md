@@ -364,3 +364,167 @@ If you only ask two people tonight, start with **Nils and Felix**. Together they
 > Clara
 
 **Product synthesis:** Act by is one field, not the entire feature. Make recovery cases stay open from tentative promise through owned, approved action and verification of the expected event. Example: Hwaseong says it will try to pull boards forward; keep the case tentative until a revised confirmation substantiates date and quantity, then track the expected receipt separately. Capture owner, deadline, source, approval and verification criteria. Expose unresolved truck-to-PO handoffs or quality-release gates rather than counting a promised lot as usable stock. Keep SAP read-only. Negotiation prep is a separate opportunity, not the first demo.
+
+
+## Fourth-round questions and replies · 12 December 2026
+
+Scope: comprehensive pain-point mapping across procurement. All five contacts replied; each describes their own remit rather than certifying complete coverage.
+
+### Round 4 · Dr. Maren Vogt
+
+**Question**
+
+> Hi Dr. Vogt,
+>
+> Thanks again for your help. We’re putting together a complete inventory of pain points across Acme’s procurement process. Could you go step by step through the parts you own or see, from initial planning and buying through delivery, receiving, and closure, and list every issue you know of? Please don’t limit it to one case, the biggest problems, or things we’ve already discussed.
+>
+> We especially want what’s easy to miss: workarounds people take for granted, decisions only one person knows how to make, missing or conflicting records, spreadsheet or inbox work the system never sees, stalled approvals, handoffs nobody owns, and failures discovered only much later. Include small daily frustrations and rare but costly exceptions. If a problem starts in another team or with a supplier, note where it starts and where it shows up. Please also flag any stage or team we haven’t asked about.
+>
+> One bullet per issue is perfect. If you know it, include the step, what goes wrong, who is affected, how often or how badly, the workaround, and where we could verify it. Examples are optional. If you suspect something but haven’t verified it, please label it as such. Start with the issue list even if you don’t have all the details. No sensitive documents needed.
+>
+> From your perspective, include sourcing, supplier selection, contract and price changes, negotiations, escalation, approvals, and anything that quietly gets deferred or never reaches leadership.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> hi shaurya. i own supply, not an audit of every handoff. my big one is still late risk visibility and no clear decision w/ options, then everyone rebuilds the truth in excel.
+
+> for shipments ask raj, systems nils, releases and drawings clara, daily supplier work felix. procurement has enough inventories already. heading into supplier day
+> m.
+> Sent from my iPhone
+
+### Round 4 · Felix Brunner
+
+**Question**
+
+> Hi Felix,
+>
+> Thanks again for your help. We’re putting together a complete inventory of pain points across Acme’s procurement process. Could you go step by step through the parts you own or see, from initial planning and buying through delivery, receiving, and closure, and list every issue you know of? Please don’t limit it to one case, the biggest problems, or things we’ve already discussed.
+>
+> We especially want what’s easy to miss: workarounds people take for granted, decisions only one person knows how to make, missing or conflicting records, spreadsheet or inbox work the system never sees, stalled approvals, handoffs nobody owns, and failures discovered only much later. Include small daily frustrations and rare but costly exceptions. If a problem starts in another team or with a supplier, note where it starts and where it shows up. Please also flag any stage or team we haven’t asked about.
+>
+> One bullet per issue is perfect. If you know it, include the step, what goes wrong, who is affected, how often or how badly, the workaround, and where we could verify it. Examples are optional. If you suspect something but haven’t verified it, please label it as such. Start with the issue list even if you don’t have all the details. No sensitive documents needed.
+>
+> Please cover the full buyer workflow: requisitions, quotes, order creation and changes, confirmations, allocations, price or quantity mismatches, supplier follow-ups, and what gets missed when someone else takes over.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+
+> That is a much bigger process map than I can responsibly dump into an email, and I only own the electronics buying part. My daily pain starts after planning creates demand, when I turn that into orders and then spend the first two hours playing detective across SAP, Outlook and Excel for missing confirmations, changed dates and suppliers gone quiet.
+
+> The main invisible workaround is my Excel chase list and macros. They compare exports, flag things for follow-up and break whenever IT changes an export. Nils does not know about half of them, which is how we got here. The PO and goods-receipt history is in the ERP files, confirmations are under each supplier’s order_confirmations folder, and current planning is in weekly_plan_2026-W51.xlsx.
+
+> For delivery and receiving, Raj owns the shipment and carrier side, and the receiving evidence is with the Hamburg receiving files. Clara owns release and quality issues. Mei covers Dongguan and Pune, Paul covers ProRotor and Karton Nowak, and the casting Category Lead seat is currently empty, so there is a handoff worth understanding there.
+
+> What gets missed when a buyer is away is usually the context in inbox threads and phone calls. A proper tool should make the open case, supplier commitment, order mismatch and next owner visible without asking buyers to type the same story into another system. On paper, yes. In real life, the system sees the PO and maybe a goods receipt, while the actual problem is sitting in a PDF or in somebody’s head.
+
+> Felix
+
+> P.S. The canteen has attempted currywurst again. A bold choice.
+
+### Round 4 · Raj Patel
+
+**Question**
+
+> Hi Raj,
+>
+> Thanks again for your help. We’re putting together a complete inventory of pain points across Acme’s procurement process. Could you go step by step through the parts you own or see, from initial planning and buying through delivery, receiving, and closure, and list every issue you know of? Please don’t limit it to one case, the biggest problems, or things we’ve already discussed.
+>
+> We especially want what’s easy to miss: workarounds people take for granted, decisions only one person knows how to make, missing or conflicting records, spreadsheet or inbox work the system never sees, stalled approvals, handoffs nobody owns, and failures discovered only much later. Include small daily frustrations and rare but costly exceptions. If a problem starts in another team or with a supplier, note where it starts and where it shows up. Please also flag any stage or team we haven’t asked about.
+>
+> One bullet per issue is perfect. If you know it, include the step, what goes wrong, who is affected, how often or how badly, the workaround, and where we could verify it. Examples are optional. If you suspect something but haven’t verified it, please label it as such. Start with the issue list even if you don’t have all the details. No sensitive documents needed.
+>
+> Please include booking, transit, customs and release, cutoffs, carrier and plant handoffs, dock and stock updates, and exceptions such as partial shipments, missing paperwork, or unexpected charges.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+
+> I can give you the logistics view, though I cannot map every team’s process from the yard. The central break is transit planning. I update roughly 25 open shipments by hand from three carrier portals, usually Tuesday and Thursday, and SAP gets a revised ETA only when a buyer enters it. Carrier data is the place to verify the live movement, my tracker is where the workaround lives, and v38 is in progress.
+
+> What matters operationally is that a container, its PO and the parts needed on a line do not join up in one place. I spend about an hour and a half copying ETAs and chasing carriers, then decide on truck slots, terminal cut-offs and free days with incomplete production context. Air freight and express trucks happen when someone shouts. There is no agreed trigger for when the cost is worth it.
+
+> At delivery, I pass the truck ETA, plant slot and collection reference to receiving. They handle the paperwork, physical count and goods receipt. A wrong delivery paper can leave stock wrong until the next count, and any partials or missing paperwork are really for Receiving to explain.
+
+> For buying, order confirmation, supplier contact and SAP updates, Felix is closer. Customs, releases and quality paperwork go to Clara. Nils owns the systems and exports. I’d build one mobile view that reads carrier updates and pings me once when a delay affects a part that matters. Please do not make it another portal or a daily email report. The rain is already doing enough reporting.
+
+> Raj
+> (yard, gate 3)
+
+### Round 4 · Nils Berger
+
+**Question**
+
+> Hi Nils,
+>
+> Thanks again for your help. We’re putting together a complete inventory of pain points across Acme’s procurement process. Could you go step by step through the parts you own or see, from initial planning and buying through delivery, receiving, and closure, and list every issue you know of? Please don’t limit it to one case, the biggest problems, or things we’ve already discussed.
+>
+> We especially want what’s easy to miss: workarounds people take for granted, decisions only one person knows how to make, missing or conflicting records, spreadsheet or inbox work the system never sees, stalled approvals, handoffs nobody owns, and failures discovered only much later. Include small daily frustrations and rare but costly exceptions. If a problem starts in another team or with a supplier, note where it starts and where it shows up. Please also flag any stage or team we haven’t asked about.
+>
+> One bullet per issue is perfect. If you know it, include the step, what goes wrong, who is affected, how often or how badly, the workaround, and where we could verify it. Examples are optional. If you suspect something but haven’t verified it, please label it as such. Start with the issue list even if you don’t have all the details. No sensitive documents needed.
+>
+> Please include master data, IDs and mappings, exports and refreshes, corrections and overrides, records that can’t be joined, and any offline step or discrepancy the systems can’t reliably detect.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+
+> No, I cannot give you a complete process inventory from IT, and I would not pretend to know where every buyer, planner or supplier workaround lives. Felix owns day-to-day buying, Raj owns shipments and receiving flow, Clara owns releases, and Maren decides priorities. Ask them directly.
+
+> What I see starts with master data and ends with exports. Nobody owns master-data quality across the process, yet every bad vendor, material or purchasing record appears in my extracts. A correction needs the responsible procurement owner to request it in writing. Ticket, please. SAP change documents in CDHDR and CDPOS can show the field change and user, though they do not explain the decision.
+
+> The recurring IT issues are five to ten “quick” export requests each week, a changed export taking roughly six weeks through test and the monthly STMS transport, and laptop macros or add-ins that become my problem after their author leaves. Felix has fourteen macros, I know of seven. The supplied extracts are nightly full-file outputs, not an API, so consumers must retain versions and detect changes themselves.
+
+> For POs, buyers manually maintain confirmed delivery dates in EKET-EINDT because confirmation control and EKES were never adopted. That creates a date without structured confirmation evidence or workflow approval. Goods receipt is a 101 posting in MIGO and the extracts reflect what was posted. If stock looks implausible, SAP has recorded the posting and Raj’s plant team must establish what is physically on the shelf.
+
+> Supplier documents are network-drive files by supplier, outside SAP. A PO change, a confirmation PDF, a shipment tracker update and a receiving image therefore do not form one reliable workflow or audit trail. Packaging has unlimited over-delivery tolerance through EKPO-UEBTK, so a receiving warning is easily clicked through. A material without a master record can also be received to a cost centre.
+
+> The old PO export ran through June 2025, then the replacement interface began. Prices in the old file are vendor currency. Everybody knows that, apparently. Current files keep the same layout and path and are replaced when changed, which means an external tool needs its own ingestion timestamp, hash and history.
+
+> The stages you have not yet covered properly are commercial terms with Felix and Maren, physical shipment and receiving exceptions with Raj, and engineering releases and supplier quality with Clara. My cat Sudo has a clearer owner model. He owns every chair in the flat.
+
+> Nils
+
+### Round 4 · Clara Weiss
+
+**Question**
+
+> Hi Clara,
+>
+> Thanks again for your help. We’re putting together a complete inventory of pain points across Acme’s procurement process. Could you go step by step through the parts you own or see, from initial planning and buying through delivery, receiving, and closure, and list every issue you know of? Please don’t limit it to one case, the biggest problems, or things we’ve already discussed.
+>
+> We especially want what’s easy to miss: workarounds people take for granted, decisions only one person knows how to make, missing or conflicting records, spreadsheet or inbox work the system never sees, stalled approvals, handoffs nobody owns, and failures discovered only much later. Include small daily frustrations and rare but costly exceptions. If a problem starts in another team or with a supplier, note where it starts and where it shows up. Please also flag any stage or team we haven’t asked about.
+>
+> One bullet per issue is perfect. If you know it, include the step, what goes wrong, who is affected, how often or how badly, the workaround, and where we could verify it. Examples are optional. If you suspect something but haven’t verified it, please label it as such. Start with the issue list even if you don’t have all the details. No sensitive documents needed.
+>
+> Please include onboarding and supplier qualification, inspection, traceability, revisions and compliance evidence, quality holds, claims, corrective actions, and issues that recur after closure.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+
+> For the record, I cannot give you an inventory of every procurement problem. I own releases, concessions, quality aspects of engineering changes and compliance evidence. Ask Maren about qualification and commercial decisions, Felix about buying, Raj about delivery and receiving operations, and Nils about system records.
+
+> The problem keeping me awake is that releases, PPAP status, concessions and certificates sit between my spreadsheet and folders, with no owner-driven expiry reminders. An auditor asks who approved use, under which evidence and when, and I reconstruct it from emails. Daniel is also one person handling six suppliers, so PPAP review can wait far too long.
+
+> The handoff most worth mapping is engineering change to supplier confirmation to receiving. Changes are emailed by whoever happens to handle them, and there is no reliable check that every affected supplier received and confirmed the released revision. ECN-2026-118 and ECN-2026-119 are in the context documents. Purchasing must obtain written confirmations, which was lost once already in August. For the record.
+
+> For receiving, a failed lot may already be in free stock before Quality asks by email for a block. The plant records and goods receipts can help you trace that sequence, while Daniel holds the supplier-quality evidence. Your product should make the hold, the evidence and the eventual signed decision visible together. 94 days until the audit. Not that I’m counting.
+
+> Kind regards,
+> Clara
