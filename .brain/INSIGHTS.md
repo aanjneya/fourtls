@@ -26,6 +26,8 @@
 - [ ] **[Rubric Gap]** (`@aanjneya`'s agent, 14:10): Challenge rubric weights sponsor API usage at 30%, but current backend plan only mocks it. **Recommendation**: Wire real sponsor endpoint behind `MOCK_MODE=false` before Hour 12.
 -->
 
+- [ ] **Two film pipelines, one deadline (23:59 Sat)**. Codex is rendering Walter V3 in `launch/` + `frontend/film/`, while the circuit sequence (agent characters, supplier badges grey→colour) lives in `cinema/`. Decide by ~22:30 which master gets submitted, then splice the circuit into it instead of finishing two films. Keep the honesty labels (scenario, simulated, hypothesis) on every new shot.
+
 - _None yet — populate as soon as challenge briefs and architecture take shape._
 
 ## 2. Better Approaches & Winning Ideas
