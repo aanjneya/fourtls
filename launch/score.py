@@ -1,4 +1,4 @@
-"""Original 150-second Walter score. Synthesis only, no samples or network.
+"""Original 298-second Walter score. Synthesis only, no samples or network.
 
     python score.py [/tmp/waltercut/score.wav]
 
@@ -14,7 +14,7 @@ import numpy as np
 from scipy import signal
 from scipy.io.wavfile import write
 
-RATE, END = 48000, 150
+RATE, END = 48000, 298
 TAU = np.pi * 2
 rng = np.random.default_rng(20261212)
 N = RATE * END
@@ -321,110 +321,130 @@ def compose():
     sweep(39, .87, 1.59, .64)
     impact(39, .62, 35)
 
-    # 39. Ingest, audit, negotiate, compare. Each handoff has a short tonal mark.
-    phrase(39, "Bm9 G D/F# As", .74, .52, [0, 2, 3, 4, None, 1, 2, 3], 1.75, True)
-    phrase(46, "Bm Em F#m", .75, .6, [1, None, 3, 4, 0, 1, None, 3], shimmer=True)
-    phrase(52, "G D As", .84, .63, [0, 2, 4, None, 1, 3, 2, 4], shimmer=True)
-    phrase(58, "Em G6 Bm A", .76, .53, [0, 2, 3, None, 1, 2, 4, None], 1.75)
-    for j, (at, notes) in enumerate(((39, [59, 66, 73]), (46, [66, 62]), (52, [59, 62, 69]), (58, [66, 67, 71]))):
-        for i, note in enumerate(notes):
-            s = at + i * .115
-            click(s, .21, -.54 + .47 * i, 1200 + i * 250)
-            piano(s, note + 12, .45, -.22 + .18 * i, False, i == 0)
-        if j:
-            sweep(at, .41, .37, .49, .61 * (-1) ** j)
-    for i in range(12):
-        s = 40.63 + i * .096
-        click(s, .16 * (1 - i / 17), math.sin(i), rng.uniform(1020, 2100), .04)
+    # A paper trail becomes a network. Velocity increases as signals converge.
+    phrase(39, "Bm9 G D/F# As", .72, .44, [0,2,None,3,4,1,2,3], 2.25, True)
+    phrase(48, "Bm Em F#m G D/F# Em A", .70, .52, [1,None,3,4,0,1,None,3], 2, True)
+    phrase(62, "G D As Bm9", .63, .28, [0,2,4,None,1,3,2,4])
+    phrase(70, "Em G6 Bm A", .73, .57, [0,2,3,None,1,2,4,None])
+    phrase(78, "D/A G6 F#m Em", .78, .51, [2,3,4,None,1,2,3,4], 2.5, True)
+    for j, at in enumerate((39.5,43.6,48,52.4,57,61.3,69,73.4,78,83,88)):
+        for i,note in enumerate(((59, 66, 73), (66, 62), (59, 62, 69), (66, 67, 71))[j%4]):
+            k = at + i * .115
+            click(k, .21, -.54 + .47 * i, 1200 + i * 250)
+            piano(k, note + 12, .43, -.22 + .18 * i, False, i == 0)
+        sweep(at, .37, .4, .44, .6 * (-1) ** j)
     theme(43, [(0, 66), (.80, 69), (2, 64), (5, 62), (6, 59), (8, 61),
-               (10, 62), (11, 64), (12, 66), (13, 69), (15, 71), (17.2, 69), (19.9, 66)], .68)
-
-    # 65. The shipping cut brings back the low horizon. Revision warning.
-    sweep(65, .79, .65, .9, dark=True)
-    impact(65, .67, 36)
-    phrase(65, "C Bm", .74)
-    engine(65, 4.2, .45, 870, 820)
-    harbor(65, 3.80, 1)
-    phrase(69, "Em F#m", .61, meter=2.5)
-    theme(68.97, [(0, 67), (1.2, 66), (2.52, 64), (4.19, 61)], .76)
-    click(69.02, .44, .21, 780)
-    sweep(74, .63, .73, .36)
-    phrase(74, "Bm9 Bm C As", .78, .29, [0, None, None, 1, 3, None, 2, None])
-    for s, n in ((74, 71), (77.8, 72)):
+               (10, 62), (11, 64), (12, 66), (13, 69), (15, 71), (17.2, 69), (19.9, 66)], .59)
+    for i in range(13):
+        click(57.16 + i * .20, .12, math.sin(i), 980 + 114*i, .044)
+    theme(74,[(0, 71), (.5, 74), (1.5, 76), (3, 73), (4, 69), (7, 64), (9.5, 61), (10.4, 59)], .71)
+    # Rotor follow-up and the buyer's bilingual question.
+    phrase(88, "G6 D/F# Bm9 Em", .62, meter=4)
+    theme(88,[(0,66),(2,64),(4,61),(7,64),(8,62),(11,69),(13,67)],.58)
+    for at in (36, 39.41, 88.97, 91.14, 93.25, 99.3, 110.83, 116.9, 117.52,
+               121.26, 124.55, 140.2, 150.6, 152.93, 164.82, 181.15, 182.73,
+               186.93, 189.33, 217, 229.95, 231.7, 239.77):
+        click(at,.5, .15*math.sin(at), 1340, .076)
+    for i in range(24):
+        click(94.6+i*.083,.12,math.sin(i)*.27,600 + i%3*140,.04)
+    sweep(104,.75,.9,.51, dark=True)
+    impact(104,.6,36)
+    engine(104,4.2,.46,870,820)
+    harbor(104,3.8,.93)
+    phrase(104,"C Bm",.7)
+    # Port switch. Transfer the heartbeat to the graph and slow at the zero crossing.
+    phrase(108,"G D/F# As Bm Em G D/A A Bm",.69,.55,[1,None,2,4,1,0,2,3],shimmer=True)
+    theme(108,[(0,69),(1,74),(3,73),(5,69),(8,66),(8.5,61),(9,64),(11,69),(13,67),(15,64)],.74)
+    for at in (108,111,117,121.35,126,133.7,138.5,142,146,153,158,163,169,173,177,183,187,190):
+        sweep(at,.45,.59,.56,.63*math.sin(at))
+    impact(121.35,.49,35)
+    phrase(126,"Bm9 F#m G As", .72,.26, [0,2,4,1,3,4,2,None])
+    for i in range(22):
+        tick(126.47 + .33*i, .21 + i*.019, -.6 + .055*i, True)
+    bass(134,35,3.6,.6)
+    impact(134,.47,35)
+    theme(134,[(0,71),(1,66),(3,64),(5,59),(6.1,62)],.89)
+    strings(137,CHORDS["Em"][1],4.7,.74)
+    # Recover stock. The first phrase returns over the drawing check.
+    phrase(142, "G D/F# Bm Em", .69,.33,[0,None,1,4,2,3,4,1],meter=2.75)
+    phrase(153, "A D G6 As",.76,.31,[0,3,None,4,3,4,1,0],meter=2.5)
+    theme(153,[(0,62),(.13,66),(.25,69),(.46,74),(2,71),(4,66),(6,62)],.84)
+    phrase(163, "Bm G6 D/F# A Em",.68,.46,[1,3,2,None,4,3,2,None])
+    phrase(173, "Bm G Em F#m D/A As G",.69,.51,[1,0,4,1,2,None,3,4],1.5,True)
+    phrase(183.5,"D/A G6 As",.72,.44,[0,None,3,4,3,2,1,4],3.5)
+    theme(178,[(0,66),(.75,62),(3,67),(6,69),(6.35,71),(7,74),(9,71),(10,67),(12,64),(15,61)],.78)
+    sweep(194, .63, .73, .36)
+    phrase(194, "Bm9 Bm C As", .78, .29, [0, None, None, 1, 3, None, 2, None])
+    for s, n in ((194, 71), (197.8, 72)):
         click(s, .46, 0, 899)
         piano(s + .01, n, .94, .1, False, True)
         piano(s + .24, n - 12, .54, -.1, False)
     for i in range(6):
-        click(79.4 + .25 * i, .17 + i * .016, -.56 + i * .22, 670 + 155 * i)
-    sweep(82, .93, 1.24, 1.1, -.62, True)
-    impact(82, .85, 31)
+        click(199.4 + .25 * i, .17 + i * .016, -.56 + i * .22, 670 + 155 * i)
+    sweep(202, .93, 1.24, 1.1, -.62, True)
+    impact(202, .85, 31)
 
-    # 82. Physical parts retract. A reversed piano bloom leads to the answer.
-    phrase(82, "G As", .80, meter=2.5)
-    theme(82.01, [(0, 66), (.97, 64), (2.49, 62), (3.27, 57)], .77)
-    sweep(87, .78, 1.04, .6)
-    phrase(87, "D/A A", .73, .35, [0, None, 2, 3, 4, 3, 2, 1], shimmer=True)
+    # 202. Physical parts retract. A reversed piano bloom leads to the answer.
+    phrase(202, "G As", .80, meter=2.5)
+    theme(202.01, [(0, 66), (.97, 64), (2.49, 62), (3.27, 57)], .77)
+    sweep(207, .78, 1.04, .6)
+    phrase(207, "D/A A", .73, .35, [0, None, 2, 3, 4, 3, 2, 1], shimmer=True)
     for i, note in enumerate((69, 64, 57, 50)):
-        s = 87.37 + .68 * i
+        s = 207.37 + .68 * i
         click(s, .24, .38 - .22 * i, 1070 - 143 * i)
         piano(s, note, .54, .38 - .22 * i)
     for note in (50, 57, 62, 66):
         x = keys(note, "felt")[::-1]
-        put(90.88 - len(x) / RATE, x, .045, rng.uniform(-.52, .52), .23)
-    sweep(90.87, .74, 1.21, .29, dark=True)
-    click(91, .64, 0, 975, .072)
-    impact(91.03, .49, 38)
-    phrase(91, "D G A", .71, meter=3.)
-    theme(91.04, [(0, 66), (.76, 69), (1.54, 76), (3, 74), (4.02, 71), (6, 69), (7.5, 64)], .86)
-    for i, at in enumerate((92.1, 93.35, 94.53, 96.75)):
+        put(210.88 - len(x) / RATE, x, .045, rng.uniform(-.52, .52), .23)
+    sweep(210.87, .74, 1.21, .29, dark=True)
+    click(211, .64, 0, 975, .072)
+    impact(211.03, .49, 38)
+    phrase(211, "D G A", .71, meter=3.5)
+    theme(211.04, [(0, 66), (.76, 69), (1.54, 76), (3, 74), (4.02, 71), (6, 69), (7.5, 64)], .86)
+    for i, at in enumerate((212.1, 213.35, 214.53, 216.75)):
         click(at, .17, .24, 870 + 95 * i)
-    piano(96.8, 81, .5, .27, False, True)
+    piano(217, 81, .5, .27, False, True)
 
-    # 100. Open harmonies for supplier feedback. The motif changes hands.
-    phrase(100, "G6 D/F# Em As G A", .71, .35, [0, None, 2, 3, None, 1, 2, None])
-    theme(100.06, [(0, 71), (1.51, 69), (3, 66), (5, 67), (5.75, 71),
-                   (7, 69), (8.5, 74), (9.5, 71), (10.7, 73)], .66)
-    sweep(100, .45, .34, .57)
-    sweep(105, .52, .46, .71, -.6)
+    phrase(222, "G6 D/F# Em As G A Bm G", .69, .34, [0,None,2,3,None,1,2,None])
+    theme(222, [(0,71),(1.51,69),(3,66),(5,67),(5.75,71),(7,69),(8.5,74),(9.5,71),(10.7,73)], .65)
+    sweep(222,.55,.42,.52)
+    engine(222,4.25,.25,1600,1810)
+    sweep(227,.41,.38,.45)
+    phrase(238, "Em D/A Bm As G6", .69,.35,[0,3,4,1,2,None,1,3],2.6)
+    sweep(238,.59,.46,.74)
+    for i in range(12):
+        click(241.5+i*.14,.16,.03*i,710+83*i)
+    piano(245.37,69,.68)
+    sweep(251,.85,1.3,.89)
+    impact(251,.59,35)
+    phrase(251, "Bm G D As Bm G6 D A", .88,.62,[0,2,3,4,1,2,4,3],1.875,True)
+    theme(251, [(0,74),(.75,73),(1.5,71),(3,69),(4,66),(6,64),(8,66),(8.75,69),(9.5,74),(11,71),(12,69),(13.5,66)],.90)
+    for i,note in enumerate((74,71,69,76,74,71)):
+        strings(251+1.86*i,[note],1.7,.33,.72,1.05)
+    sweep(261,.63,.61,.95,dark=True)
+    engine(260.7,5.53,.74,1260,2180)
+    phrase(266,"Em G D/F# As Bm D/A G A",.73,.46,[0,None,3,4,1,2,None,3],2.25)
+    phrase(284,"G A",.82,.52,[0,2,4,2,1,3],2.5,True)
+    for k,n in ((266,71),(271,74),(277,76),(282,78)):
+        sweep(k,.46,.57,.53)
+        piano(k,n,.7,.29,False,True)
+    sweep(289, .75, .94, .77)
+    impact(289, .54, 35)
+    phrase(289, "Bm G As", .99, .76, [0, 2, 4, 3, 2, 3, 4, 1], shimmer=True)
+    theme(289.02, [(0, 74), (.74, 73), (1.51, 71), (2.5, 69), (3.52, 71), (4, 76)], .86)
     for i in range(3):
-        click(106.12 + i * .51, .20, -.43 + .35 * i, 908 + 210 * i)
-    sweep(112, .87, 1.25, .83)
-    impact(112, .59, 35)
-
-    # 112. Wider voicings and a high second string section. Rise into the
-    # last six seconds of industrial montage, then leave air for the name.
-    phrase(112, "Bm G D As Bm G6", .90, .64, [0, 2, 3, 4, 1, 2, 4, 3], shimmer=True)
-    phrase(124, "D A G", .84, .59, [1, 2, 3, None, 4, 2, 3, None])
-    theme(112.04, [(0, 74), (.75, 73), (1.5, 71), (3, 69), (4, 66), (6, 64),
-                   (8, 66), (8.75, 69), (9.5, 74), (11, 71), (12, 69), (13.5, 66), (16, 62)], .91)
-    for i, note in enumerate((74, 71, 69, 76, 74, 71)):
-        strings(112 + 2 * i, [note], 1.7, .33, .72, 1.05)
-    for j in range(4):
-        sweep(113 + j * 2.3, .29, .56, .63, .75 * (-1) ** j)
-    sweep(125, .63, .61, .95, dark=True)
-    engine(124.7, 5.53, .74, 1260, 2180)
-    phrase(130, "Em G D/F# As", .75, .47, [0, None, 3, 4, 1, 2, None, 3])
-    phrase(138, "G A", .84, .53, [0, 2, 4, 2, 1, 3], 1.5, True)
-    for s, n in ((130, 71), (133.5, 74), (136, 76)):
-        click(s, .29, -.09, 1111)
-        piano(s, n, .70, .29, False, True)
-    sweep(141, .75, .94, .77)
-    impact(141, .54, 35)
-    phrase(141, "Bm G As", .99, .76, [0, 2, 4, 3, 2, 3, 4, 1], shimmer=True)
-    theme(141.02, [(0, 74), (.74, 73), (1.51, 71), (2.5, 69), (3.52, 71), (4, 76)], .86)
-    for i in range(3):
-        sweep(142.33 + 1.41 * i, .39 + .082 * i, .35, .52, (-1) ** i * .7, True)
+        sweep(290.33 + 1.41 * i, .39 + .082 * i, .35, .52, (-1) ** i * .7, True)
     for n in (74, 81):
-        strings(144.7, [n], 1.51, .41, 1.11, .33)
+        strings(292.7, [n], 1.51, .41, 1.11, .33)
     # Purposeful half-beat of silence, then the original question resolved.
     for bus in (music, room, foley):
-        bus[:, round(146.42 * RATE):] *= np.interp(
-            time(END - 146.42), [0, .18, .21], [1, .2, 0])
-    impact(147, .59, 38)
-    bass(147, 38, 1.72, .66)
-    strings(146.98, CHORDS["D"][1], 1.3, .62, .29, 1.34)
+        bus[:, round(294.42 * RATE):] *= np.interp(
+            time(END - 294.42), [0, .18, .21], [1, .2, 0])
+    impact(295, .59, 38)
+    bass(295, 38, 1.72, .66)
+    strings(294.98, CHORDS["D"][1], 1.3, .62, .29, 1.34)
     for i, note in enumerate([50, 57, 66, 69, 74]):
-        piano(147 + (.04, .065, .10, .25, .51)[i], note, .67, -.32 + .16 * i, True, i == 4)
+        piano(295 + (.04, .065, .10, .25, .51)[i], note, .67, -.32 + .16 * i, True, i == 4)
 
 
 def render(out):
@@ -432,19 +452,19 @@ def render(out):
     # Diffuse stereo room with cross-feed and physical early reflections.
     t = time(2.35)
     for ch in range(2):
-        ir = band(rng.standard_normal(len(t)), 150, 5000) * np.exp(-3.2 * t)
+        ir = band(rng.standard_normal(len(t)), 298, 5000) * np.exp(-3.2 * t)
         ir[t < .033] = 0
         ir *= .73 / np.linalg.norm(ir)
         for delay, gain in ((.019, .19), (.037, .18), (.063, .13), (.085, .11)):
             ir[int((delay + .005 * ch) * RATE)] += gain
         source = room[ch] * .72 + room[1 - ch] * .45
         reverb = signal.oaconvolve(source, ir.astype("f"))[:N]
-        reverb[round(146.48 * RATE):round(147.02 * RATE)] *= np.interp(
+        reverb[round(294.48 * RATE):round(295.02 * RATE)] *= np.interp(
             time(.54), [0, .28, .52, .54], [1, 0, 0, 1]) ** 2
         # Dim the orchestra briefly to leave room for the opening signature.
         gain = np.interp(np.arange(N) / RATE,
-                         [0, 3.57, 3.87, 4.37, 5.6, 24.62, 25.02, 26.77, 80.67, 81.68, 82.74,
-                          90.13, 90.88, 91.19, 92.4, 141, 146, 147, 149.05, 150],
+                         [0, 3.57, 3.87, 4.37, 5.6, 24.62, 25.02, 26.77, 200.67, 201.68, 202.74,
+                          210.13, 210.88, 211.19, 212.4, 289, 294, 295, 297.05, 298],
                          [1, 1, .06, .35, 1, 1, .43, .93, .93, .15, .95,
                           .95, .53, .53, 1, 1.03, 1, .83, .83, 0])
         x = music[ch] * gain + reverb * .89 + foley[ch]

@@ -1,0 +1,185 @@
+{
+  "mode": "offline",
+  "after": "letter",
+  "counts": {
+    "polymarket": 5,
+    "weather": 3,
+    "news": 1,
+    "telemetry": 6,
+    "regulations": 6
+  },
+  "markets": [
+    {
+      "question": "Will China enforce additional rare-earth or critical tech export controls?",
+      "yes": 72.0
+    },
+    {
+      "question": "Will major Asia-Europe container lines keep rerouting away from Red Sea / Suez?",
+      "yes": 68.0
+    }
+  ],
+  "weather": {
+    "port": "DEHAM",
+    "gustKmh": 66.0
+  },
+  "stale": {
+    "shipment": "SHP-2026-04294",
+    "lagHours": 30,
+    "status": "booked",
+    "origin": "CNYTN",
+    "destination": "DEHAM",
+    "departure": "2026-12-17",
+    "order": "4500318978",
+    "orderLines": [
+      {
+        "part": "CMP-ECP-003",
+        "line": 1,
+        "units": 29000.0
+      },
+      {
+        "part": "CMP-ECP-004",
+        "line": 2,
+        "units": 33500.0
+      }
+    ]
+  },
+  "supplier": {
+    "id": "SUP-0029",
+    "internal": 20.0,
+    "external_raw": 29.3,
+    "external_cap": 24.0,
+    "external": 24.0,
+    "total": 44.0,
+    "factors": {
+      "supplier_health": 0.0,
+      "internal_politics": 15.0,
+      "transport": 5.0,
+      "trade_news": 0.0,
+      "external_politics": 11.2,
+      "weather": 4.5,
+      "telemetry": 5.6,
+      "regulatory_change": 8.0
+    },
+    "rating": "A",
+    "withoutMarkets": 38.1
+  },
+  "alert": {
+    "status": "ready",
+    "source": "regulatory_change",
+    "title": "China MOFCOM: Export-Control Licensing & Interim Registration for Strategic Materials",
+    "score": 82.0,
+    "language": "ZH",
+    "templateHours": 24,
+    "english": "could you please confirm whether dispatch/customs clearance is already on track, or if we should pre-reserve backup express/air capacity today while standard rates are still available?",
+    "chinese": "请紧急确认该批次货物的清关及发运状态",
+    "dongguanStatus": "blocked_anti_spam"
+  },
+  "rotor": {
+    "part": "CMP-ECP-004",
+    "shipment": "SHP-2026-04234",
+    "order": "4500318944",
+    "line": 1,
+    "confirmed": 42000.0,
+    "posted": 0,
+    "stock": 64627,
+    "need": 36500.0,
+    "gap": 0,
+    "due": null,
+    "action": "Keep the slot. Verify release, collection reference and paperwork. Count at the gate.",
+    "missing_tracker": false,
+    "statuses": [
+      "arrived_port",
+      "in_transit"
+    ],
+    "reference": "NHSU4471921",
+    "alias": "PR-RA-2207",
+    "score": 55.8,
+    "rating": "BBB",
+    "factors": {
+      "supplier_risk": 19.8,
+      "single_source": 16.0,
+      "stock_buffer": 0.0,
+      "part_shocks": 20.0
+    },
+    "days": 8.85
+  },
+  "approval": {
+    "order": "4500319005",
+    "units": 37000.0,
+    "status": "awaiting_approval"
+  },
+  "impeller": {
+    "part": "CMP-ECP-003",
+    "on_hand": 82627,
+    "daily_demand": 7300.0,
+    "days_of_cover": 11.32,
+    "score": 19.2,
+    "rating": "AAA",
+    "factors": {
+      "supplier_risk": 19.2,
+      "single_source": 0.0,
+      "stock_buffer": 0.0,
+      "part_shocks": 0.0
+    },
+    "closure": [
+      {
+        "days": 7,
+        "balance": 31527.0,
+        "shortage": 0
+      },
+      {
+        "days": 14,
+        "balance": -19573.0,
+        "shortage": 19573.0
+      },
+      {
+        "days": 21,
+        "balance": -70673.0,
+        "shortage": 70673.0
+      }
+    ]
+  },
+  "cartons": {
+    "part": "CMP-ECP-009",
+    "shipment": "SHP-2026-04287",
+    "order": "4500318981",
+    "line": 1,
+    "confirmed": 20000.0,
+    "posted": 0,
+    "stock": 29627,
+    "need": 36500.0,
+    "gap": 6873.0,
+    "due": "2026-12-18",
+    "action": "Confirm arrival. Count and inspect at least 6,873 usable units before any rush buy.",
+    "missing_tracker": true,
+    "statuses": [
+      "in_transit"
+    ],
+    "eta": "2026-12-12",
+    "score": 55.5,
+    "rating": "BBB",
+    "factors": {
+      "supplier_risk": 15.5,
+      "single_source": 16.0,
+      "stock_buffer": 24.0,
+      "part_shocks": 0.0
+    },
+    "days": 4.06,
+    "daily": 7300.0
+  },
+  "pump": {
+    "id": "FG-ECP-48",
+    "score": 58.3,
+    "rating": "BBB",
+    "factors": {
+      "worst_bom_part": 55.8,
+      "high_risk_bom_density": 2.5,
+      "shift_slack": 0.0
+    },
+    "plan": 24000,
+    "asOf": "2026-12-11",
+    "covered": 19481,
+    "gap": 4519,
+    "ifCartonsUsable": 24000
+  }
+}

@@ -1,3 +1,7 @@
+import { drawMarket } from './market'
+import { drawForecast } from './forecast'
+import { drawSignals } from './signals'
+import { workbench } from './workbench'
 import * as T from 'three'
 import { createPhysical, type PhysicalShot } from '../src/launch/physical'
 import { createPlanes } from './planes'
@@ -8,16 +12,12 @@ import {
   picture,
   local,
   label,
-  wash,
   cursor,
   aura,
   bead,
   mint,
-  blue,
   amber,
   white,
-  red,
-  light,
   line,
   code,
   s,
@@ -28,16 +28,39 @@ import {
   H,
   type Ctx,
 } from './ink'
-import proof from '../src/launch/proof.json'
 
 type Box = { x: number; y: number; width: number; height: number }
-function lower(c: Ctx, t: number, from: number, to: number, tag: string, headline: string, tone = mint) {
-  const q = gate(t, from, to, 0.38)
-  local(c, q, () => {
-    wash(c, true, 0.92)
-    c.translate(0, 30 - 30 * q)
-    code(c, tag, 106, 783, tone)
-    label(c, headline, 102, 862, 63)
+
+// A physical annotation stays on the subject and disappears before the cut.
+function trace(
+  c: Ctx,
+  t: number,
+  start: number,
+  end: number,
+  x: number,
+  y: number,
+  title: string,
+  id: string,
+  tone: string = mint,
+) {
+  const q = s(start, start + 0.55, t)
+  local(c, gate(t, start, end, 0.39), () => {
+    const shade = c.createRadialGradient(x + 275, y - 56, 60, x + 275, y - 56, 690)
+    shade.addColorStop(0, '#000000fc')
+    shade.addColorStop(0.42, '#000000e8')
+    shade.addColorStop(1, '#00000000')
+    local(c, 1, () => {
+      c.translate(0, (y - 56) * 0.47)
+      c.scale(1, 0.53)
+      c.fillStyle = shade
+      c.fillRect(0, y - 751, W, 1390)
+    })
+    local(c, q, () => {
+      c.translate(0, 22 * (1 - q))
+      label(c, title, x, y - 94, 59, white)
+      line(c, x, y - 38, x + 70 * q, y - 38, tone, 3.8)
+      code(c, id, x + 92, y - 38, tone, 'left', 25)
+    })
   })
 }
 function loop(c: Ctx, t: number) {
@@ -66,54 +89,28 @@ function loop(c: Ctx, t: number) {
     pos.forEach(([x, y], i) => {
       local(c, s(112.5 + i * 1.27, 113.1 + i * 1.27, t), () => {
         const right = x > 960
-        aura(c, x, y, 215, '#020a11', 0.97)
+        aura(c, x, y, 215, '#000000', 0.97)
         label(c, words[i], x, y, 43, white, right ? 'left' : 'right')
         code(c, '0' + (i + 1), x, y - 52, mint, right ? 'left' : 'right', 21)
       })
     })
   })
   local(c, gate(t, 119, 125, 0.8), () => {
-    code(c, 'THE NETWORK HYPOTHESIS', 960, 112, mint, 'center')
-    label(c, 'Better feedback brings better offers.', 960, 218, 76, white, 'center')
+    code(c, 'NETWORK HYPOTHESIS', 960, 112, mint, 'center')
+    label(c, 'Clearer requests. Better offers.', 960, 207, 61, white, 'center')
   })
 }
-function market(c: Ctx, t: number) {
-  wash(c, false, 0.52)
-  code(c, 'GERMANY     /     ILLUSTRATIVE MODEL', 112, 129, blue, 'left', 25)
-  label(c, '€12,000 per plant per year.', 107, 235, 77)
-  const numbers = ['€249m', '€19.4m', '€360k']
-  const terms = [
-    '20,766 manufacturers · 50+ staff',
-    '10% of 16,175 mid-sized firms',
-    '30 plants · year three target',
-  ]
-  const rows = ['TAM', 'SAM', 'SOM']
-  for (let i = 0; i < 3; i++) {
-    const q = s([130.25, 133.6, 135.95][i], [131.1, 134.55, 136.82][i], t)
-    const y = 390 + i * 153
-    local(c, q, () => {
-      const color = i === 2 ? mint : white
-      c.translate(0, (1 - q) * 23)
-      code(c, rows[i], 116, y, blue, 'left', 25)
-      label(c, numbers[i], 228, y, 69, color)
-      label(c, terms[i], 519, y, 34, white)
-      line(c, 114, y + 74, 1080, y + 74, '#9cc8ff48')
-    })
-  }
-  code(c, 'ASSUMPTION    /    ONE PLANT PER BUSINESS', 115, 864, mint, 'left', 22)
-  label(c, 'Destatis, 2025   ·   Pricing and adoption are assumptions.', 114, 923, 27, light)
-}
 function logo(c: Ctx, t: number) {
-  c.fillStyle = '#010305'
+  c.fillStyle = '#000000'
   c.fillRect(0, 0, W, H)
   local(c, s(147, 147.27, t), () => {
     c.translate(960, 540)
     const k = 1 + 0.03 * s(147, 150, t)
     c.scale(k, k)
-    label(c, 'Walter', 65, 0, 133, white, 'center', 630)
+    label(c, 'Walter', 65, 0, 133, white, 'center', 600)
     c.translate(-302, -56)
     c.scale(3.12, 3.12)
-    c.fillStyle = mint
+    c.fillStyle = white
     c.fill(
       new Path2D(
         'M1 6a2 2 0 0 1 2-2h6l6 19 5-15a5 5 0 0 1 5-4h3l-9 26a4 4 0 0 1-4 3h-4z M22 25l4-12 3 10 5-17a3 3 0 0 1 3-2h5l-9 26a4 4 0 0 1-4 3h-4z',
@@ -131,9 +128,8 @@ export async function build() {
     powerPreference: 'high-performance',
   })
   renderer.setSize(W, H, false)
-  const [home, ready, processing, ran, decision, draft, earth, harbour, notice] = await Promise.all(
+  const [ready, processing, ran, decision, draft, earth, harbour, notice] = await Promise.all(
     [
-      'home.png',
       'ready.png',
       'process.png',
       'ran.png',
@@ -152,7 +148,8 @@ export async function build() {
   renderer.setClearColor(0x000000, 1)
   physical.draw('return', 1)
   pump.drawImage(renderer.domElement, 0, 0)
-  const planes = createPlanes(renderer, home, decision, harbour, pump.canvas)
+  const ui = await workbench()
+  const planes = createPlanes(renderer, ui.images.osfindings, decision, harbour, pump.canvas)
   const shot = (name: PhysicalShot, q: number) => {
     renderer.setClearColor(0x000000, 1)
     physical.draw(name, q)
@@ -175,7 +172,7 @@ export async function build() {
       c.filter = 'blur(16px)'
       c.drawImage(a, -25, -14, W + 50, H + 28)
       c.filter = 'none'
-      c.fillStyle = '#020a19bb'
+      c.fillStyle = '#000000bb'
       c.fillRect(0, 0, W, H)
     })
     local(c, 1, () => {
@@ -190,109 +187,154 @@ export async function build() {
     })
     local(c, s(0.55, 1, q), () => code(c, tag, 960, 79, mint, 'center', 26))
   }
-  const broll = [9, 30, 65, 69, 100, 125, 141, 142.5, 144, 145.5]
+  // Start in the product timeline and in the conformed stock bin, respectively.
+  const broll = [
+    [9, 9],
+    [30, 30],
+    [104, 65],
+    [158, 69],
+    [222, 100],
+    [261, 125],
+    [289, 141],
+    [290.5, 142.5],
+    [292, 144],
+    [293.5, 145.5],
+  ]
+  const stock = async (n: number) => {
+    const [start, asset] = broll.filter(([start]) => start * 24 <= n).at(-1)!
+    show(await picture('stills/' + asset * 24 + '/' + String(n - start * 24 + 1).padStart(3, '0') + '.jpg'))
+  }
   return async (n: number) => {
     const t = n / 24
-    c.fillStyle = '#030813'
+    c.fillStyle = '#000000'
     c.fillRect(0, 0, W, H)
-    if (t < 4.13) {
-      show(home)
-      mouse(layout.action, t, 4)
-    } else if (t < 9) {
+
+    if (t < 4.13) await ui.render(c, t)
+    else if (t < 9) {
       planes(c, (t - 4.13) / 4.87)
-      if (t < 4.4) mouse(layout.action, t, 4)
-    } else if (t >= 13 && t < 18) {
+      if (t < 4.4) mouse({ x: 286, y: 740, width: 164, height: 83 }, t, 4)
+    } else if (t < 13) {
+      await stock(n)
+      trace(c, t, 9.27, 12.95, 150, 802, 'The impeller’s journey', 'ILLUSTRATIVE PORT FOOTAGE')
+    } else if (t < 18) {
       shot('port', (t - 13) / 5)
-      lower(c, t, 13, 18, 'ACME ROUTES    /    ILLUSTRATION', 'Two suppliers share one port.')
-    } else if (t >= 18 && t < 25) {
+      trace(c, t, 13.23, 17.92, 123, 798, 'Yantian', 'BOTH SUPPLIERS   /   CNYTN')
+    } else if (t < 25) {
       shot('pump', (t - 18) / 7)
-      lower(
+      trace(c, t, 18.64, 24.87, 126, 848, 'One impeller, three pumps', 'ECP-12   /   ECP-48   /   ECP-HV')
+    } else if (t < 30) {
+      shot('line', (t - 25) / 5)
+      trace(c, t, 25.12, 29.88, 110, 811, 'Assembly at risk', 'WRONG REVISION   /   WHAT IF', amber)
+    } else if (t < 35) {
+      await stock(n)
+      trace(
         c,
         t,
-        18.1,
-        24.91,
-        proof.part.products.map((p) => p.slice(3)).join('    /    '),
-        'One impeller. Three pumps.',
+        30.23,
+        34.9,
+        138,
+        805,
+        'A day gathering evidence',
+        'ACME PURCHASING INTERVIEW    /    ILLUSTRATION',
       )
-    } else if (t >= 25 && t < 30) {
-      shot('line', (t - 25) / 5)
-      lower(c, t, 25, 30, 'WHAT IF    /    WRONG REVISION', 'Assembly could stop.', t < 28.1 ? amber : red)
-    } else if (t >= 35 && t < 39) {
+    } else if (t < 39.47) {
       if (t < 36.12) {
         show(ready)
         mouse(layout.run, t, 35.98)
-      } else if (t < 36.76) {
+      } else if (t < 36.91) {
         show(processing)
         mouse(layout.run, t, 35.98)
-      } else focus(ran, layout.ran, s(36.76, 37.28, t), 'RECORDED OFFLINE RUN   /   TIME COMPRESSED')
-    } else if ((t >= 39 && t < 65) || (t >= 74 && t < 82) || (t >= 105 && t < 112)) {
-      cases(c, t)
-    } else if (t >= 82 && t < 87) {
-      shot('return', (t - 82) / 5)
-      lower(
-        c,
-        t,
-        82,
-        86.8,
-        'CONDITIONAL ASSEMBLY    /    RELEASE REQUIRED',
-        'Compare the same revision first.',
-      )
-    } else if (t >= 87 && t < 91) planes(c, 1 - (t - 87) / 4, true)
-    else if (t >= 91 && t < 100) {
-      const q = s(92.2, 93.08, t) * (1 - s(94.7, 95.47, t))
-      if (t < 96.72) {
-        focus(decision, layout.decision, q, 'BUYER DECISION    /    ACME')
-        mouse(layout.review, t, 96.6)
-      } else focus(draft, layout.draft, s(96.72, 97.33, t), 'DRAFT    /    APPROVAL REQUIRED')
-    } else if ((t >= 112 && t < 125) || (t >= 130 && t < 141)) {
+      } else focus(ran, layout.ran, s(36.91, 37.46, t), 'RECORDED OFFLINE RUN   /   TIME COMPRESSED')
+    } else if (t < 43.65) {
+      cases(c, 39.17 + 1.31 * (t - 39.47))
+    } else if (t < 48) {
+      await ui.render(c, t)
+    } else if (t < 88) {
+      drawSignals(c, t - 48)
+    } else if (t < 104) {
+      await ui.render(c, t)
+    } else if (t < 108) {
+      await stock(n)
+    } else if (t < 126) {
+      await ui.render(c, t)
+    } else if (t < 139.58) {
+      drawForecast(c, ((t - 126) * 16) / 13.58)
+    } else if (t < 158) {
+      await ui.render(c, t)
+    } else if (t < 163) {
+      await stock(n)
+      local(c, gate(t, 158, 163, 0.45), () => {
+        const shade = c.createLinearGradient(0, 0, 1310, 0)
+        shade.addColorStop(0, '#000000fa')
+        shade.addColorStop(0.52, '#000000e5')
+        shade.addColorStop(1, '#00000000')
+        c.fillStyle = shade
+        c.fillRect(0, 0, W, H)
+        c.translate(123, 355)
+        code(c, '12 DEC 2026     /     RECEIVING', 0, 0, mint, 'left', 27)
+        ;['20,000 cartons received', '42,000 rotors released'].forEach((txt, i) => {
+          const y = 114 + 126 * i,
+            q = s(158.27 + i * 0.91, 158.89 + i * 0.91, t)
+          local(c, q, () => {
+            c.translate(15 * (1 - q), 0)
+            c.beginPath()
+            c.arc(24, y, 23, -Math.PI / 2, Math.PI * (q * 2 - 0.5))
+            c.lineWidth = 3
+            c.strokeStyle = mint
+            c.stroke()
+            line(c, 14, y, 22, y + 8, mint, 4)
+            line(c, 22, y + 8, 35, y - 8, mint, 4)
+            label(c, txt, 84, y, 52, white)
+          })
+        })
+        local(c, s(160.25, 160.76, t), () => label(c, '500 rotors inspected', 87, 320, 36, mint))
+      })
+    } else if (t < 166.2) {
+      await ui.render(c, t)
+    } else if (t < 173) {
+      cases(c, 52.61 + (t - 166.2) * 0.672)
+    } else if (t < 194) {
+      await ui.render(c, t)
+    } else if (t < 202) {
+      cases(c, t - 120)
+    } else if (t < 207) {
+      shot('return', (t - 202) / 5)
+      trace(c, t, 202.04, 206.93, 110, 824, 'Recheck the drawing', 'NEW ORDERS    /    REVISION C')
+    } else if (t < 211) planes(c, 1 - (t - 207) / 4, true)
+    else if (t < 222) {
+      const q = s(211.8, 212.66, t) * (1 - s(215.03, 215.76, t))
+      if (t < 217.1) {
+        focus(decision, layout.decision, q, 'BUYER DECISION   /   ACME')
+        mouse(layout.review, t, 217)
+      } else focus(draft, layout.draft, s(217.1, 217.67, t), 'DRAFT   /   APPROVAL REQUIRED')
+    } else if (t < 227) await stock(n)
+    else if (t < 251) await ui.render(c, t)
+    else if (t < 261) {
       renderer.setClearColor(0x000000, 1)
-      orbit.draw(t)
+      const phase = 112 + (t - 251) * 1.3
+      orbit.draw(phase)
       c.drawImage(renderer.domElement, 0, 0)
-      if (t < 125) loop(c, t)
-      else market(c, t)
-    } else if (t >= 147) logo(c, t)
-    else {
-      const start = broll.filter((x) => x <= t).at(-1)!
-      const frame = await picture(
-        'stills/' + start * 24 + '/' + String(n - start * 24 + 1).padStart(3, '0') + '.jpg',
-      )
-      show(frame)
-      if (t < 13) lower(c, t, 9.3, 13, 'INDUSTRIAL ILLUSTRATION', 'Follow the impeller.')
-      if (t >= 30 && t < 35)
-        lower(
-          c,
-          t,
-          30,
-          35,
-          'ACME INTERVIEW    /    ILLUSTRATIVE FOOTAGE',
-          '“That hunt eats a day I never have.”',
-          white,
+      loop(c, phase)
+    } else if (t < 266) {
+      await stock(n)
+      local(c, gate(t, 261, 265.98, 0.43), () => {
+        const shade = c.createLinearGradient(0, 0, 1310, 0)
+        shade.addColorStop(0, '#000000fc')
+        shade.addColorStop(0.48, '#000000db')
+        shade.addColorStop(1, '#00000000')
+        c.fillStyle = shade
+        c.fillRect(0, 0, W, H)
+        c.translate(130, 347 - 20 * s(261, 261.72, t))
+        code(c, 'PROPOSED PILOT    /    MOTOR PLANTS', 0, 0, amber, 'left', 26)
+        label(c, 'Can one plant save', -4, 120, 77, white, 'left', 540)
+        label(c, '20 buyer hours a month?', -4, 207, 77, white, 'left', 540)
+        local(c, s(262, 262.55, t), () =>
+          label(c, 'About €1,000 in staff time at €49.50 an hour', 0, 312, 36, white),
         )
-      if (t >= 65 && t < 69)
-        lower(
-          c,
-          t,
-          65,
-          69,
-          'ILLUSTRATIVE FOOTAGE    /    ' + proof.sharedPort,
-          'Both routes leave from Yantian.',
-          amber,
-        )
-      if (t >= 69 && t < 74)
-        lower(
-          c,
-          t,
-          69,
-          74,
-          'QUALITY INTERVIEW    /    ILLUSTRATIVE FOOTAGE',
-          'One missing confirmation.',
-          white,
-        )
-      if (t >= 100 && t < 105)
-        lower(c, t, 100, 105, 'SECOND SUPPLIER    /    ILLUSTRATIVE FOOTAGE', 'What can Guangzhou fix?')
-      if (t >= 125 && t < 130)
-        lower(c, t, 125, 130, 'BUSINESS MODEL    /    PROPOSED', 'Manufacturers pay per plant.')
-    }
+      })
+    } else if (t < 289) drawMarket(c, t - 266)
+    else if (t < 295) await stock(n)
+    else logo(c, t - 148)
     return c.canvas
   }
 }

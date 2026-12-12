@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 import uvicorn
 from starlette.staticfiles import StaticFiles
+from starlette.responses import FileResponse
 
 
 def main():
@@ -12,6 +13,8 @@ def main():
     dist = root / "frontend/dist"
     if not (dist / "launch/Walter.mp4").is_file() or not (dist / "index.html").is_file():
         raise SystemExit("Build the film player first with npm --prefix frontend run build")
+    master = root / "launch/build/Walter-Launch-1080p.mp4"
+    track = root / "frontend/public/launch/Walter.vtt"
     static = StaticFiles(directory=dist, html=True)
     with TemporaryDirectory() as work:
         # Set the data source and disable external delivery before loading the app.
@@ -25,6 +28,10 @@ def main():
         async def serve(scope, receive, send):
             # Keep the original /api paths and the studio's lifespan intact.
             if scope["type"] == "http" and not scope["path"].startswith("/api/"):
+                # Use the local high-bitrate version only if it includes this caption edit.
+                if (scope["path"] == "/launch/Walter.mp4" and master.is_file()
+                        and track.is_file() and master.stat().st_mtime >= track.stat().st_mtime):
+                    return await FileResponse(master, media_type="video/mp4")(scope, receive, send)
                 return await static(scope, receive, send)
             return await app(scope, receive, send)
 

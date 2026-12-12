@@ -1,8 +1,9 @@
 .wl {
-  --foam: #8bf3db;
-  --mist: #c3ced7;
+  --foam: #79dabb;
+  --mist: #c2c2c2;
+  --copper: #f0ad76;
   min-height: 100dvh;
-  background: #04111c;
+  background: #000;
   color: #fff;
   position: relative;
   isolation: isolate;
@@ -13,9 +14,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  filter: grayscale(1);
+  opacity: 0.24;
   background:
-    linear-gradient(90deg, #020a15f5, #031020b0 42%, #06102230),
-    linear-gradient(0deg, #020812f0, transparent 55%, #01081677),
+    linear-gradient(90deg, #000 0%, #0009 38%, transparent 76%),
+    linear-gradient(0deg, #000 0%, transparent 35% 65%, #000 100%),
     url(/launch/harbour.jpg) 52% 56% / cover;
 }
 .wl a,
@@ -29,7 +32,11 @@
 }
 .wl a:hover,
 .wl button:hover {
-  color: var(--foam);
+  color: var(--copper);
+}
+.wl :focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 5px;
 }
 .wl-stage {
   width: min(89%, 1900px);
@@ -85,7 +92,7 @@
 .wl-tabs [aria-pressed='true'] {
   color: white;
   text-decoration: underline;
-  text-decoration-color: var(--foam);
+  text-decoration-color: var(--copper);
   text-underline-offset: 0.52em;
 }
 .wl-body {
@@ -104,13 +111,13 @@
   letter-spacing: 0.075em;
 }
 .wl-kicker {
-  color: var(--foam);
+  color: var(--mist);
   display: flex;
   align-items: center;
   gap: 0.7em;
 }
 .wl-kicker i {
-  background: var(--foam);
+  background: var(--copper);
   width: 0.4em;
   height: 0.4em;
   border-radius: 50%;
@@ -124,7 +131,7 @@
   text-wrap: balance;
 }
 .wl p {
-  color: #d5dde5;
+  color: #ddd;
   line-height: 1.47;
   letter-spacing: -0.018em;
   max-width: 32em;
@@ -134,8 +141,8 @@
   max-width: 25em;
 }
 .wl .wl-action {
-  color: #092220;
-  background: var(--foam);
+  color: #000;
+  background: #fff;
   font-size: 0.96em;
   font-weight: 570;
   border-radius: 8em;
@@ -144,17 +151,15 @@
   gap: 0.75em;
 }
 .wl .wl-action:hover {
-  color: #062321;
-  background: #bcfff2;
+  color: #000;
+  background: var(--copper);
 }
 .wl-sheet {
+  position: relative;
   width: 40%;
-  background: linear-gradient(124deg, #1d374adb, #06121eed);
-  box-shadow:
-    0 1.8em 5.2em #020d1966,
-    inset 0 1px #ffffff20;
-  backdrop-filter: blur(24px);
-  border: 1px solid #d5faff4a;
+  background: #101010;
+  box-shadow: 0 1.8em 5.2em #0008;
+  border: 1px solid #fff3;
   border-radius: 1.18em;
   padding: 1.8em 2em;
 }
@@ -165,7 +170,7 @@
   color: var(--foam);
 }
 .wl-price {
-  color: #ffcb90;
+  color: var(--copper);
   font-size: 5.2em;
   font-weight: 410;
   letter-spacing: -0.071em;
@@ -174,7 +179,7 @@
 }
 .wl-caption,
 .wl-sheet p {
-  color: #e4ecf1;
+  color: #e7e7e7;
   font-size: 0.98em;
   margin-bottom: 1.45em;
 }
@@ -182,7 +187,7 @@
 .wl-log {
   padding-top: 0.93em;
   margin-top: 0.93em;
-  border-top: 1px solid #e6f4ff30;
+  border-top: 1px solid #ffffff30;
 }
 .wl-rule span,
 .wl-log,
@@ -196,11 +201,11 @@
 .wl .wl-more {
   justify-content: flex-start;
   margin-top: 1.75em;
-  color: var(--foam);
+  color: #fff;
   font-weight: 460;
 }
-.wl .wl-more:hover {
-  color: white;
+.wl div.wl-more {
+  color: var(--foam);
 }
 .wl-sheet h2 {
   font-size: 1.68em;
@@ -234,8 +239,8 @@
 }
 .wl-alert {
   padding: 1em;
-  color: #ffe0b9;
-  background: #471f0c;
+  color: var(--copper);
+  background: #18130f;
   font-size: 0.85em;
 }
 .wl-player:not([hidden]) {
@@ -257,7 +262,7 @@
   right: 1em;
   padding: 0.45em;
   border-radius: 50%;
-  background: #010714a8;
+  background: #000a;
   opacity: 0.2;
 }
 .wl-player:hover button,
@@ -277,6 +282,12 @@
     order: 3;
     width: 100%;
     justify-content: space-between;
+    font-size: min(1em, 3.75vw);
+    gap: 0.32em;
+  }
+  .wl-tabs button {
+    min-height: 44px;
+    margin-block: -12px;
   }
   .wl-body {
     flex-direction: column;
@@ -304,8 +315,7 @@
 }
 @media (max-width: 500px) {
   .wl::before {
-    background-image:
-      linear-gradient(180deg, #030d1bd9 18%, #091424a6 56%, #010811fb), url(/launch/harbour.jpg);
+    background-image: linear-gradient(180deg, #000 0%, #0004 40%, #000 95%), url(/launch/harbour.jpg);
   }
   .wl-body {
     padding: 1.55em 0;
@@ -323,8 +333,8 @@
   border: 1px solid #ffffff42;
 }
 .wl-presets button[aria-pressed='true'] {
-  color: #092220;
-  background: var(--foam);
+  color: #000;
+  background: #fff;
 }
 .wl-track {
   height: 4px;
@@ -348,8 +358,147 @@
     }
   }
 }
+.wl-signals {
+  max-width: 29em;
+}
+.wl-signals h1 {
+  font-size: min(3.2em, 8.7vw);
+  margin-bottom: 0.6em;
+}
+.wl-signals p {
+  margin-top: 1.35em;
+  font-size: 0.96em;
+}
+.wl-switch-row,
+.wl-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+.wl-switch-row strong {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.wl-switch-row button {
+  min-height: 2.8em;
+}
+.wl-switch-row i {
+  display: flex;
+  width: 2.5em;
+  border-radius: 2em;
+  background: #606060;
+  padding: 0.19em;
+}
+.wl-switch-row i::before {
+  content: '';
+  border-radius: 50%;
+  width: 1em;
+  height: 1em;
+  background: white;
+}
+.wl-switch-row [aria-checked='true'] i {
+  justify-content: flex-end;
+  background: #fff;
+}
+.wl-switch-row [aria-checked='true'] i::before {
+  background: #000;
+}
+.wl-score {
+  display: flex;
+  height: 0.52em;
+  border-radius: 1em;
+  overflow: hidden;
+  background-color: #ffffff24;
+  margin: 0.6em 0;
+}
+.wl-score i {
+  background: var(--foam);
+}
+.wl-score i + i {
+  background: var(--copper);
+}
+.wl-key,
+.wl-stock-note {
+  font: 0.8em var(--mono);
+  color: var(--mist);
+}
+.wl-key span:first-child,
+.wl-stock strong {
+  color: var(--foam);
+}
+.wl-key span + span,
+.wl-stock strong.wl-short {
+  color: var(--copper);
+}
+.wl-stock .wl-presets {
+  margin: 1em 0;
+}
+.wl-stock h2 {
+  font-size: 1.5em;
+  margin: 0.8em 0 0.45em;
+}
+.wl-stock p {
+  margin-bottom: 0.8em;
+}
+.wl-stock .wl-rule,
+.wl-stock .wl-log {
+  margin-top: 0.7em;
+  padding-top: 0.7em;
+}
+.wl-stock .wl-presets button {
+  flex: 1;
+  padding-inline: 0.38em;
+}
+.wl .wl-stock svg.wl-plot {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 0.7em;
+}
+.wl-plot text {
+  fill: var(--mist);
+}
+.wl-plot path[stroke='#ffcb90'] {
+  stroke: var(--copper);
+}
+.wl-plot path[fill] {
+  fill: var(--foam);
+  fill-opacity: 0.09;
+}
+.wl-plot path[fill] + path[fill] {
+  fill: var(--copper);
+}
+.wl-stock .wl-rule strong {
+  font-size: 1.45em;
+  letter-spacing: -0.03em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-score i {
+    transition: width 0.35s;
+  }
+  .wl-stock path {
+    transition:
+      stroke-dashoffset 0.38s,
+      stroke 0.38s;
+  }
+  .wl-stock circle {
+    transition:
+      cx 0.38s,
+      cy 0.38s;
+  }
+}
 @media (max-width: 800px) {
-  .wl-tabs {
-    gap: 0.6em;
+  .wl-signals {
+    max-width: none;
+  }
+}
+@media (min-width: 801px) {
+  .wl-body:has(.wl-signals) {
+    padding-block: 0.7em;
+  }
+  .wl-sheet:has(.wl-stock) {
+    padding-block: 1.4em;
   }
 }

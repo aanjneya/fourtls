@@ -12,12 +12,12 @@ export function s(a: number, b: number, t: number) {
 export function gate(t: number, a: number, b: number, r = 0.38) {
   return s(a, a + r, t) * (1 - s(b - r, b, t))
 }
-export const mint = '#87f6df',
-  white = '#f6fbff',
-  light = '#b1c8db',
-  amber = '#ffca83',
+export const mint = '#83e2ba',
+  white = '#ffffff',
+  light = '#bdbdbd',
+  amber = '#ffb36b',
   red = '#ff8773',
-  blue = '#89cdff'
+  blue = '#ebe9e6'
 export function sheet(w = W, h = H) {
   const a = document.createElement('canvas')
   a.width = w
@@ -45,14 +45,14 @@ export function label(
   size: number,
   color = white,
   align: CanvasTextAlign = 'left',
-  weight = 470,
+  weight = 510,
   mono = false,
 ) {
   c.save()
   c.textAlign = align
   c.textBaseline = 'middle'
   c.font = (mono ? '400 ' : weight + ' ') + size + 'px "' + (mono ? 'IBM Plex Mono' : 'Inter Variable') + '"'
-  c.letterSpacing = (mono ? 0.065 : size > 56 ? -0.048 : -0.019) * size + 'px'
+  c.letterSpacing = (mono ? 0.065 : size > 56 ? -0.053 : -0.025) * size + 'px'
   c.fillStyle = color
   c.fillText(text, x, y)
   c.restore()
@@ -94,8 +94,8 @@ export function aura(c: Ctx, x: number, y: number, r: number, color: string, pow
 export function wash(c: Ctx, vertical = false, strength = 1) {
   local(c, strength, () => {
     const g = c.createLinearGradient(0, vertical ? 1080 : 0, vertical ? 0 : 1450, vertical ? 480 : 0)
-    g.addColorStop(0, '#000812f8')
-    g.addColorStop(1, '#00091300')
+    g.addColorStop(0, '#070707f8')
+    g.addColorStop(1, '#08080800')
     c.fillStyle = g
     c.fillRect(0, 0, W, H)
   })
@@ -105,7 +105,7 @@ export function cursor(c: Ctx, x: number, y: number, press: number) {
     c.translate(x, y)
     if (press > 0)
       local(c, 1 - press, () => {
-        c.strokeStyle = '#e8fdff'
+        c.strokeStyle = '#f8f8f8'
         c.lineWidth = 4
         c.beginPath()
         c.arc(0, 0, 9 + press * 125, 0, tau)
@@ -116,7 +116,7 @@ export function cursor(c: Ctx, x: number, y: number, press: number) {
     c.shadowColor = '#0009'
     c.shadowBlur = 8
     c.fillStyle = '#fff'
-    c.strokeStyle = '#152030'
+    c.strokeStyle = '#1f1f1f'
     c.lineWidth = 3.5
     const a = new Path2D('M0 0 L6 49 L18 36 L29 56 L39 51 L28 31 L46 29 Z')
     c.fill(a)

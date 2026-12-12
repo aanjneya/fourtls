@@ -54,15 +54,15 @@ export function mechanism(env: T.Texture) {
   const unit = assembly()
   const { parts, fan } = unit
   root.add(unit.root)
-  world.background = new T.Color('#102435')
-  world.fog = new T.FogExp2('#193242', 0.02)
+  world.background = new T.Color('#000000')
+  world.fog = new T.FogExp2('#000000', 0.02)
   world.environmentIntensity = 0.78
   key.intensity = 2.65
   key.shadow.normalBias = 0.0011
-  rim.color.set('#b3e8ff')
+  rim.color.set('#fff8ee')
   rim.intensity = 3
   light([-4, 6, 3], [0, 0, 0], 5.4)
-  const edgeLight = new T.PointLight('#6bdde8', 6, 4)
+  const edgeLight = new T.PointLight('#f4e3cc', 6, 4)
   root.add(edgeLight)
 
   function pose(burst: number, push: number, turn: number, shell: number) {

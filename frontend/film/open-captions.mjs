@@ -20,6 +20,20 @@ const cues = track
     const [a, , b] = stamp.split(' ')
     return { start: time(a), end: time(b), text: lines.join(' ') }
   })
+const count = Number(
+  execFileSync('ffprobe', [
+    '-v',
+    'error',
+    '-select_streams',
+    'v:0',
+    '-show_entries',
+    'stream=nb_frames',
+    '-of',
+    'csv=p=0',
+    master,
+  ]),
+)
+if (count !== 7152) throw new Error('Expected the 4:58 master before applying captions.')
 const browser = await chromium.launch({ channel: 'chrome' })
 const frames = []
 try {
@@ -32,20 +46,16 @@ try {
       canvas.width = 1920
       canvas.height = 96
       const c = canvas.getContext('2d')
-      return [...cues, { text: '' }].map(({ text, start }) => {
+      return [...cues, { text: '' }].map(({ text }) => {
         c.clearRect(0, 0, canvas.width, canvas.height)
         if (text) {
-          const workspace = start < 4 || (start >= 35 && start < 39) || (start >= 91 && start < 100)
-          c.font = workspace ? '530 37px Inter' : '530 41px Inter'
+          // Caption area is outside the graph, receipt totals and the supplier modal.
+          c.font = '530 40px Inter'
           c.textAlign = 'center'
           const w = Math.ceil(c.measureText(text).width) + 52
-          // Leave the component ID and the effective date clear during the two drawing shots.
-          let x = workspace ? 1080 : 960
-          if (start >= 52 && start < 58) x = 1290
-          if (start >= 74 && start < 82) x = 640
-          if (workspace && w > 940) throw new Error('Review workspace footer: ' + text)
+          const x = 960
           if (x + w / 2 > 1830 || x - w / 2 < 90) throw new Error('Review long cue: ' + text)
-          c.fillStyle = 'rgba(0, 7, 14, .84)'
+          c.fillStyle = 'rgba(0, 0, 0, .86)'
           c.beginPath()
           c.roundRect(x - w / 2, 8, w, 74, 13)
           c.fill()
@@ -58,7 +68,7 @@ try {
     { cues, font: font.toString('base64') },
   )
   const buffers = strips.map((data) => Buffer.from(data, 'base64'))
-  for (let n = 0; n < 3600; n++) {
+  for (let n = 0; n < count; n++) {
     const t = (n + 0.5) / 24
     frames.push(buffers.at(cues.findIndex((cue) => t >= cue.start && t < cue.end)))
   }
@@ -95,9 +105,9 @@ execFileSync(
     '-crf',
     '18',
     '-maxrate',
-    '4650k',
+    '2240k',
     '-bufsize',
-    '7400k',
+    '4000k',
     '-colorspace',
     'bt709',
     '-color_primaries',

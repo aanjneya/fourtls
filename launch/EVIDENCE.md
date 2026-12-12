@@ -2,6 +2,8 @@
 
 **A buyer can challenge a proposed price increase and avoid comparing different drawings.** Walter takes two supplier documents, checks them against the same order book, and changes the advice when evidence arrives. It leaves the order intact. All company names, volumes, prices and histories below belong to the Acme challenge sandbox. Keep this material in the team and judging context.
 
+The [scene index](COVERAGE.md) maps the film to individual modules and separates the two offline replays from the wider suite. See the [signal audit](INTELLIGENCE.md) for the licensing watch and shipment outcomes, the [Walter OS study](PRODUCT.md) for the delay model and the [statement report](STATEMENTS.md) for test gaps.
+
 ## Reproduce the decision
 
 Run from the repository root with the backend dependencies installed.

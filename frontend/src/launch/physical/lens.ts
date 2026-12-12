@@ -91,11 +91,11 @@ export function lens(renderer: T.WebGLRenderer) {
           float lines = max(line(vec2(pixel.x,0.),d),line(vec2(0.,pixel.y),d));
           vec2 grid = abs(fract((v-.5)*size/(size.y/16.)+.5)-.5);
           float paper = 1.-smoothstep(.0,.018,min(grid.x,grid.y));
-          vec3 ink = vec3(.004,.015,.037)+vec3(.015,.095,.15)*(brightness(col)+.08*paper);
-          ink += vec3(.19,.62,.86)*lines;
+          vec3 ink = vec3(.0002)+vec3(.036)*(brightness(col)+.08*paper);
+          ink += vec3(.8,.78,.74)*lines;
           float x = reveal*1.35 - .18 - v.x - .14*(v.y-.5);
           col = mix(col,ink,smoothstep(-.044,.044,x));
-          col += vec3(.2,.6,.77)*(.07*exp(-abs(x)*40.) + .42*exp(-abs(x)*710.));
+          col += vec3(.86,.78,.68)*(.07*exp(-abs(x)*40.) + .42*exp(-abs(x)*710.));
         }
         gl_FragColor = vec4(col,1.);
         #include <colorspace_fragment>

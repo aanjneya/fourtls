@@ -188,8 +188,8 @@ const backdrop =
     float dust=stars(p*147.,.977,115.)*.57+stars(p*49.,.972,388.)*.62;
     float d=length(screen())-radius;
     float dawn=.3+.7*max(0.,dot(normalize(screen()),flare));
-    vec3 c=vec3(.005,.011,.021)+vec3(.72,.82,1.)*dust;
-    c+=vec3(.105,.32,.74)*dawn*(.82*exp(-abs(d)*339.)+.26*exp(-abs(d)*48.)+.043*exp(-abs(d)*11.));
+    vec3 c=vec3(0.)+vec3(.72,.82,1.)*dust;
+    c+=vec3(.49,.39,.29)*dawn*(.82*exp(-abs(d)*339.)+.26*exp(-abs(d)*48.)+.043*exp(-abs(d)*11.));
     gl_FragColor=vec4(c*margin(),1.);
   }`
 const ground =
@@ -203,11 +203,11 @@ const ground =
     vec3 src=texture2D(marble,uv0).rgb;
     float lum=max(0.,src.r-src.b*.47-.032);
     vec3 city=vec3(1.,.82,.592)*pow(lum,.717)*1.35;
-    vec3 night=src*vec3(.43,.58,.68)+vec3(.001,.006,.014);
+    vec3 night=vec3(dot(src,vec3(.14,.28,.09)));
     vec3 c=night*(1.-.86*smoothstep(.18,.61,lum))+city;
     c*=1.-.56*exp(-d*41.);
-    c+=dawn*vec3(.117,.392,.92)*(1.25*exp(-d*271.)+.61*exp(-d*65.)+.168*exp(-d*18.));
-    c+=vec3(.59,.8,1.)*dawn*.44*exp(-d*729.);
+    c+=dawn*vec3(.7,.57,.45)*(1.25*exp(-d*271.)+.61*exp(-d*65.)+.168*exp(-d*18.));
+    c+=vec3(1.,.92,.8)*dawn*.44*exp(-d*729.);
     gl_FragColor=vec4(c*margin(),1.);
   }`
 const glimmer =

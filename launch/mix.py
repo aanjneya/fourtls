@@ -15,7 +15,7 @@ from scipy.io.wavfile import read, write
 ROOT = Path(__file__).resolve().parents[1]
 LINES = json.loads(Path(__file__).with_name('lines.json').read_text())
 RATE = 48000
-END = 150
+END = 298
 
 
 def linear(db):
@@ -88,18 +88,45 @@ def voice(path, budget):
     return x, speed, before
 
 
-# Split at phrase boundaries, using the pauses in the original narration stems.
-# Each value gives the elapsed source seconds and the first word of the next cue.
+
+# Waveform-relative boundaries, measured within the recorded take before fitting it.
 BREAKS = {
-    1: [(2.30, 'Would')], 3: [(1.37, 'One')],
-    4: [(2.95, 'is')], 6: [(2.31, 'just')], 8: [(2.47, 'We')],
-    9: [(2.69, 'Forty-four')], 10: [(2.13, 'For'), (3.64, 'Walter')],
-    11: [(1.87, 'More'), (3.44, 'and')], 13: [(1.97, 'a supplier')],
-    15: [(1.45, 'new')], 16: [(1.82, 'The parts')], 18: [(3.23, 'delivered')],
-    20: [(1.24, 'They')], 21: [(2.1, 'With'), (3.87, 'Walter')],
-    22: [(2.29, 'for the next')], 23: [(2.62, 'brings'), (4.96, 'with offers')],
-    25: [(2.46, 'manufacturing')], 26: [(2.11, 'starting')], 27: [(2.05, 'Give')],
+    1: [(2.30, 'Would')], 3: [(1.37, 'One')], 4: [(2.95, 'is')], 6: [(2.31, 'just')],
 }
+# For the additional takes, look for a natural speech pause near each phrase break.
+PHRASES = {
+    7:'the supplier’s', 10:'the exact', 11:'and traces', 12:'Trade', 13:'These', 17:'Here,',
+    18:'on forty-two',19:'The tracker', 20:'Walter drafts', 21:'on Acme’s', 23:'Pick', 24:'Forty percent',
+    25:'We’re covered.',26:'We’re short',27:'every working',28:'the last',29:'Verify another',
+    30:'The shipping',31:'Check that',32:'usable cartons',33:'The rotors',34:'The letter|Our impeller',36:'Could',
+    37:'some of',38:'Every',39:'They’ve|but which',41:'from December',42:'The quote',
+    43:'to one',44:'Ask for',45:'and decides',46:'is a chance',47:'and show',48:'Walter keeps',
+    49:'on a hundred',50:'in this|Let’s',51:'a supplier’s',52:'Clearer|and suppliers',
+    53:'Suppliers',54:'manufacturing businesses',55:'Over twenty|with at least',
+    56:'per plant|starting with',57:'three hundred|euros a year',58:'Give',
+}
+
+
+def phrase_breaks(i, text, line, speed):
+    if i not in PHRASES:
+        return BREAKS.get(i, [])
+    # Search a 700ms window around the expected word boundary.
+    chunk = RATE // 100
+    n = len(line) // chunk
+    power = np.mean(line[:n * chunk].reshape(n, chunk)**2, axis=1)
+    power = ndimage.uniform_filter1d(power, 5)
+    result, last = [], 0
+    for part in PHRASES[i].split('|'):
+        pos = text.index(' ' + part, last) + 1
+        center = n * pos / len(text)
+        minimum = result[-1][0] / speed * 100 + 93 if result else 90
+        frames = np.arange(max(round(minimum), round(center-36)), min(n-67,round(center+36)))
+        if not len(frames):
+            continue
+        best = frames[np.argmin(db(power[frames]) + .035 * (frames - center)**2)]
+        result.append((best * speed / 100, part))
+        last = pos
+    return result
 
 
 def wrap(text):
@@ -121,13 +148,21 @@ def wrap(text):
     return a + '\n' + b
 
 
-def captions(i, start, end, text, speed, duration):
+def captions(i, start, end, text, speed, duration, line):
     offsets, positions = [0], [0]
-    for elapsed, phrase in BREAKS.get(i, []):
+    for elapsed, phrase in phrase_breaks(i, text, line, speed):
         offsets.append(elapsed / speed)
         positions.append(text.index(' ' + phrase, positions[-1]) + 1)
     offsets.append(min(end - start, max(duration + .46, 1.42, len(text)/17)))
     positions.append(len(text))
+    # Bound reading speed and keep edits close to the phrase pauses.
+    minimum = np.array([max(1.05, len(text[a:b].strip()) / 17)
+                        for a, b in zip(positions, positions[1:])])
+    offsets[-1] = min(end - start, max(offsets[-1], minimum.sum()))
+    minimum *= min(1., offsets[-1] / minimum.sum())
+    latest = offsets[-1] - np.cumsum(minimum[::-1])[::-1]
+    for k in range(1, len(positions) - 1):
+        offsets[k] = min(latest[k], max(offsets[k], offsets[k-1] + minimum[k-1]))
     for j in range(len(positions) - 1):
         segment = text[positions[j]:positions[j+1]].strip()
         yield start + offsets[j], start + offsets[j+1], wrap(segment)
@@ -144,18 +179,11 @@ def save_captions(cues, dest):
     cues += [(3.83, 4.84, '[Click, low boom]')]
     chunks, last = ['WEBVTT'], 0
     peak = 0
-    # Keep the revision and the supplier's reply visible above the player controls.
-    positions = {
-        "new orders require revision C.": (" position:35%", "new orders require\nrevision C."),
-        "Walter keeps the competitor’s numbers private.":
-            (" position:65%", "Walter keeps the\ncompetitor’s numbers private."),
-    }
     for start, end, text in sorted(cues):
         if not (last <= start < end <= END):
             raise ValueError(f"Caption overlap at {start}")
         peak = max(peak, len(text)/(end-start))
-        setting, text = positions.get(text.replace('\n', ' '), ('', text))
-        chunks.append(f"{timestamp(start)} --> {timestamp(end)}{setting}\n{text}")
+        chunks.append(f"{timestamp(start)} --> {timestamp(end)}\n{text}")
         last = end
     dest.parent.mkdir(exist_ok=True, parents=True)
     dest.write_text('\n\n'.join(chunks) + '\n')
@@ -179,7 +207,7 @@ def limiter(mix):
 def main(work, dest):
     rate, score = read(work / 'score.wav')
     if rate != RATE or score.shape != (RATE * END, 2) or score.dtype != np.int16:
-        raise ValueError("Re-render the 150-second 48 kHz stereo score first")
+        raise ValueError("Re-render the 298-second 48 kHz stereo score first")
     score = score.astype('f') / 32768
     narration = np.zeros(len(score), np.float32)
     points, cues, last = [(0, 0)], [], 0
@@ -192,7 +220,7 @@ def main(work, dest):
         last = stop
         narration[first:stop] = line
         length = len(line)/RATE
-        cues.extend(captions(i, start, end, text, speed, length))
+        cues.extend(captions(i, start, end, text, speed, length, line))
         # One slow volume envelope per sentence, preserving internal pauses.
         points.extend([(start - .11, 0), (start + .055, 1), (stop/RATE - .028, 1),
                        (min(stop/RATE + .36, LINES[i+1][0] - .12) if i+1 < len(LINES)
@@ -204,7 +232,7 @@ def main(work, dest):
     activity = np.interp(t, xs, ys)
     # Lift the bass impact and title coda. The score already makes room for
     # the interface click and a deliberate pause before the final logo.
-    ride = np.interp(t, [0, 3.4, 3.8, 4.6, 5.2, 8.6, 10, 140, 141, 146.5, 147, 148, 148.6, 150],
+    ride = np.interp(t, [0, 3.4, 3.8, 4.6, 5.2, 8.6, 10, 288, 289, 294.5, 295, 296, 296.6, 298],
                      [-1.4, -1.4, 1.2, 1.2, -1.6, -1.6, 0, 0, -.5, .8, .8, .8, 1.8, 1.8])
     for ch in range(2):
         tone = score[:, ch]

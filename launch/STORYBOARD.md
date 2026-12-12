@@ -1,86 +1,161 @@
 # Walter | Should we switch suppliers?
 
-**Launch film · 02:30 · 24 fps · 3,600 frames · 16:9 · English**
+**4:58 · 1,920 × 1,080 · 24 fps · 7,152 frames · English**
 
-Walter investigates a price increase so a buyer can negotiate without jeopardizing production. A backup supplier looks faster. Its quotation covers an older drawing. The pivotal moment is when Walter withdraws its earlier advice.
+A supplier asks a buyer for a 6% price increase on an impeller that goes into three pump models. A second supplier looks faster. Walter finds a shared port, a separate delivery dispute and a quote for the wrong drawing. The buyer keeps the order intact and asks for comparable terms. Along the way, the same investigation finds something the factory can act on this week.
 
-The audience follows a single reinforced plastic impeller through three views. The **physical view** shows where it travels and which pumps need it. The **evidence view** connects orders, drawings and receipts. The **agent view** shows what changes when a file arrives and who must act next. The pump coming back together signifies a decision the buyer understands. Production has yet to confirm any change.
+The [edit](../frontend/film/cut.ts) moves between **physical supply**, **intelligence** and **agent actions**. The first click pulls them apart. The drawing check brings them back together. The camera follows each decision back to the record that changed it.
 
-## Reading the cut
+## Viewing guide
 
-The first column gives picture boundaries. The time by each line is its scheduled narration start, in seconds from the first frame. The words follow [the recording script](lines.json). See [English captions](../frontend/public/launch/Walter.vtt) for phrase timing. The last column names the relevant Lio judging criterion and the point the audience should take away.
+- **Picture** gives elapsed seconds from the first frame. **Voice** gives each line’s exact scheduled window from the [60-line script](lines.json). The [English captions](../frontend/public/launch/Walter.vtt) follow individual phrases. Gaps leave space for the [original score and effects](score.py).
+- **Product captures** show interactions recorded in [Walter OS](PRODUCT.md) and the [buyer workspace](../frontend/film/actions.mjs). The [camera and pointer](../frontend/film/workbench.ts) follow measured controls. Product uses the original 408-file API import. The connected map uses the Product API. The closure simulator, sourcing and evidence views use the later 432-file archive. The agent replay starts with 407 files and adds the letter. At 02:38, the film advances from the 11 December position to two deliveries in the later archive.
+- **Evidence animations** explain recorded outputs and calculations. The industrial footage illustrates the setting. The stoppage, lost arrivals, added cartons, competing volume splits and sample reply are scenarios. Acme is the fictional Lio pilot. Keep this film within the team and authorized judging channel.
 
-**Evidence key.** The product views come from [Walter](../frontend/src/launch/Launch.tsx). The floating files visualize [an offline execution](../frontend/src/launch/proof.json), which the presenter can [run again](EVIDENCE.md#reproduce-the-decision). Agent handoffs are condensed for legibility. The case uses sequential event handling and local checks with external calls disabled. The later quotation came from a separate portal snapshot. Industrial footage illustrates the setting. The people and locations in those shots do not identify Acme employees, facilities or live shipments.
+## 00:00–00:35 · The part behind the price
 
-### 00:00–00:30 · The buyer’s question
+The buyer’s first question is whether to switch. The [bill of materials and routes](EVIDENCE.md) show how much depends on the answer.
 
-| Picture | Narration | Framing, movement and sound | Evidence and takeaway |
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
 |---|---|---|---|
-| 00:00–00:04 | **0.25** Walter is your AI procurement team. | Open on the actual Notice screen. Hold the purchasing question, the 6% and the action in one composition. Sparse felt piano leaves space for the first line. | **Real product.** The buyer sees the request beside the recorded price and can inspect the run. |
-| 00:04–00:09 | **4.85** Your supplier wants six percent more. Would you switch? | Click at 4.00, release at 4.066, low impact at 4.30. Push into the button, then pull away as the captured interface separates into planes. Attach the labels to the moving layers. Four rising notes give depth to the reveal. | **Taste.** One click opens the story. The separate “Run agents again” control repeats the analysis. |
-| 00:09–00:13 | **9.45** Follow one part through Acme’s supply chain. | Cut wide to the working harbor at sunset. Let the horizon settle after the pullback. Low engine sound, water and distant whistle introduce the first pulse. | **Taste.** The problem has a physical setting. The harbor is illustrative. |
-| 00:13–00:18 | **13.80** Two suppliers. One way out through the port. | Dive from overhead to a low tracking angle on the moving container truck. Another truck passes in the opposite direction. Geometry resolves into a blueprint. Engine pitch rises through the move. | **Technical depth.** All seven observed impeller routes share Yantian. No claim is made about every possible route. |
-| 00:18–00:25 | **18.30** Inside every one of these three pumps is the same reinforced plastic impeller. | Pull back from the housing. Separate the assembly along its shaft, rotate the wheel and move past the seal. Finish tight on the blueprint. Mechanical taps follow each separation. | **Technical depth.** The bill of materials links CMP-ECP-003 to ECP-12, ECP-48 and ECP-HV. One component can affect all three models. |
-| 00:25–00:30 | **25.20** Order the wrong version, and production of all three models could stop. | Drop toward the conveyor. The stations change from green to amber to red in sequence as the pallets brake. Percussion drops out. A falling two-note warning repeats twice. | **Taste.** This is a conditional disruption. Three models depend on the part. The pilot has no observed shutdown or evidence of three separate physical production lines. |
+| 0–4.13 | **0.25–3.80** Walter is your AI procurement team. | Open in Walter OS Product. Ease into the pump, return to the full workspace and guide the pointer toward **Inspect Impeller**. | The buyer starts with an actual part. |
+| 4.13–9 | **4.85–8.85** Your supplier wants six percent more. Would you switch? | The click at 4.00 s lands on the downbeat. Push into the control, scatter the screen sections in depth and tilt back to reveal the three planes. Four ascending notes follow the separation. | The question activates the film. The live replay has a separate control. |
+| 9–13 | **9.45–13.40** Follow one part through Acme’s supply chain. | Dive into the lowest plane and match its horizon to a wide sunset harbor. Water and engine noise enter beneath the piano. | The harbor establishes a physical route. |
+| 13–18 | **13.80–17.90** Two suppliers. One way out through the port. | Drop from an overhead yard view to axle height. Track the moving truck as its surfaces become a blueprint. | Three observed Dongguan shipments and four Guangzhou shipments share Yantian. |
+| 18–25 | **18.30–24.85** Inside every one of these three pumps is the same reinforced plastic impeller. | Orbit the housing, slide the assembly apart along its shaft and follow the wheel past the seal. Mechanical taps mark each separation. | CMP-ECP-003 links ECP-12, ECP-48 and ECP-HV. |
+| 25–30 | **25.20–29.80** Order the wrong version, and production of all three models could stop. | Move down the conveyor as stations turn amber and red. The pallets slow, the rhythm cuts out and a warning sounds. | The wrong revision could interrupt assembly. The stoppage is hypothetical. |
+| 30–35 | **30.10–35.00** One buyer told us he can spend a day just piecing the evidence together. | Cut to one person sorting papers beside a laptop. Paper movement and keystrokes replace the machine sounds. | [An Acme buyer](../.brain/ACME_INTERVIEWS.md#L170) described this burden. Time spent searching crowds out negotiation. |
 
-### 00:30–01:05 · The investigation
+## 00:35–00:57 · The letter enters the system
 
-| Picture | Narration | Framing, movement and sound | Evidence and takeaway |
+The [offline run](proof.py) records 18 handler calls across 11 agents after the letter arrives. The film groups their outputs by buyer question. The complete [saved evidence](../frontend/src/launch/proof.json) preserves the execution details.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
 |---|---|---|---|
-| 00:30–00:35 | **30.10** One buyer told us he can spend a day just piecing the evidence together. | Still, table-height wide shot. A buyer reaches between papers and a laptop. Paper movement, keys and a much thinner piano arrangement replace the factory rhythm. | **Business case.** [Felix described the lost day](../.brain/ACME_INTERVIEWS.md#L170). It is one interview report, with no measured productivity claim. |
-| 00:35–00:39 | **35.25** That’s a day he could spend negotiating. | Cut from the desk to the actual interface. Follow the local run through its processing state to the result. A file-drop accent gives way to a rising sweep. | **Real product.** The opportunity cost is buyer time. Processing is shortened for the edit. |
-| 00:39–00:46 | **39.25** Here’s Walter running on Acme’s files. We held back one letter, then added it. | Bring the held-out PDF forward in depth. Move from the baseline to the newly linked record. A low accent and quick alternating ticks mark ingestion. | **Technical depth.** The baseline has 407 files and 913 order lines. Dongguan’s notice triggers 18 handler invocations. The draft now addresses the proposal. |
-| 00:46–00:52 | **46.10** The contract agent flags the increase. Forty-four thousand parts stay at the original price. | Hold the order steady as the requested unit price appears beside it. A two-note handoff punctuates the comparison. | **Real product.** PO 4500319000, line 2, stays at CNY 6.46. Applying CNY 6.85 to all 44,000 units would mean CNY 17,160 in exposure. There is no booked saving. |
-| 00:52–00:58 | **52.10** The letter blames aluminium. For a plastic part? Walter drafts a request for the breakdown. | Shift focus from the stated input costs to the impeller material, then the buyer’s question. Three brighter notes introduce Negotiation Prep. | **Technical depth.** The notice covers multiple parts and cites energy too. PPS GF40 makes the material charge worth questioning. The actual draft requests evidence. |
-| 00:58–01:05 | **58.10** The other supplier looks faster. More deliveries on time, and two weeks less lead time on paper. | Hold the two supplier records at comparable scale. Reveal matched receipt counts and reference lead times in the same order. Keep the pulse steady under the reading time. | **Real product.** Dongguan has 19 of 28 matched lines on time and a 70-day reference. Guangzhou has 24 of 30 and 56 days. These are historical postings and reference terms. |
+| 35–39.47 | **35.15–39.35** Watch what happens when we add the supplier’s letter to Acme’s files. | Select **Run agents again** at 35.98 s. Move from processing to a close view of the completed run. The screen identifies the compressed recording. | 407 initial files establish a baseline without the notice. |
+| 39.47–43.65 | **39.60–43.39** Contract Guard flags the six percent increase. | Bring the supplier PDF forward from a stack. Sweep a highlight across the relevant row and show the requested January change. | [Contract Guard](../backend/agents/contract_guard.py) flags CNY 6.85 against CNY 6.46. |
+| 43.65–48 | **43.60–47.95** All forty-four thousand parts keep their agreed price. | Push into the purchase order. Keep quantity and unit price readable together as the music marks the change of focus. | PO 4500319000, line 2, retains 44,000 units at CNY 6.46. No order changes. |
+| 48–52.4 | **48.10–52.40** Walter links the letter to the exact purchase order line. | Draw separate paths from the order, notice and receipt history into the rotating impeller. Each arrival gets a short tone. | The part number connects commercial terms to the same component seen inside the pump. |
+| 52.4–57 | **52.60–56.90** Then it checks receipts and traces both suppliers through Yantian. | Pull the wheel to the left. Two supplier paths fan out and converge on Yantian as a globe turns into view. | Dongguan has 19 of 28 matched lines on time. Switching suppliers leaves a shared dependency. |
 
-### 01:05–01:40 · The offer that changes the answer
+## 00:57–01:28 · What the outside world changes
 
-| Picture | Narration | Framing, movement and sound | Evidence and takeaway |
+Follow the [signal animation](../frontend/film/signals.ts) against the [risk calculation](INTELLIGENCE.md). The replay uses Acme’s shipment and news records plus simulated public inputs. The risk points help prioritize checks. The separate historical delay test appears at 03:58.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
 |---|---|---|---|
-| 01:05–01:09 | **65.15** But switching won’t protect you if that port closes. | Cut back to a high, head-on view of an approaching container vessel. The whistle and engine from the first harbor return over a darker chord. | **Business case.** Supplier diversity can leave a common logistics dependency. The closure is hypothetical. |
-| 01:09–01:14 | **69.15** Acme’s quality team told us a supplier confirmation had slipped through before. | Move to a tight tablet-and-hands shot. A small touch sound makes the next question personal. | **Real product.** [Clara described the August confirmation gap](../.brain/ACME_INTERVIEWS.md#round-4--clara-weiss). That interview explains why the drawing matters. |
-| 01:14–01:17.8 | **74.20** The new quote says revision B. | Reintroduce the impeller as a technical drawing and isolate the quote revision. Click and pitch B mark the first document. | **Technical depth.** A separate Guangzhou quotation names revision B. Its arrival triggers 17 handler invocations. |
-| 01:17.8–01:22 | **77.80** Starting Monday, new orders require revision C. | Keep the same wheel in frame. Bring C and its effective date against B. A semitone rise to C, tightening ticks and a brief drop in level set up the correction. | **Technical depth.** ECN-2026-118 applies from 14 December 2026. Eligible earlier orders and stock have a use-up provision. |
-| 01:22–01:27 | **82.40** Walter withdraws the comparison. The parts don’t match. | Reverse out of the blueprint. Pull away from the wheel as the housing and seal slide home. A low hit, reverse sweep and descending piano answer the opening. | **Real product.** Opportunity Monitor withdraws the cost and time suggestions. Walter needs comparable terms for the required drawing. |
-| 01:27–01:31 | **87.25** Now the buyer knows exactly what to ask. | Reverse the exploded screen move. The four notes return in descending order as the planes settle into a single readable surface. | **Taste.** The buyer returns to the same decision with a reason to pause. |
-| 01:31–01:36.75 | **91.30** Get both suppliers to confirm the right drawing, delivered cost and capacity. | Land on Walter’s Decision view with a short latch sound. Hold the mismatch and the unchanged order together. The harmony resolves to D. | **Real product.** Request comparable C terms, capacity and delivered costs. Engineering and Quality still own release. |
-| 01:36.75–01:40 | **96.75** The buyer decides what gets sent. | Open the draft and linger over the unsent status. A single high confirmation tone leaves space for the wording. | **Real product.** The displayed Dongguan excerpt asks for a cost breakdown and existing terms. It differs from the wider sourcing checklist. Nothing leaves the buyer workspace. |
+| 57–61.3 | **57.10–61.65** Port weather. Shipment updates. Trade rules. News. | Connect the globe to four moving icons. Rapid ticks follow their arrivals. Show the total across all five groups. | 21 observations across Acme include simulated Hamburg gusts of 66 km/h and a 30-hour gap in the update for booking SHP-2026-04294. |
+| 61.3–66 | **61.75–65.95** Even Polymarket. These odds are simulated. | Bring two circular gauges forward and keep the simulation label above them. Thin the music while the questions settle. | The public market examples come from offline fixtures. |
+| 66–69 | **66.05–70.00** Seventy-two percent on tighter export controls. | Hold the 72% and 68% readings beside their event questions. The two circles contract toward the calculation. | The events concern Chinese rare-earth or technology controls and Red Sea rerouting. Neither percentage describes a shipment delay. |
+| 69–73.4 | **70.10–73.75** Before the cap, that’s eleven point two risk points. | Merge the gauges. Multiply the 70% mean by 16 possible points and move 11.2 into the factor breakdown. | Rerunning the calculation without markets gives 38.1 points. The cap limits their final effect. |
+| 73.4–78 | **73.90–77.90** Walter limits how much outside events can count. | Fold weather, tracking, regulation and market inputs into one dial. Show the cap taking effect before the internal record joins. | 29.3 outside points become 24. Adding 20 internal points gives Guangzhou 44/100. The EU news item contributes zero here. |
+| 78–83 | **77.97–83.00** Guangzhou also makes the magnetic rotor. Here, it’s the only source. | Branch Guangzhou’s score into a two-source impeller and a single-source rotor. Sweep light across the rotor magnets and join the pump models. | The rotor carries the greater concentration risk. Its 55.8 points feed the ECP-48 score of 58.3. |
+| 83–88 | **83.10–87.85** A trade alert prompts a clearance check on forty-two thousand rotors. | Enlarge the magnetic rotor beside its shipment ID and count. Connect the trade alert to **Check customs clearance**. | The country licensing watch prompts a check on SHP-2026-04234. Applicability to this part needs review. |
 
-### 01:40–02:10 · Why suppliers would come back
+## 01:28–01:44 · Which shipment needs a call?
 
-| Picture | Narration | Framing, movement and sound | Evidence and takeaway |
+The [receiving agent](../backend/agents/handoff.py) joins the container reference to a shipment, order, supplier alias, confirmation and receipts. The [alert playbook](../backend/agents/risk_playbook.py) supplies the bilingual excerpt.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
 |---|---|---|---|
-| 01:40–01:45 | **100.30** And the supplier? They get a specific problem they can fix. | Hard cut to a yellow factory robot working in a bright cell. Follow its motion across the frame. The rhythm returns under a lighter chord. | **Business case.** The supplier can resolve a concrete qualification gap. The footage illustrates possible work. |
-| 01:45–01:52 | **105.15** Submit a revised quote. With only two sources, Walter keeps the competitor’s numbers private. | Move to a supplier-facing explanation of the missing terms. Reveal the request in steps with three quiet, spaced taps. Leave the buyer comparison behind. | **Technical depth.** This visual illustrates the next request. The [benchmark rule](../backend/core/benchmarks.py) needs two other qualifying peers. The impeller has only one other source. |
-| 01:52–01:58 | **112.20** Each confirmed delivery adds evidence for the next decision at that plant. | Pull back to a globe. Trace arcs from individual records into the next evaluation. A second string line widens the sound field. | **Technical depth.** Within the buyer workspace, matched receipts and reviewed outcomes inform [supplier history](../backend/agents/learning.py). A receipt alone cannot establish release or fault. |
-| 01:58–02:05 | **118.15** Our bet is that better feedback brings more suppliers back with offers buyers can actually use. | Expand the connections around the globe. Close the loop from useful responses to richer profiles and clearer requests. Alternating sweeps accompany the expanding arcs. | **Business case.** Repeat participation and consented reuse across customers are hypotheses. The network is an illustration of that ambition. |
-| 02:05–02:10 | **125.20** We’d charge manufacturers a subscription for each plant. | Cut to an aerial tracking shot of a truck on an open road. Pass the engine across the stereo field before the market figures. | **Business case.** The manufacturer pays for recurring work across a plant. Suppliers could answer for free. |
+| 88–93 | **88.10–92.80** Acme shows arrival at port. The tracker says in transit. | Open the rotor shipment finding at 88.97 s. Move in on the conflicting statuses and trace the assignment to Chaser. | Container NHSU4471921 links to PO 4500318944/1. On 11 December, all 42,000 are confirmed and zero receipts are posted. |
+| 93–98.6 | **93.00–98.40** Before booking urgent freight, Walter drafts a question in the supplier’s language. | Dim the dispute view. Type the Chinese excerpt first, reveal the English question underneath and hold the buyer-review status. Short key taps follow the text. | Walter asks about clearance and backup capacity. Nothing is sent or booked. |
+| 98.6–104 | **98.67–104.00** Another thirty-seven thousand are waiting on Acme’s own approval. | Return to the Product panel and frame the pending approval. Hold the count, then pull out to the full window. | A separate order, 4500319005, needs action inside Acme. |
 
-### 02:10–02:30 · The commercial test
+## 01:44–02:22 · A buyer tests a port closure
 
-| Picture | Narration | Framing, movement and sound | Evidence and takeaway |
+The buyer changes a real [Network control](PRODUCT.md). The [animated forecast](../frontend/film/forecast.ts) plots the same no-arrivals assumption using production days at steady demand.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
 |---|---|---|---|
-| 02:10–02:16 | **130.20** Germany alone has over twenty thousand manufacturing businesses with fifty or more employees. | Keep the globe at frame right while the first two figures appear at left. Mark their entries at 130 and 133.5 seconds. | **Business case.** [Destatis 2025 and model assumptions](STRATEGY.md#german-annual-subscription-opportunity) give 20,766 legal units. One €12,000 plant subscription each implies €249.2m TAM. A 10% fit assumption on 16,175 mid-sized units gives €19.4m SAM. |
-| 02:16–02:21 | **136.00** Our target is thirty plants, starting with one category each. | Bring in the third number on the high piano accent. Hold all three long enough to compare before the final rush of cuts. | **Business case.** Thirty active sites imply €360,000 annual recurring revenue at the assumed price. This is a year-three target. |
-| 02:21–02:27 | **141.20** Let Walter chase the details. Give buyers time to make the deal. | Four 36-frame shots. Wide factory at 141, sparks in close-up at 142.5, night roads at 144, harbor at 145.5. The opening theme reaches its fullest arrangement. Pull the sound away just before the logo. | **Taste.** The viewer returns to the real work behind the original question. No later shipment or factory restart is asserted. |
-| 02:27–02:30 | **147.30** Walter. | Cut to the wordmark against black. A final chord and a single centered voice leave nearly two seconds for the music to decay. | **Taste.** End on the company that takes on the investigation. |
+| 104–108 | **104.20–107.95** Now, what if the port closes tomorrow? | Cut to a high view of a container ship. Bring back harbor sound and a low engine note beneath the question. | The buyer is about to stress-test a shared route. |
+| 108–112.5 | **108.10–112.30** Open the network. Pick the impeller. | Find the purchase order on the connected map. Cut to the separately labeled saved scenario for the impeller. | The map gives the physical setting for the order-level test. |
+| 112.5–116.9 | **112.50–116.80** Sixty percent from Dongguan. Forty percent from Guangzhou. | Push toward the two supplier nodes and follow both links through Yantian to Acme. Move the pointer to **Test port closure**. | The 60/40 split is the existing plan. Both shares depend on the same origin. |
+| 116.9–121.26 | **117.05–121.30** Seven production days without deliveries? We’re covered. | Open the closure test with **7d** selected. Trace the covered result in green. | At 7,300 units per production day the modeled balance is 31,527. |
+| 121.26–126 | **121.50–125.85** Try fourteen. We’re short almost twenty thousand parts. | Select **14d**. A low hit marks the shift to an amber warning. Move closer until the exact shortfall fills the view. | The scenario now lacks 19,573 impellers. |
+| 126–130.72 | **126.10–130.30** Acme uses seventy-three hundred impellers every working day. | Carry the impeller into a falling inventory line. Tick through production days and mark the balance after seven days. | The starting balance is 82,627. Demand includes all three pump models. |
+| 130.72–136.25 | **130.72–136.08** Without another delivery, the last one goes into a pump on day twelve. | Follow the point to zero. Change the line to amber, pause at 11.32 days and reveal the deficit beyond the crossing. | The last unit is consumed during production day 12 under the modeled conditions. |
+| 136.25–142 | **136.25–141.90** That gives the buyer a deadline. Verify another route while there’s still stock. | Trace a dashed bypass around the blocked point, then cut at 139.58 s to the **Draft request** opened from **Check backup route**. | Confirm booking, vessel or flight, Hamburg arrival, customs cutoff and truck slot. The alternate route remains unverified. |
 
-## Direction and verification
+## 02:22–02:43 · The first shortage this week
 
-The [reference film](https://www.youtube.com/watch?v=DqJv5m-Tr6s) moves from a physical harbor into a digital representation around 00:25–00:31 and returns from technical imagery to physical motion around 01:38–01:43. Walter uses those changes of perspective to explain a single purchase. The launch opens in the product so the judge knows whose decision matters before seeing the network. The large globe comes later, when the story has earned a claim about scale.
+Return to the [five-day stock plan](../backend/agents/planner.py) dated 11 December 2026. Set aside the hypothetical port closure. The immediate constraint is a shared carton.
 
-An alternate opening would start with the entire supply chain and zoom down to the buyer. That delays the commercial question. A second approach would visualize every agent as a separate node. The selected cut follows the documents through a few consequential actions, with [the full agent map](EVIDENCE.md#which-agents-do-the-work) available for technical questions. An alternate closing, “Get the right drawing before you change the deal,” is accurate but too specific to this one case. The recorded ending returns to the buyer’s lost time.
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
+|---|---|---|---|
+| 142–146 | **142.10–146.95** But what runs out first this week? The shipping cartons. | Return to the planning workspace. Pan across the pump and outline the shortage warning in amber. | The [stock calculation](INTELLIGENCE.md) projects 4.06 days of cartons and a gap on 18 December. |
+| 146–151.71 | **147.10–151.60** Walter finds twenty thousand already on order. Check that delivery first. | Push into Walter’s brief, highlight the existing order, then pull out. Select **Review recovery plan** at 150.6 s and move to the slider. | PO 4500318981/1 covers 20,000 due 12 December. On 11 December the shipment is missing from the manual tracker and there is no posted receipt. |
+| 151.71–158 | **151.80–157.80** Six thousand eight hundred and seventy-three usable cartons would close the gap. | Select **Close gap** at 152.93 s. Animate the slider through the captured intermediate states. A rising phrase lands as ECP-48 coverage reaches 24,000. | 36,500 cartons required less 29,627 on hand leaves 6,873 across three models. ECP-48 alone moves from 19,481 to 24,000 in this simulation. |
+| 158–163 | **158.15–162.95** Both arrive the next day. The rotors pass inspection. | Cut to hands using a tablet. Date the new view **12 December 2026**. Animate the carton receipt and rotor release as two separate checks, then reveal the sample size. | The [later archive](PRODUCT.md) records 20,000 cartons received and 42,000 rotors released after inspection of 500 rotors. The [delivery check](benchmark.py) matches both order lines. |
 
-**Sound and access.** [Voice generation](voice.py) uses a local preset narrator. [The original score](score.py) synthesizes the instruments, machines, paper, interface clicks and transitions. [The mix](mix.py) fits six longer recordings without cutting off speech. The stereo master runs 150 seconds at 48 kHz and measured −16 LUFS integrated with −1.8 dB true peak. The 53 WebVTT cues preserve the script. Cue changes follow phrase boundaries, with a timed sound cue at the opening. For a silent review, enable English captions.
+## 02:43–03:14 · Can the alternative really take the work?
 
-### Critical viewing questions
+The [negotiation exercise](../frontend/film/actions.mjs) uses a plan for 1,752,000 annual impellers. Its sample replies let a buyer test the terms required before making a commitment.
 
-| Viewer | Ask after watching | Evidence of a clear cut |
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
+|---|---|---|---|
+| 163–169 | **163.10–168.95** Back to the price increase. The letter cites aluminium and energy. Our impeller is plastic. | Frame the contract entry. At 166.2 s, cut into the same wheel in blueprint view and place the cited inputs beside the material. | The multi-part letter mentions aluminium and energy. The impeller is PPS GF40. Its cost basis deserves a question. |
+| 169–173 | **169.10–172.85** So Walter asks for the cost breakdown. | Reveal the request alongside the wheel. Hold the buyer-approval line while the score lifts. | [Negotiation Prep](../backend/agents/negotiation_prep.py) requests a breakdown and signed basis for any change. |
+| 173–177.2 | **173.05–177.15** Guangzhou looks faster. Could we switch? | Push into **Compare → Time**. Keep the two supplier histories and lead times together. | Guangzhou has 24 of 30 matched lines on time and 56 days on file. Dongguan has 19 of 28 and 70 days. These are historical comparisons. |
+| 177.2–182 | **177.25–181.85** Two proposals promise some of the same volume twice. | Open the negotiation exercise. Hold the duplicate-volume warning, then follow the pointer as the ProRotor slider moves from 60% to 55%. | The two initial proposals overlap by 350,400 units. |
+| 182–187 | **182.10–186.80** Adjust the split. Every unit counts once. | Click the allocation control at 182.73 s. Pull back to reveal the corrected shares and the confirmation that each unit counts once. | At 55%, Guangzhou would receive 963,600 units. The exercise commits no volume. |
+| 187–194 | **187.05–193.95** Test a sample reply. They’ve confirmed the quantity and drawing, but which port will they use? | Start on a vague reply. Select **Try a volume commitment** at 189.33 s and push into the remaining question about the port. | A sample commitment can settle volume and drawing while leaving the common route unresolved. |
+
+## 03:14–03:42 · New evidence changes the answer
+
+The later [portal quote](EVIDENCE.md) triggers 17 handler calls. The [opportunity monitor](../backend/agents/opportunities.py) removes its cost and time suggestions and requests a revision check.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
+|---|---|---|---|
+| 194–197.8 | **194.10–197.70** The portal quote says revision B. | Move from the sample reply into the impeller drawing. Put **B** beside Guangzhou’s quotation. Strike a B on the piano. | The separate quotation comes from the later portal snapshot. |
+| 197.8–202 | **197.85–201.95** New orders require revision C from December fourteenth. | Keep the same wheel in view. Bring in **C** and the date beside the earlier revision. A C sounds one semitone higher. | ECN-2026-118 applies to new orders from 14 December 2026. Eligible earlier stock has a separate use-up rule. |
+| 202–207 | **202.15–206.85** Walter withdraws both estimates. The quote covers the wrong drawing. | A low impact marks the withdrawal. Retract the separated parts along the shaft and seat the wheel inside the housing. | The earlier cost and timing estimates depended on comparable parts. The animation shows a drawing check. Future impeller orders still require clearance. |
+| 207–211 | **207.15–210.85** All that work comes back to one decision. | Reverse the opening move. Pin the B quote, C requirement and buyer review to the three planes. Four descending notes return them to the screen. | The buyer gets a decision grounded in the latest evidence. |
+| 211–217.1 | **211.10–216.75** Keep the order. Ask for matching quotes and capacity. | Land on **Decision** with a click. Bring the mismatch and unchanged price into focus, then return to the full page. | Applying the proposed change to all 44,000 units would add CNY 17,160. This is conditional exposure. |
+| 217.1–222 | **217.15–221.75** The buyer checks the draft and decides what leaves the company. | Open **Review draft**. Hold the Dongguan excerpt and unsent status while a high piano note rings out. | The buyer controls contact and can ask for supporting costs and existing terms. |
+
+## 03:42–03:58 · A question the supplier can answer
+
+The supplier gets the missing specification and route question. The buyer keeps the peer comparison private under the [benchmark rules](../backend/core/benchmarks.py).
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
+|---|---|---|---|
+| 222–227 | **222.30–226.95** For the supplier, a precise question is a chance to stay in the running. | Follow the motion of a factory robot. A short engine sound brings the supplier’s work back into the picture. | A specific missing term gives the supplier a chance to correct an offer. |
+| 227–232.75 | **227.10–232.40** Can Guangzhou quote revision C and show a route around Yantian? | Show the separate **60% alternative quote** in Sourcing. Open **Review correction request** at 229.83 s and push into the proposed terms. | This scenario asks about 1,051,200 units. The earlier 55% split was a separate exercise. Neither is an award. |
+| 232.75–238 | **232.65–237.80** With only two suppliers, Walter keeps rival figures private. | Return to **Compare → Supplier**. Hold on the revision request and the reason the benchmark is withheld. | A private hint needs two other qualifying suppliers. The impeller has only one other source. |
+
+## 03:58–04:26 · What learns and what still needs testing
+
+The [Walter OS evaluation](benchmark.py) compares probabilities with later outcomes. The globe then moves from a measured example at one buyer to the proposed two-sided business.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
+|---|---|---|---|
+| 238–244.12 | **238.15–244.00** We tested delay predictions on a hundred and twenty-two later order lines. | Open **Evidence → Learning model** at 239.77 s. Follow the sample counts down to the two scores as the clicks accelerate. | The local test uses five supplier groups. It trains on 321 settled lines, excludes 63 crossing the cutoff and evaluates 122 later lines. |
+| 244.12–251 | **244.12–250.45** The model beat a simple baseline in this local test. Let’s see if it holds up at more plants. | Outline the baseline in amber and the model in green. Let the viewer compare both values before pulling back. | Lower Brier scores are better. The model scores 0.188330 against 0.197552 for the constant late-rate baseline. Wider validation remains open. |
+| 251–254.95 | **251.05–254.70** Each verified delivery adds to a supplier’s track record. | Move out to Earth at night. A point traces an arc through confirmed receipts and richer supplier profiles. Strings widen the sound. | [Supplier learning](../backend/agents/learning.py) can use reviewed outcomes within a buyer’s workspace. |
+| 254.95–261 | **254.95–260.46** Our bet? Clearer requests bring better offers, and suppliers come back. | Close the loop through decisions and replies, then widen to the network. Keep the hypothesis label visible. | Whether useful feedback attracts returning suppliers is a business hypothesis. |
+| 261–266 | **260.62–265.98** Plants would pay to spend less time chasing orders. Suppliers reply free. | Track a truck on an open road. Test a motor plant pilot against 20 buyer hours a month at €49.50 per hour. Pan the engine across the stereo field. | The proposed buyer subscription lets suppliers respond for free. |
+
+## 04:26–04:58 · Who would pay?
+
+The [market graphic](../frontend/film/market.ts) starts with the [2025 Destatis business register](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Unternehmensregister/Tabellen/unternehmen-beschaeftigtengroessenklassen-wz08.html?view=main%5BPrint%5D). The [commercial model](STRATEGY.md) states the site, price and adoption assumptions separately.
+
+| Picture (s) | Voice (s) and narration | Camera, interaction and sound | What the viewer learns |
+|---|---|---|---|
+| 266–271 | **266.12–270.75** Germany has over two hundred thousand manufacturing businesses. | Move from the road to an illuminated outline of Germany. Reveal the full count and its source together. | Destatis counts 200,623 manufacturing legal units across all employment sizes in 2025. The marks visualize proportions. |
+| 271–276.95 | **271.03–276.82** Our starting market? Over twenty thousand with at least fifty employees. | Highlight the 50+ group in mint and draw its share of the total. Reveal the mid-sized segment underneath. | 20,766 legal units have at least 50 employees. Of these, 16,175 have 50–249. |
+| 276.95–282.55 | **276.95–282.35** We’d test twelve thousand euros per plant each year, starting with mid-sized manufacturers. | The map gives way to an illustrative site model. Two labeled branches connect the annual fee to the addressable and serviceable markets. | One site per 50+ business implies €249.2m TAM. An assumed 10% fit among mid-sized businesses gives €19.4m SAM. |
+| 282.55–289 | **282.55–288.70** Thirty plants would bring in three hundred and sixty thousand euros a year. | Resolve the animated marks into 30 small factories and light the third branch. Hold all three figures through the end of the phrase. | The year-three SOM target is €360,000 in annual recurring revenue. Price and adoption remain assumptions. |
+| 289–295 | **289.10–294.70** Spot the risk early. Give the buyer time to do something about it. | Cut every 36 frames from a factory to grinding sparks, night traffic and the opening harbor. The score swells, then drops to silence before the mark. | Return to the work a buyer has time to protect. The closing montage makes no claim of realized savings. |
+| 295–298 | **295.35–297.70** Walter. | Reveal the Walter wordmark against black. A final chord resolves the opening phrase and decays through 298.00 s. | End on the company that takes on the investigation. |
+
+## What the jury can test
+
+| Lio criterion | Where to look | What to ask |
 |---|---|---|
-| Procurement executive | Why would you pause the switch, and what would you ask for first? | They identify the drawing mismatch and request comparable written terms while protecting the existing order. |
-| Technical researcher | Which input changes the answer? Can you reproduce the change? | They can distinguish the withheld notice from the later quote and rerun the checks. |
-| First-time viewer | What does the little wheel have to do with the factory? | They identify a common component and understand that the stoppage was a possibility. |
-| Investor | Which number comes from a register, and which numbers depend on the plan? | They distinguish 20,766 legal units from the assumed fee, fit rate and target of 30 sites. |
-| Lio judge | Where did an interview change the product? Where did an agent act? | They connect the lost day or missing confirmation to the evidence review and point to the changed draft or withdrawn advice. |
-| Supplier | What can I correct? What can my competitor learn about me? | They can name the revision, capacity or cost evidence to provide and understand why rival figures remain private. |
+| Real product | 00:35–00:48 and 03:14–03:42 | Can the presenter repeat the letter import and show which advice changes when the quote arrives? |
+| Technical depth | 00:48–01:44 and 03:58–04:11 | Which signals affect the supplier score? What evidence would establish whether the delay model generalizes? |
+| Taste | 00:04–00:25 and 03:22–03:31 | Can a first-time viewer follow the same part from a click through the network and back to the buyer? |
+| Business case | 02:22–02:43 and 03:42–04:49 | Which unnecessary purchase might the buyer avoid? What can the supplier correct? Who pays for the service? |
+
+For a live follow-up, open **Agent run → Run agents again** in the [private player](README.md). The local replay starts a fresh database and leaves the buyer’s workspace untouched. Without the later private quotation, the fresh run stops at the letter and labels that limit. The [coverage guide](COVERAGE.md) maps the recorded outputs to code and separates the functions that need additional evidence.

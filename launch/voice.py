@@ -13,7 +13,7 @@ model = load_model("mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit")
 for i, (start, end, text) in enumerate(lines):
     if len(sys.argv)>2 and str(i) not in sys.argv[2:]:
         continue
-    mx.random.seed((90 if i in (1,13,14,15,17,22,26,28) else 42)+i)
+    mx.random.seed({30: 74, 33: 99, 36: 66}.get(i, (90 if i in (1,13,14,15,17,22,26,28) else 42)+i))
     spoken = text.replace('’',"'").replace('revision B.', 'revision Bee.').replace('revision C.', 'revision See.')
     g = next(model.generate_custom_voice(text=spoken, speaker="Ryan", language="English",
         instruct="Read in a warm, rich lower register. Confident documentary presenter. Crisp, natural, conversational, quietly excited.", temperature=.55, max_tokens=170))

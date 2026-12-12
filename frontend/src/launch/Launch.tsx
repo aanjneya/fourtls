@@ -4,12 +4,117 @@ import { API_ROUTES, type LaunchProof } from '../../../API_CONTRACT'
 import { Mark } from '../Handoff'
 import { day, num } from '../data'
 import saved from './proof.json'
+import intelligence from './intelligence.json'
 import './launch.css'
 
 const snapshot: LaunchProof = { ...saved, mode: 'offline' }
-const views = ['Notice', 'Agent run', 'Compare', 'Decision'] as const
+const views = ['Notice', 'Agent run', 'Signals', 'Compare', 'Decision'] as const
 type View = (typeof views)[number]
 const movie = '/launch/Walter.mp4'
+
+function SupplierSignals() {
+  const [includeMarkets, setIncludeMarkets] = useState(true)
+  const { supplier, markets } = intelligence
+  const score = includeMarkets ? supplier.total : supplier.withoutMarkets
+  const outside = Number((score - supplier.internal).toFixed(1))
+  return (
+    <div className="wl-signals">
+      <h1>How exposed is ProRotor?</h1>
+      <div className="wl-switch-row">
+        <button
+          role="switch"
+          aria-checked={includeMarkets}
+          aria-label="Include simulated Polymarket odds"
+          onClick={() => setIncludeMarkets(!includeMarkets)}
+        >
+          <i /> Polymarket · simulated
+        </button>
+        <strong aria-live="polite">{score} / 100 risk points</strong>
+      </div>
+      <div className="wl-score" aria-hidden="true">
+        <i style={{ width: supplier.internal + '%' }} />
+        <i style={{ width: outside + '%' }} />
+      </div>
+      <div className="wl-key">
+        <span>{supplier.internal} internal</span>
+        <span>
+          {outside} external · cap {supplier.external_cap}
+        </span>
+      </div>
+      <p>
+        Weather, shipment updates and trade rules count in both runs.{' '}
+        {includeMarkets ? 'This run includes' : 'This run excludes'} odds on export controls ({markets[0].yes}
+        %) and rerouting ({markets[1].yes}%).
+      </p>
+      <div className="wl-log">
+        <b>Clearance check · unsent</b>A licensing alert prompted Walter to draft a customs question for
+        Guangzhou ProRotor about {num(intelligence.rotor.confirmed)} rotors.
+      </div>
+    </div>
+  )
+}
+
+function StockScenario() {
+  const { on_hand, daily_demand, days_of_cover, closure } = intelligence.impeller
+  const [period, setPeriod] = useState(closure[1])
+  // One fixed scale makes the stock crossing comparable across all three horizons.
+  const horizon = closure[closure.length - 1].days
+  const x = (days: number) => (400 * days) / horizon
+  const y = (days: number) => (112 * days) / horizon
+  const zero = on_hand / daily_demand
+  return (
+    <div className="wl-stock">
+      <div className="wl-over">
+        Yantian closure <span>Scenario</span>
+      </div>
+      <h2>When does stock run out?</h2>
+      <p>
+        Assume no arrivals from either supplier and {num(daily_demand)} impellers used per production day.
+      </p>
+      <div className="wl-presets" role="group" aria-label="Port closure">
+        {closure.map((c) => (
+          <button key={c.days} aria-pressed={period.days === c.days} onClick={() => setPeriod(c)}>
+            {c.days} days
+          </button>
+        ))}
+      </div>
+      <svg className="wl-plot" viewBox="-8 -8 416 128" aria-hidden="true">
+        <path d={`M0 ${y(zero)}H400 M0 0L400 112`} stroke="#fff5" strokeDasharray="4 5" />
+        <path d={`M0 0L${x(zero)} ${y(zero)}H0Z`} fill="#8bf3db17" />
+        <path d={`M${x(zero)} ${y(zero)}L400 112V${y(zero)}Z`} fill="#ffb77813" />
+        <text x="0" y={y(zero) + 22} fill="#c3ced7" fontSize="16">
+          Zero stock
+        </text>
+        <text x="400" y="23" textAnchor="end" fill="#c3ced7" fontSize="16">
+          Day {horizon}
+        </text>
+        <path
+          d="M0 0L400 112"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset={1 - period.days / horizon}
+          strokeWidth="3"
+          stroke={period.shortage ? '#ffcb90' : 'var(--foam)'}
+        />
+        <circle cx={x(period.days)} cy={y(period.days)} r="6" fill="white" />
+      </svg>
+      <div className="wl-stock-note">
+        {num(on_hand)} on hand · {days_of_cover} days of cover
+      </div>
+      <div className="wl-rule" aria-live="polite">
+        <span>Day {period.days}</span>
+        <strong className={period.shortage ? 'wl-short' : ''}>
+          {period.shortage ? num(period.shortage) + ' short' : num(period.balance) + ' left'}
+        </strong>
+      </div>
+      <div className="wl-log">
+        {period.shortage
+          ? 'Ask for a backup route, carrier booking and confirmed arrival in Hamburg.'
+          : 'Book stock covers this period. Check usable stock before relying on it.'}
+      </div>
+    </div>
+  )
+}
 
 export default function Launch() {
   const [view, setView] = useState<View>('Notice')
@@ -129,7 +234,7 @@ export default function Launch() {
           <div className="wl-lead">
             <div className="wl-kicker">
               <i />
-              Acme &nbsp; / &nbsp; {part.id}
+              Acme &nbsp; / &nbsp; {view === 'Signals' ? 'Saved risk analysis' : part.id}
             </div>
             {view === 'Notice' ? (
               <>
@@ -173,6 +278,8 @@ export default function Launch() {
                   {running ? 'Running agents…' : 'Run agents again'}
                 </button>
               </>
+            ) : view === 'Signals' ? (
+              <SupplierSignals />
             ) : view === 'Compare' ? (
               <>
                 <h1>
@@ -282,6 +389,8 @@ export default function Launch() {
                   </>
                 )}
               </>
+            ) : view === 'Signals' ? (
+              <StockScenario />
             ) : view === 'Compare' ? (
               <>
                 {priority === 'Supplier' ? (
@@ -409,10 +518,12 @@ export default function Launch() {
           </div>
         )}
         <div className="wl-foot">
-          <span>{fresh ? 'Local run' : 'Saved run'} &nbsp; / &nbsp; External services off</span>
+          <span>
+            {fresh && view !== 'Signals' ? 'Local run' : 'Saved run'} &nbsp; / &nbsp; External services off
+          </span>
           <button onClick={() => void play(0)}>
             <Film />
-            Play full film &nbsp; 2:30
+            Play full film &nbsp; 4:58
           </button>
         </div>
       </div>

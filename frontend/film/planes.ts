@@ -28,23 +28,23 @@ function surface(image: HTMLImageElement | HTMLCanvasElement, w = 16, h = 9) {
 }
 function plate(index: number, port: HTMLImageElement) {
   const c = sheet()
-  c.fillStyle = index === 1 ? '#07283c' : '#092035'
+  c.fillStyle = index === 1 ? '#101010' : '#161616'
   c.fillRect(0, 0, 1920, 1080)
   if (!index) c.drawImage(port, 0, 0, 1920, 1080)
   else {
     for (let i = 0; i < 2000; i += 45) {
-      line(c, 0, i, 1920, i, '#9bdeff29')
-      line(c, i, 0, i, 1080, '#9bdeff29')
+      line(c, 0, i, 1920, i, '#d2d2d229')
+      line(c, i, 0, i, 1080, '#d2d2d229')
     }
-    aura(c, 1000, 520, 790, index === 2 ? '#226c97' : '#0a7976', 0.4)
+    aura(c, 1000, 520, 790, index === 2 ? '#252525' : '#2f2f2f', 0.4)
     if (index === 1) wheel(c, 960, 530, 334, -0.15, mint)
     else {
-      const labels = ['Ingest', 'Contract Guard', 'Profiler', 'Negotiation']
+      const labels = ['Ingest', 'Risk', 'Planner', 'Negotiation']
       for (let i = 0; i < 4; i++) {
         const x = 320 + 420 * i
         for (let n = 0; n < 37; n++) {
           const y = 540 + (n - 18) * 19
-          c.strokeStyle = '#7ed6fa77'
+          c.strokeStyle = '#c5c5c577'
           c.lineWidth = 2
           c.beginPath()
           c.moveTo(x - 275, y)
@@ -56,7 +56,7 @@ function plate(index: number, port: HTMLImageElement) {
           c.stroke()
         }
         aura(c, x, 540, 158, blue, 0.58)
-        bead(c, x, 540, 42, '#173e62')
+        bead(c, x, 540, 42, '#393939')
         bead(c, x, 540, 22, white)
         label(c, labels[i], x, 960, 42, white, 'center')
       }
@@ -98,7 +98,7 @@ export function createPlanes(
     group.add(plane)
     plane.renderOrder = i + 1
   })
-  const grid = new T.GridHelper(100, 100, 0x325677, 0x274663)
+  const grid = new T.GridHelper(100, 100, 0x363636, 0x222222)
   grid.position.set(0, -5, -5)
   world.add(grid)
   grid.material.transparent = true
@@ -152,8 +152,9 @@ export function createPlanes(
     group.rotation.set(-1.178 * reveal, (-0.29 + 0.24 * q) * reveal, (-0.68 + q * 1.04) * reveal, 'YXZ')
     group.position.set(3.41 * reveal, 0.1 * reveal, -10.65 * reveal)
     const push = reverse ? 0 : s(0, 0.11, q) * (1 - s(0.104, 0.315, q))
-    camera.position.set(-5.7 * push, -1.89 * push, z - 8.94 * push)
+    camera.position.set(-4.64 * push, -1.47 * push, z - 8.94 * push)
     planes[0].material.map = reverse ? reverseBase.material.map : map
+    planes[0].rotation.x = reverse ? 0.39 * reveal : 0
     planes.forEach((plane, i) => {
       plane.position.z = (i - 1) * 4.1 * expansion - 0.03
       plane.material.opacity = i === 0 ? 1 : (0.83 - 0.05 * i) * s(0.125, 0.33, q) * (1 - s(0.77, 0.94, q))
@@ -176,18 +177,18 @@ export function createPlanes(
         part.material.opacity = 1 - s(0.26, 0.401, q)
       }),
     )
-    renderer.setClearColor(0x020914)
+    renderer.setClearColor(0x000000)
     renderer.render(world, camera)
     c.drawImage(renderer.domElement, 0, 0)
     local(c, s(0.28, 0.37, q) * (1 - s(0.785, 0.86, q)), () => {
       const shade = c.createLinearGradient(0, 0, 660, 0)
-      shade.addColorStop(0, '#020a16d0')
-      shade.addColorStop(1, '#020a1600')
+      shade.addColorStop(0, '#000000d0')
+      shade.addColorStop(1, '#00000000')
       c.fillStyle = shade
       c.fillRect(0, 0, 660, 1080)
       const items = reverse
         ? ['Rev. B on file', 'New orders need C', 'Compare again']
-        : ['Physical supply', 'Part records', 'Agent actions']
+        : ['Physical supply', 'Intelligence', 'Agent actions']
       const desc = reverse
         ? ['Guangzhou quote', '14 DEC 2026', 'BUYER REVIEW']
         : ['IMPELLER  /  3 PUMPS', 'CMP-ECP-003', 'ORDER  /  TERMS']
@@ -207,7 +208,7 @@ export function createPlanes(
       }
     })
     local(c, 0.19 * Math.exp(-((q - 0.135) ** 2) / 0.00072), () => {
-      c.fillStyle = '#badff9'
+      c.fillStyle = '#d9d9d9'
       c.fillRect(0, 0, 1920, 1080)
     })
   }
