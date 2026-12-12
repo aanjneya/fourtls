@@ -2626,6 +2626,7 @@ dialog::backdrop {
   border-radius: 0;
   pointer-events: none;
 }
+.endingGlobe { position: absolute; inset: 0; pointer-events: none; }
 .ending .globe .mapbuttons,
 .ending .globe .mapLabel,
 .ending .globe .mapFoot,
@@ -2670,6 +2671,32 @@ dialog::backdrop {
   color: #e3edff;
   background: #152548aa;
 }
+.landing { padding: 0; }
+.landing .ending { min-height: 100svh; margin: 0; border-radius: 0; background: #080808; }
+.landing .ending::after {
+  background: linear-gradient(90deg, #080808 23%, #080808f5 34%, #08080855 64%, transparent);
+}
+.landing .ending .globe {
+  inset: 0 -2% 0 30%;
+  min-height: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+.landing .closing .brand { font-size: clamp(42px, 4vw, 62px); gap: 0.25em; }
+.landing .closing .brand svg { width: 1.15em; height: 1em; fill: #fff; }
+.landingEnter {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 17px;
+  border-radius: 9px;
+  color: #080808;
+  background: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.landingEnter:hover { background: #dedede; }
+.landingEnter:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 @media (max-width: 980px) {
   .pathTrace {
     height: 106px;
@@ -2694,8 +2721,14 @@ dialog::backdrop {
   .ending .globe {
     inset: 0 -28% 0 0;
   }
+  .landing .ending .globe {
+    inset: 0 -35% 0 -10%;
+  }
   .ending:after {
     background: #0714259e;
+  }
+  .landing .ending::after {
+    background: linear-gradient(90deg, #080808e8, #0808087a 73%, #08080838);
   }
   .closing {
     gap: 19px;

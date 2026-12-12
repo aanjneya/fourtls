@@ -202,9 +202,32 @@ function startDemo(data) {
     ],
   ]
 }
-const firstRoute =
-  menu.find((x) => x[0] === location.hash.slice(1).split('/')[0]) || menu.find((m) => m[0] === 'assembly')
+const noop = () => {}
+
+function WalterIntro({ data, selected, landing = false }) {
+  return (
+    <div className="ending" data-tour={landing ? undefined : 'close'}>
+      <div className="endingGlobe" aria-hidden="true" inert>
+        <World data={data} selected={selected} onSelect={noop} stress="normal"
+          setStress={noop} big={false} setBig={noop} hero={landing} />
+      </div>
+      <div className="closing">
+        <span className="brand"><Sign />Walter</span>
+        {landing ? <h1>AI for supply chain<br />management</h1>
+          : <h1>Make a promise.<br />Earn the next order.</h1>}
+        {!landing && <p>One shared record for manufacturers and suppliers.</p>}
+        {!landing && <div className="buttons wrap">
+          <span>Subscription per plant</span>
+          <span>Free for suppliers</span>
+        </div>}
+        {landing && <a className="landingEnter" href="#assembly">Open workspace <ArrowRight size={18} /></a>}
+      </div>
+    </div>
+  )
+}
+
 function Shell() {
+  const firstRoute = menu.find(([key]) => key === location.hash.slice(1).split('/')[0]) || menu[0]
   const [raw, update] = useState(initial),
     [err, setErr] = useState(''),
     [page, move] = useState(firstRoute[0]),
@@ -605,10 +628,9 @@ function Shell() {
       <audio ref={narrationPlayer} preload="auto" hidden />
       <header>
         <div className="shell header">
-          <button className="brand" onClick={stop} aria-label="Walter home">
-            <Sign />
-            Walter
-          </button>
+          {demo
+            ? <button className="brand" onClick={stop} aria-label="Walter home"><Sign />Walter</button>
+            : <a className="brand" href="#landing" aria-label="Walter home"><Sign />Walter</a>}
           <div className="customerBrand"><img src={acmeLogo} alt="ACME" /></div>
           <nav className="menu" aria-label="Navigation">
             {menu
@@ -654,35 +676,7 @@ function Shell() {
           if (demo) setPaused(true)
         }}
       >
-        {demo && tour[step][2] === 'close' ? (
-          <div className="ending" data-tour="close">
-            <World
-              data={data}
-              selected={s}
-              onSelect={() => {}}
-              stress="normal"
-              setStress={() => {}}
-              big={false}
-              setBig={() => {}}
-            />
-            <div className="closing">
-              <span className="brand">
-                <Sign />
-                Walter
-              </span>
-              <h1>
-                Make a promise.
-                <br />
-                Earn the next order.
-              </h1>
-              <p>One shared record for manufacturers and suppliers.</p>
-              <div className="buttons wrap">
-                <span>Subscription per plant</span>
-                <span>Free for suppliers</span>
-              </div>
-            </div>
-          </div>
-        ) : (
+        {demo && tour[step][2] === 'close' ? <WalterIntro data={data} selected={s} /> : (
           <View {...context} section={page} />
         )}
       </main>
@@ -755,4 +749,18 @@ function Shell() {
     </div>
   )
 }
-createRoot(document.getElementById('root')).render(<Shell />)
+function App() {
+  const isLanding = () => (!location.hash || location.hash === '#landing') &&
+    new URLSearchParams(location.search).get('demo') !== '1'
+  const [landing, setLanding] = useState(isLanding)
+  useEffect(() => {
+    const changeRoute = () => setLanding(isLanding())
+    window.addEventListener('hashchange', changeRoute)
+    return () => window.removeEventListener('hashchange', changeRoute)
+  }, [])
+  if (!landing) return <Shell />
+  const supplier = recording.suppliers.find((row) => row.id === dong) || recording.suppliers[0]
+  return <main className="landing"><WalterIntro data={recording} selected={supplier} landing /></main>
+}
+
+createRoot(document.getElementById('root')).render(<App />)
