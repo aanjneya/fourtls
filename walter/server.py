@@ -72,7 +72,7 @@ PRODUCT_READS = re.compile(
     r'sourcing/(?:capacity|opportunities|supplier-updates|(?:advisor|scout)/[A-Z0-9-]+))'
 )
 PRODUCT_WRITES = re.compile(
-    r'/api/(?:assignments/[0-9]+/prepare|orders(?:/poll|/[A-Z0-9-]+/(?:proceed|push|approve|cancel|read))?|'
+    r'/api/(?:assignments/[0-9]+/prepare|orders(?:/poll|/benchmark-nudge|/[A-Z0-9-]+/(?:proceed|push|approve|cancel|read))?|'
     r'chaser/(?:outreach|drafts/[0-9]+/review)|negotiation/comparable-rfq/[A-Z0-9-]+)'
 )
 
