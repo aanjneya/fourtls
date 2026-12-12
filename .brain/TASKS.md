@@ -19,6 +19,8 @@
 
 ## Done
 
+- [x] @leo Integrated the original 2D supplier map into Walter OS on port 5177 (`walter/`, `frontend/src/SupplierRouteMap.tsx`, `scripts/walter*.sh`). Verified map, outage and navigation on desktop and mobile.
+
 - [x] @shaurya Added public discovery, negotiation follow-up, mail and sync recovery, saved watches, amendment, schedule and capacity checks, release and receipt evidence (backend/, API_CONTRACT.ts). Both HTTP replays passed. See [live checks](../backend/LIVE.md) for reproduction and outstanding buyer evidence.
 
 - [x] @shaurya Sourcing roadmap, opportunity monitoring, catalogue search, receipt savings ledger, revision checks and live portal, OpenAI, tracing and mail verification (backend/, API_CONTRACT.ts). External directory and Finance evidence still needed for live validation.
