@@ -1,5 +1,15 @@
 # Walter launch film
 
+## Keep the line running · 3:58 · V4
+
+Use `launch/build/Walter-V4-Captioned-1080p.mp4` on the editing Mac, or `launch/v4/Walter-V4.mp4` on shaurya for offline playback. See `launch/v4/README.md` for amounts, reproduction and sources. The existing browser player still runs V3. Keep the Acme recordings within the team and authorized judging channel.
+
+1. **0:00–0:37** · 43,500 impellers arrived on promise, 19 days after request. A recorded agent run challenges a 6% increase. The four-part exposure is conditional.
+2. **0:37–1:34** · Compare a 0.51-day delay with a 0.39-day median across five Acme peers. Reply times come from one thread each. Of 1,000 promised units, only 800 arrive. Verify the gap before updating the profile.
+3. **1:34–2:43** · Supplier identity cut error by 4.6% overall but raised it on impellers. With simulated market inputs, risk moves from 38.1 to 44. Despite a 19.2 AAA part rating, the common port closure exhausts stock on day 12.
+4. **2:43–3:33** · Sourcing Scout withdraws the 70% projection on a revision mismatch. Allow eight weeks and 24 hours of buyer time. Check the proposed $18k tool and four weeks. Seek a quote at 60% and a second route.
+5. **3:33–3:58** · A 1% price cut on the two suppliers’ Hamburg order book could save CNY 1.06m gross. German annual TAM, SAM and SOM are €122.1m, €9.51m and €176,400 at a proposed €490 per plant per month. Year three targets 30 paying plants.
+
 ## On time for whom? · 2:54 · V3
 
 On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private player](http://127.0.0.1:5197/?launch=1) and select **Play full film**. On the editing Mac, use `launch/build/Walter-V3-Captioned-1080p.mp4` for judging. The selectable-caption master and 90-second fallback are beside it. The browser copy is under `frontend/public/launch/`. Keep Acme recordings within the team and authorized judging channel.
