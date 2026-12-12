@@ -32,3 +32,8 @@
 ### LineGuard local workspace (shaurya)
 - Keep the team's FastAPI agents as the only supply-chain writer. The assembly and evidence views use a common read model in `backend/core/atlas.py`. The new `source_versions` table points to private, content-addressed files beside the local SQLite database.
 - Use `./scripts/lineguard.sh` to run a private offline pilot. The UI polls activity and refreshes after a change. The local folder watcher runs every 15 seconds. External API calls and email delivery are off.
+
+### Procurement projections and review (shaurya)
+- Reprocess the mirror with `POST /api/run` after upgrading an existing database. New tables are created automatically. Ingest owns the source records, while the six modules maintain separate projections and review history. See `backend/README.md` for the demo.
+- Use a separate offline database for rehearsals. Mock planner mail can appear as sent and block another open thread. The two scanned agreements use verified excerpts keyed by file digest. A changed scan needs review.
+- Langfuse v3 exports redacted measurements in live mode only. Local scores remain available at `/api/observability/scores`. Use the API run ID to look up evidence and feedback.

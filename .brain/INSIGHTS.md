@@ -7,7 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
-- [ ] Keep the Acme pilot in control mode per ACME-08. Routine automatic outreach belongs in a separately enabled setup. Peer medians from one tenant describe Acme's supplier cohort only. Label them accordingly in the demo.
+- [x] Acme stays in control mode per ACME-08. Peer medians cover this workspace only. The supplied data has no linked email threads, so show delivery timing instead of claiming observed reply times.
+- [x] The held-out notice test in `backend/tests/test_acme_e2e.py` ingests the actual Dongguan PDF after the baseline. The brief flags the 6% proposal and leaves SAP prices unchanged. Both impeller suppliers share country exposure, so the alternative still needs review.
 
 - [ ] **Lio judging, slide 18 / brief p. 7**: The submitted pitch must show a real agent working on the supplied Acme data. Show a fresh file or a held-out Acme record driving an observable decision or action, and label scenario playback separately. The rubric lists business case, technical depth, taste and real product, with no numerical weights shown.
 

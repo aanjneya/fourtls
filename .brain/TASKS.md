@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Procurement agents, shared models, Langfuse and buyer review (backend/, API_CONTRACT.ts, .env.example)
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Procurement discrepancy attribution, profiles, contract audits, sourcing paths, negotiation briefs, outreach review and Langfuse (backend/, API_CONTRACT.ts, .env.example)
 
 - [x] @shaurya One negotiation test covering alternatives, competing volume, evidence and deadlines (backend/agents/negotiation.py, backend/app/atlas.py, frontend/src/negotiation/, frontend/src/Overview.tsx, API_CONTRACT.ts)
 
