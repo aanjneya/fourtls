@@ -6,7 +6,7 @@ so onboarding another company = a new setup file.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -32,6 +32,8 @@ class CustomerSetup:
     currency: str = "EUR"
     receiving_request: dict | None = None
     interviews: dict | None = None
+    tiered_autonomy: dict = field(default_factory=dict)
+    vacant_roles: tuple[str, ...] = ()
 
 
 def _setup_path() -> Path:
@@ -50,6 +52,8 @@ def _load(path: str) -> CustomerSetup:
     rules = tuple(sorted(rules, key=lambda r: float("inf") if r.below_eur is None else r.below_eur))
     autonomy = raw.get("autonomy", {})
     return CustomerSetup(
+        tiered_autonomy=raw.get("tiered_autonomy", {}),
+        vacant_roles=tuple(raw.get("vacant_roles", [])),
         interviews=raw.get("interviews"),
         receiving_request=raw.get("receiving_request"),
         demo_buyer=raw.get("demo_buyer", ""),
@@ -86,3 +90,13 @@ def needs_approval(amount_eur: float) -> bool:
 
 def reset_cache() -> None:
     _load.cache_clear()
+
+
+def may_auto_send(category: str) -> bool:
+    """Only routine templates can qualify. Transport and rate limits are separate checks."""
+    customer = setup()
+    tiers = customer.tiered_autonomy
+    return (customer.autonomy_mode == "auto"
+            and category in {"routine_status", "quote_request", "positive_benchmark"}
+            and category in tiers.get("auto_send_categories", ())
+            and category not in tiers.get("buyer_approval_required", ()))

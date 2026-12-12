@@ -15,7 +15,12 @@ REPLY_RECEIVED = "reply.received"  # Chaser stores the reply in `inbox` -> Inges
 #   payload: {inbox_id, supplier_id, issue_id}
 FORECAST_UPDATED = "forecast.updated"  # Planner -> UI. payload: {forecast_ids}
 
+ROOT_CAUSE_ATTRIBUTED = "root_cause.attributed"  # batch of changed supplier_ids
+PROFILE_UPDATED = "profile.updated"  # supplier_ids
+PATHS_UPDATED = "paths.updated"  # part_ids
+
 ALL = [
+    ROOT_CAUSE_ATTRIBUTED, PROFILE_UPDATED, PATHS_UPDATED,
     FILES_CHANGED, TRUTH_UPDATED, ISSUE_RAISED, RISK_UPDATED, RISK_REFRESH_REQUESTED, DECISION_CREATED,
     DECISION_APPROVED, DECISION_REJECTED, EMAIL_REQUESTED, REPLY_RECEIVED, FORECAST_UPDATED,
 ]

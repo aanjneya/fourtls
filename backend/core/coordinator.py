@@ -12,7 +12,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from . import trace
+from . import observability, trace
 
 RECORD_IDS = ("decision_id", "inbox_id", "outbox_id")
 
@@ -58,6 +58,11 @@ class Coordinator:
 
     def run_until_idle(self, *, record_retries: bool = False) -> int:
         """Process queued events (and the ones they emit). Returns how many handler calls ran."""
+        run_id = trace.current_run_id() or trace.new_run_id()
+        with observability.start_run_trace(run_id, "coordinator.run", {"pending": self.pending()}):
+            return self._drain(record_retries)
+
+    def _drain(self, record_retries: bool) -> int:
         steps = 0
         while self._queue:
             if steps >= self.max_steps:
@@ -83,7 +88,8 @@ class Coordinator:
                     context["retry"] = dict(name=event.name, payload=event.payload, source=event.source, target=sub.agent)
                 token = trace.event_context.set(context)
                 try:
-                    sub.handler(event)
+                    with observability.span(sub.agent, event.name, event.payload):
+                        sub.handler(event)
                 except Exception as exc:  # one agent failing must not stop the loop
                     trace.log(
                         sub.agent,

@@ -19,6 +19,10 @@
     "auto_execute_below_eur": 0,
     "note": "Read-only SAP pilot (ACME-08): every supplier message or PO proposal requires buyer approval."
   },
+  "tiered_autonomy": {
+    "auto_send_categories": ["routine_status", "quote_request", "positive_benchmark"],
+    "buyer_approval_required": ["commercial_dispute", "price_pushback", "slower_benchmark", "escalation"]
+  },
   "approval_matrix": [
     {"below_eur": 50000, "approvers": ["Buyer"]},
     {"below_eur": 500000, "approvers": ["Category Lead"]},

@@ -1,6 +1,6 @@
 # Backend (shared base + agents)
 
-Python 3.12+, FastAPI, SQLModel on SQLite, Claude via the Anthropic SDK.
+Python 3.12+, FastAPI, SQLModel on SQLite, OpenAI or Anthropic, and optional Langfuse v3.
 Plan: `.brain/PLAN.md` · agent tasks: `.brain/tasks/` · API types: `API_CONTRACT.ts`.
 
 ## Run it (from the repo root)
@@ -24,7 +24,15 @@ Then:
 - `POST /api/risk/refresh` checks current external signals against existing customer records. Set `RISK_REFRESH_INTERVAL_MIN` on a live instance for periodic checks independent of portal drops. The public HTTP cache lasts five minutes. Replay reads historical fixtures. An unavailable feed makes the check partial. When prior readings exist, other feeds can still change the grade. A total outage preserves the previous assessment. An open PO and an external warning can trigger an applicability review.
 
 `MOCK_MODE=true` (default, from `.env`) = fully offline: no Claude calls, no emails, no portal calls.
-Set `MOCK_MODE=false` + `ANTHROPIC_API_KEY` (or `ant auth login`) to use Claude for real.
+In live mode, `LLM_PROVIDER=openai` or `auto` uses OpenAI when configured and falls back to Anthropic when only its key is present. Use `LLM_PROVIDER=anthropic` to select Claude explicitly. A failed request or refusal is never forwarded to another provider. Chaser's Claude tool loop uses deterministic templates on OpenAI.
+
+### Telemetry and demo controls
+
+In a dedicated demo database, use `MOCK_MODE=true CHASER_SEND=false`. A request with `?mock=1` also disables integrations for that request and sets the response header `X-Procurement-Mode: mock`. This still writes to the configured database. It does not change background jobs or replay permissions.
+
+For a configured live project, set `LANGFUSE_ENABLED=true`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and the appropriate `LANGFUSE_HOST`. Run IDs link local scores to coordinator traces. The first 32 hex characters of SHA-256 of the UTF-8 run ID are the Langfuse trace ID. Remote exports include nested spans, generation metrics, scores and reduced feedback features. Full comments, drafts and negotiation tactics stay in SQLite. Avoid putting private content in agent or task names.
+
+`GET /api/observability/scores?limit=100` returns the latest local measurements. `POST /api/observability/feedback` takes an existing trace run ID, a human score name, a value from 0 to 1 and an optional comment. For example, submit `{"trace_id":"<run_id>","name":"buyer_approved","value":1}`. This records a rating only. An actual approval must use the corresponding buyer review action.
 
 ## Launch Planner demo
 

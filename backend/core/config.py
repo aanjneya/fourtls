@@ -6,7 +6,8 @@ or from the data itself, never from code.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from contextvars import ContextVar
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -54,6 +55,10 @@ class Settings:
     customer_setup: str
     watch_interval_min: float
     portal_mirror: Path
+    langfuse_enabled: bool = True
+    langfuse_host: str = "https://cloud.langfuse.com"
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
     replay_db_path: Path | None = None
     risk_refresh_interval_min: float = 0.0
     # Chaser mailbox (shared team mailbox; see .brain/tasks/4-chaser.md)
@@ -72,7 +77,7 @@ class Settings:
 
 
 @lru_cache(maxsize=1)
-def get_settings() -> Settings:
+def _configured() -> Settings:
     """Environment variables win over .env; .env wins over defaults."""
     env = {**_load_dotenv(REPO_ROOT / ".env"), **os.environ}
 
@@ -94,7 +99,11 @@ def get_settings() -> Settings:
         db_path=db_path if db_path.is_absolute() else REPO_ROOT / db_path,
         replay_dir=Path(get("REPLAY_DIR", str(BACKEND_ROOT / "data" / "replay"))),
         anthropic_model=get("ANTHROPIC_MODEL", "claude-opus-5-5"),
-        llm_provider=get("LLM_PROVIDER", "auto").strip().lower(),
+        langfuse_enabled=_flag(env.get("LANGFUSE_ENABLED"), default=True),
+        langfuse_host=get("LANGFUSE_HOST", "https://cloud.langfuse.com"),
+        langfuse_public_key=get("LANGFUSE_PUBLIC_KEY"),
+        langfuse_secret_key=get("LANGFUSE_SECRET_KEY"),
+        llm_provider=get("LLM_PROVIDER", "openai").strip().lower(),
         anthropic_api_key=get("ANTHROPIC_API_KEY"),
         anthropic_base_url=_load_dotenv(REPO_ROOT / ".env").get("ANTHROPIC_BASE_URL", ""),  # .env only, see llm.py
         openai_api_key=get("OPENAI_API_KEY"),
@@ -122,6 +131,20 @@ def get_settings() -> Settings:
         chaser_poll_min=float(get("CHASER_POLL_MIN", "0") or 0),
         chaser_max_steps=int(get("CHASER_MAX_STEPS", "8") or 8),
     )
+
+
+# Per-request demo switch. A request can disable integrations, never turn them on.
+offline_request = ContextVar("offline_request", default=False)
+
+
+def get_settings() -> Settings:
+    settings = _configured()
+    if offline_request.get() and not settings.mock_mode:
+        return replace(settings, mock_mode=True, chaser_send=False)
+    return settings
+
+
+get_settings.cache_clear = _configured.cache_clear
 
 
 def reset_settings() -> None:

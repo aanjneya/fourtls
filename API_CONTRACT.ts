@@ -309,7 +309,7 @@ export interface OutboxMessage {
   subject: string;
   body: string;
   body_en: string;
-  status: 'draft' | 'approved' | 'sent' | 'replied' | 'failed' | 'escalated';
+  status: 'draft' | 'approved' | 'sent' | 'replied' | 'failed' | 'escalated' | 'rejected' | 'sending';
   created_at: string;
   sent_at: string | null;
   sent_copy_pending?: boolean | null; // Live SMTP accepted, awaiting IMAP Sent filing when true
@@ -324,6 +324,7 @@ export interface CustomerSetup {
   currency?: string;
   customer: string;
   autonomy: { mode: 'control' | 'auto'; auto_execute_below_eur: number };
+  tiered_autonomy?: { auto_send_categories: string[]; buyer_approval_required: string[] };
   approval_matrix: { below_eur: number | null; approvers: string[] }[];
 }
 
@@ -644,6 +645,22 @@ export interface SupplierLinkRespondRequest {
  * Backend base URL in dev: http://localhost:8000
  */
 export const API_ROUTES = {
+  SCORES: '/api/observability/scores', // GET ?limit= -> GuardrailScore[]
+  FEEDBACK: '/api/observability/feedback', // POST HumanFeedback -> GuardrailScore
+  ROOT_CAUSES: '/api/detective/root-causes', // GET -> RootCause[]
+  SUPPLIER_CAUSES: '/api/detective/root-causes/:supplier_id',
+  PROFILES: '/api/profiles/suppliers', // GET -> ProcurementProfile[]
+  PROFILE: '/api/profiles/suppliers/:supplier_id', // GET -> ProcurementProfile with contacts
+  STRATEGY: '/api/profiles/suppliers/:supplier_id/strategy', // POST StrategyOutcome
+  CUSTOMER_PROFILE: '/api/profiles/customer',
+  BENCHMARKS: '/api/profiles/benchmarks',
+  CONTRACT_TERMS: '/api/contracts/terms', // GET -> ContractTerm[]
+  CONTRACT_AUDITS: '/api/contracts/audits', // GET -> ContractAudit[]
+  SOURCING_PATHS: '/api/sourcing/paths', // GET -> TransitionPath[]
+  PART_PATHS: '/api/sourcing/paths/:part_id',
+  NEGOTIATION_BRIEF: '/api/negotiation/brief/:supplier_id', // GET -> NegotiationBrief
+  OUTREACH: '/api/chaser/outreach', // POST OutreachRequest -> OutboxMessage
+  REVIEW_DRAFT: '/api/chaser/drafts/:outbox_id/review', // POST ReviewDraft -> OutboxMessage
   ATLAS: '/api/atlas',
   NEGOTIATION: '/api/atlas/negotiation', // GET NegotiationCase or null when the documents cannot be linked
   HANDOFF: '/api/atlas/handoff', // POST prepare + monitor, GET current watch
@@ -773,3 +790,57 @@ export interface NegotiationCase {
     source: string; parts: string[];
   } | null;
 }
+
+// Procurement intelligence projections. Monetary values are unknown until priced in the stated currency.
+export interface HumanFeedback {
+  trace_id: string; name: 'buyer_approved' | 'tactic_outcome'; value: number; comment?: string;
+}
+export interface GuardrailScore {
+  id: number; trace_id: string; name: string; value: number; comment: string;
+  data_type: string; created_at: string;
+}
+export interface RootCause {
+  supplier_id: string; issue_id: number | null; po_number: string; po_line: number | null;
+  part_id: string; discrepancy: string; reason: string; impacts_profile: boolean;
+  root_cause: 'supplier_fault' | 'acme_stale_po' | 'handoff_unentered_pdf' | 'carrier_delay' | 'unknown';
+  evidence: Partial<Evidence>[];
+}
+export interface ProcurementProfile {
+  supplier_id: string; category: string; reliability_score: number | null; grade: string;
+  on_time_pct: number | null; avg_slip_days: number | null; reply_hours: number | null;
+  quantity_accuracy_pct: number | null; discrepancy_count: number; fault_count: number;
+  negotiation_difficulty: number | null; benchmark: 'faster' | 'average' | 'slower' | 'unknown';
+  metrics: Record<string, unknown>; contacts?: ProcurementContact[];
+}
+export interface ProcurementContact {
+  supplier_id: string; name: string; email: string; language: string; tone: string;
+  worked_strategies: string[]; avoid_strategies: string[];
+}
+export interface StrategyOutcome { strategy: string; worked: boolean; contact_email?: string }
+export interface ContractTerm {
+  supplier_id: string; part_id: string; source: string; quote: string; currency: string;
+  effective_from: string | null; effective_to: string | null; unit_price: number | null;
+}
+export interface ContractAudit {
+  supplier_id: string; part_id: string; po_number: string; po_line: number | null;
+  kind: string; reason: string; currency: string; exposure: number | null;
+  approver: string; evidence: Partial<Evidence>[]; details: Record<string, unknown>;
+}
+export interface TransitionPath {
+  supplier_id: string; part_id: string; alternative_id: string;
+  path: 'hold_renegotiate' | 'dual_source_70_30' | 'full_switch';
+  switching_cost_eur: number | null; annual_savings_eur: number | null;
+  avoided_cost_eur: number | null; net_12m_eur: number | null; payback_weeks: number | null;
+  lead_time_delta_days: number | null; buyer_hours: number; risk_rating: string;
+  milestones: string[]; advantages: string[]; disadvantages: string[]; details: Record<string, unknown>;
+}
+export interface NegotiationBrief {
+  supplier_id: string; profile: ProcurementProfile | null; contact: ProcurementContact | null;
+  audits: ContractAudit[]; batna: TransitionPath | null; draft: string;
+}
+export interface OutreachRequest {
+  supplier_id: string; category: 'routine_status' | 'quote_request' | 'positive_benchmark'
+    | 'commercial_dispute' | 'price_pushback' | 'slower_benchmark' | 'escalation';
+  po_number?: string; part_id?: string;
+}
+export interface ReviewDraft { action: 'approve' | 'edit' | 'reject'; buyer: string; body?: string }

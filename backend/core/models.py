@@ -643,3 +643,125 @@ class SourceVersion(SQLModel, table=True):
     mapping: dict = _json(dict)
     excerpt: str = ""
     links: list = _json()
+
+
+# Derived projections only. Ingest remains the sole writer of the source records.
+class GuardrailScore(SQLModel, table=True):
+    __tablename__ = "guardrail_scores"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    trace_id: str = Field(index=True)
+    name: str
+    value: float
+    comment: str = ""
+    data_type: str = "NUMERIC"
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class DiscrepancyRootCause(SQLModel, table=True):
+    __tablename__ = "discrepancy_root_causes"
+    key: str = Field(primary_key=True)
+    issue_id: Optional[int] = Field(default=None, index=True)
+    supplier_id: str = Field(default="", index=True)
+    po_number: str = ""
+    po_line: Optional[int] = None
+    part_id: str = ""
+    discrepancy: str = ""
+    root_cause: str = "unknown"
+    reason: str = ""
+    impacts_profile: bool = False
+    evidence: list = _json()
+
+
+class SupplierProfile(SQLModel, table=True):
+    __tablename__ = "supplier_profiles"
+    supplier_id: str = Field(primary_key=True)
+    category: str = ""
+    reliability_score: Optional[float] = None
+    grade: str = ""
+    on_time_pct: Optional[float] = None
+    avg_slip_days: Optional[float] = None
+    reply_hours: Optional[float] = None
+    quantity_accuracy_pct: Optional[float] = None
+    discrepancy_count: int = 0
+    fault_count: int = 0
+    negotiation_difficulty: Optional[float] = None
+    benchmark: str = "unknown"
+    metrics: dict = _json(dict)
+
+
+class ContactProfile(SQLModel, table=True):
+    __tablename__ = "contact_profiles"
+    supplier_id: str = Field(primary_key=True)
+    email: str = Field(primary_key=True)
+    name: str = ""
+    language: str = ""
+    tone: str = ""
+    worked_strategies: list = _json()
+    avoid_strategies: list = _json()
+    evidence: list = _json()
+
+
+class CustomerProfile(SQLModel, table=True):
+    __tablename__ = "customer_profiles"
+    customer: str = Field(primary_key=True)
+    workflows: dict = _json(dict)
+    preferences: dict = _json(dict)
+    guardrails: dict = _json(dict)
+
+
+class ContractTerm(SQLModel, table=True):
+    __tablename__ = "contract_terms"
+    key: str = Field(primary_key=True)
+    supplier_id: str = Field(index=True)
+    part_id: str = ""
+    source: str = ""
+    quote: str = ""
+    currency: str = ""
+    effective_from: Optional[date] = None
+    effective_to: Optional[date] = None
+    unit_price: Optional[float] = None
+    details: dict = _json(dict)
+
+
+class ContractAudit(SQLModel, table=True):
+    __tablename__ = "contract_audits"
+    key: str = Field(primary_key=True)
+    supplier_id: str = Field(index=True)
+    part_id: str = ""
+    po_number: str = ""
+    po_line: Optional[int] = None
+    kind: str = ""
+    reason: str = ""
+    currency: str = ""
+    exposure: Optional[float] = None
+    approver: str = ""
+    evidence: list = _json()
+    details: dict = _json(dict)
+
+
+class TransitionPath(SQLModel, table=True):
+    __tablename__ = "transition_paths"
+    part_id: str = Field(primary_key=True)
+    supplier_id: str = Field(primary_key=True)
+    path: str = Field(primary_key=True)
+    alternative_id: str = ""
+    switching_cost_eur: Optional[float] = None
+    annual_savings_eur: Optional[float] = None
+    avoided_cost_eur: Optional[float] = None
+    net_12m_eur: Optional[float] = None
+    payback_weeks: Optional[float] = None
+    lead_time_delta_days: Optional[int] = None
+    buyer_hours: float = 0
+    risk_rating: str = ""
+    milestones: list = _json()
+    advantages: list = _json()
+    disadvantages: list = _json()
+    details: dict = _json(dict)
+
+
+class OutboxReview(SQLModel, table=True):
+    __tablename__ = "outbox_reviews"
+    outbox_id: int = Field(primary_key=True)
+    category: str
+    buyer: str = ""
+    history: list = _json()

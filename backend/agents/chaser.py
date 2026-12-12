@@ -15,15 +15,16 @@ exists in backend/fixtures/chaser/<SUP-ID>*.json it is replayed as the reply. No
 from __future__ import annotations
 
 import json
+from time import perf_counter
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, Optional
 
 from sqlmodel import select
 
-from ..core import events, llm, policy, trace
+from ..core import events, llm, observability, policy, trace
 from ..core import mail as mailbox
-from ..core.config import BACKEND_ROOT, get_settings
+from ..core.config import BACKEND_ROOT, get_settings, offline_request
 from ..core.coordinator import Event
 from ..core.models import DecisionCard, InboxMessage, Issue, IssueKind, OutboxMessage, Supplier, utcnow
 from ..core.parsing import file_text, safe_rel
@@ -228,7 +229,15 @@ class Chaser(Agent):
         if not contact.get("email"):
             return {"sent": False, "refused": f"no contact address for {supplier_id}"}
         settings = get_settings()
-        live = settings.chaser_send and not llm.is_mock() and mailbox.is_configured()
+        # Free-form model or issue text never qualifies as a routine template.
+        # Only a persisted, signed planner decision can authorize this legacy path.
+        live = False
+        if ctx["decision_id"] and settings.chaser_send and not settings.mock_mode and mailbox.is_configured():
+            with session() as db:
+                decision = db.get(DecisionCard, ctx["decision_id"])
+                live = bool(decision and decision.status in {"approved", "executed"}
+                            and decision.decided_by and decision.decided_at
+                            and decision.needs_approval and not self.blocked_reason(supplier_id))
         msg = OutboxMessage(supplier_id=supplier_id, issue_id=ctx["issue_id"], decision_id=ctx["decision_id"],
                             to_email=contact["email"], language=contact.get("language", ""), subject=subject,
                             body=body, body_en=body_en, status="draft", message_id=mailbox.new_message_id(),
@@ -250,7 +259,7 @@ class Chaser(Agent):
                 self._set_outbox(msg.id, status="failed")
                 self.log("error", f"send #{msg.id} failed: {exc}", data={"outbox_id": msg.id})
                 return {"sent": False, "outbox_id": msg.id, "error": str(exc)}
-        elif llm.is_mock():
+        elif llm.is_mock() and not offline_request.get():
             # offline demo: delivery is simulated, so the Planner sees the decision as dispatched
             self._set_outbox(msg.id, status="sent", sent_at=utcnow())
             self.log("mock_send", f"#{msg.id} to {supplier_id} ({msg.language}) simulated (MOCK_MODE): {subject}",
@@ -258,7 +267,7 @@ class Chaser(Agent):
         else:
             self.log("draft_email", f"#{msg.id} to {supplier_id} ({msg.language}) NOT sent (CHASER_SEND off): "
                      f"{subject}", evidence, data={"outbox_id": msg.id, "issue_id": ctx["issue_id"]})
-        if ctx["issue_id"]:
+        if ctx["issue_id"] and (live or (settings.mock_mode and not offline_request.get())):
             self._set_issue_status(ctx["issue_id"], "asked")
         return {"sent": live, "outbox_id": msg.id, "to": msg.to_email,
                 "note": "sent" if live else "stored as draft only (sending disabled on this instance)"}
@@ -366,11 +375,16 @@ class Chaser(Agent):
                 betas=[llm.FALLBACK_BETA],
                 fallbacks="default",
             )
+            started = perf_counter()
             for message in runner:
                 calls = [b.name for b in message.content if getattr(b, "type", "") == "tool_use"]
                 text = "".join(b.text for b in message.content if getattr(b, "type", "") == "text").strip()
                 if text:
                     final_text = text
+                observability.log_generation(
+                    self.name, "agent_step", message.model, prompt, text, (perf_counter() - started) * 1000,
+                    {"input": message.usage.input_tokens, "output": message.usage.output_tokens})
+                started = perf_counter()
                 trace.log(self.name, "llm_call", "chaser.agent_step",
                           data={"task": "chaser.agent", "tools": calls, "stop_reason": message.stop_reason,
                                 "model": message.model, "input_tokens": message.usage.input_tokens,
@@ -405,7 +419,7 @@ class Chaser(Agent):
         out = {"status": "mailed" if result.get("outbox_id") else "skipped", **result, "mode": "fallback"}
         scope = _fixture_scope(issue, r, ctx["ask"], ctx["decision_id"])
         fixture = _fixture_for(ctx["supplier_id"], scope, subject, body)
-        if result.get("outbox_id") and fixture:
+        if result.get("outbox_id") and fixture and not offline_request.get():
             self._deliver_reply(result["outbox_id"], ctx["supplier_id"], fixture.get("reply_body", ""),
                                 subject=fixture.get("reply_subject", ""), from_email=fixture.get("reply_from", ""),
                                 note=f"replayed recorded exchange {fixture['_path']}")

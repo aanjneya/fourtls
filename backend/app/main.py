@@ -6,12 +6,12 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import or_, text
 from sqlmodel import func, select
 
@@ -20,9 +20,9 @@ from ..agents.planner_queue import buyer_queue, current_option, selection_versio
 from ..agents.planner_delivery import DeliveryAdvice, SupplierQuote, already_requested
 
 from .. import system
-from ..core import events, policy, trace
+from ..core import events, observability, policy, trace
 from ..core.replay import ReplayUnavailable
-from ..core.config import get_settings
+from ..core.config import get_settings, offline_request
 from ..core.models import (
     AgentLog, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage, RiskScore,
     utcnow,
@@ -89,6 +89,20 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="CSEE Hack Procurement Agent Backend", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=1200, compresslevel=4)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def offline_demo(request, call_next):
+    # Replay/admin routes retain their startup-mode checks.
+    enabled = request.query_params.get("mock") == "1" and not request.url.path.startswith("/api/replay")
+    token = offline_request.set(enabled and not get_settings().mock_mode)
+    try:
+        response = await call_next(request)
+        if get_settings().mock_mode:
+            response.headers["X-Procurement-Mode"] = "mock"
+        return response
+    finally:
+        offline_request.reset(token)
 
 
 def _rows(model, *, order=None, where=None, limit: int = 500) -> list[dict]:
@@ -650,6 +664,7 @@ def customer_setup() -> dict:
         "customer": s.customer, "demo_buyer": s.demo_buyer, "site": s.site,
         "timezone": s.timezone, "currency": s.currency,
         "autonomy": {"mode": s.autonomy_mode, "auto_execute_below_eur": s.auto_execute_below_eur},
+        "tiered_autonomy": s.tiered_autonomy,
         "approval_matrix": [{"below_eur": r.below_eur, "approvers": list(r.approvers)} for r in s.approval_matrix],
     })
 
@@ -712,3 +727,35 @@ def truth_rows(table: str, limit: int = 1000, q: Optional[str] = None) -> dict:
 from .atlas import router as atlas_router
 
 app.include_router(atlas_router)
+
+
+@app.get("/api/observability/scores")
+def scores(limit: int = Query(default=100, ge=1, le=1000)):
+    return ok(observability.recent_scores(limit))
+
+
+class HumanFeedback(BaseModel):
+    trace_id: str = Field(min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9_-]+$")
+    name: Literal["buyer_approved", "tactic_outcome"]
+    value: float = Field(ge=0, le=1)
+    comment: str = Field(default="", max_length=2000)
+
+
+@app.post("/api/observability/feedback")
+def feedback(req: HumanFeedback):
+    # Human feedback cannot overwrite the automated guardrail measurements.
+    with session() as db:
+        if not db.exec(select(AgentLog.id).where(AgentLog.run_id == req.trace_id).limit(1)).first():
+            raise HTTPException(404, "Unknown run")
+    score = observability.record_score(req.trace_id, req.name, req.value, req.comment)
+    if score.get("id") is None:
+        raise HTTPException(503, "Unable to save feedback")
+    return ok(score)
+
+
+from ..agents import FEATURES, optional_module
+
+for _name in FEATURES.values():
+    _module = optional_module(__package__, _name)
+    if _module is not None:
+        app.include_router(_module.router)

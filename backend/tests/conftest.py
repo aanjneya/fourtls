@@ -10,6 +10,8 @@ def fresh_backend(tmp_path, monkeypatch):
     monkeypatch.setenv("REPLAY_DB_PATH", str(tmp_path / "demo.db"))
     monkeypatch.setenv("REPLAY_DIR", str(tmp_path / "replay"))
     monkeypatch.setenv("MOCK_MODE", "true")
+    monkeypatch.setenv("LANGFUSE_ENABLED", "false")
+    monkeypatch.setenv("CHASER_SEND", "false")
     from backend.core import config, store
     from backend import system
 
