@@ -528,3 +528,170 @@ Scope: comprehensive pain-point mapping across procurement. All five contacts re
 
 > Kind regards,
 > Clara
+
+## Fifth-round questions and replies · Walter prototype feedback · 12 December 2026
+
+All five contacts responded to a written description of the prototype. Their replies establish conditional interest and requirements, not hands-on testing or approval for production.
+
+- [Dr. Maren Vogt](#round-5--dr-maren-vogt): One recommendation with cost, line impact, visible assumptions and evidence would help Maren approve an expedite faster. She would revert to Excel if quality holds are ignored. Start with one buyer; Clara owns release decisions.
+- [Felix Brunner](#round-5--felix-brunner): PO line, confirmation delta and editable follow-up could replace much of Felix’s chase list. Handoffs need who spoke, when, the exact firm or tentative commitment, next evidence, next chase date and the revised confirmation. Test against his macros and keep SAP and Outlook authoritative for their respective records.
+- [Raj Patel](#round-5--raj-patel): Raj values container-to-PO-to-part linkage. A dock view needs current carrier and release status, collection reference, truck ETA and plant slot. Alert once only when production or an imminent cutoff requires a decision. Show freight cost and cutoff; leave booking to Raj.
+- [Nils Berger](#round-5--nils-berger): Nils supports a read-only pilot with source path, ingestion time, file hash, record key and source link. Stop on ambiguous keys, parts or revisions, unreconciled line quantities, cross-vendor or plant joins, or an EKET date without supplier evidence. Show stale-data limits; log acceptance and investigate EU hosting, SSO, DPA and model-data terms before production.
+- [Clara Weiss](#round-5--clara-weiss): Clara requires traceable lot and released revision, incoming inspection, documented containment and valid release or PPAP. Deviations need signed, dated concessions; she cites PP-07 v3.3 as a possible route for the vacant Castings role, not independently verified. Keep cases open if evidence or a human signature is missing, and show original documents with owner and expiry.
+
+**Suggested first pilot:** One buyer, read-only, with one late PO. Show one recommended next action, cost and line impact with source evidence. Keep supplier promise, SAP receipt and Quality release separate; do not mark a held or unverified lot as usable. Keep final decisions with the appropriate owner. This is a recommended next step, not a feature-completion claim.
+
+### Round 5 · Dr. Maren Vogt
+
+**Question**
+
+> Hi Dr. Vogt,
+>
+> Thanks again for telling us where the work gets stuck. We’ve built a local prototype called Walter, and I’d like your honest take on whether it would help.
+>
+> Walter links purchase orders, supplier confirmations, shipment records, stock, and posted receipts back to the original evidence. It shows which part limits planned production and lets a buyer compare what could change if a delivery comes through. It can turn a shipment reference into a receiving checklist and recheck when new records arrive. There’s also a negotiation view to compare a proposed price increase with a possible alternative, including its volume, route, revision, and deadline.
+>
+> A scenario is an estimate, a supplier promise isn’t a receipt, and a receipt doesn’t clear a quality hold. The pilot leaves supplier messages, order changes and release decisions to people.
+>
+> If Walter showed the limiting part, the likely production impact, and the evidence behind the recovery options, would that let you make a decision sooner? What would you need to see before approving an expedite or trusting an alternative in a negotiation?
+>
+> What would still send you back to your spreadsheet, inbox, or SAP? A specific reason you wouldn’t use it is just as helpful as something you like.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> hi shaurya. yes, if it gives me one credible recommendation, cost, line impact and teh evidence behind it. then i can approve an expedite faster.
+>
+> i go back to excel when the assumptions are hidden or stock ignores quality holds. clara owns release calls. try it w/ one buyer first. cfo jour fixe next
+> m.
+> Sent from my iPhone
+
+### Round 5 · Felix Brunner
+
+**Question**
+
+> Hi Felix,
+>
+> Thanks again for telling us where the work gets stuck. We’ve built a local prototype called Walter, and I’d like your honest take on whether it would help.
+>
+> Walter links purchase orders, supplier confirmations, shipment records, stock, and posted receipts back to the original evidence. It shows which part limits planned production and lets a buyer compare what could change if a delivery comes through. It can turn a shipment reference into a receiving checklist and recheck when new records arrive. There’s also a negotiation view to compare a proposed price increase with a possible alternative, including its volume, route, revision, and deadline.
+>
+> A scenario is an estimate, a supplier promise isn’t a receipt, and a receipt doesn’t clear a quality hold. The pilot leaves supplier messages, order changes and release decisions to people.
+>
+> Would seeing the PO line, supplier confirmation, changed date or quantity, and an editable follow-up together replace any part of your chase list? What would Walter have to capture from a phone call before you’d trust another buyer to take over?
+>
+> What would still send you back to your spreadsheet, inbox, or SAP? A specific reason you wouldn’t use it is just as helpful as something you like.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+>
+> Yes, the PO line, confirmation difference and editable follow-up in one place could replace a good part of my chase list. The production impact is useful too, provided it shows me the evidence and does not pretend it knows more than planning does. On paper, yes. In real life, one late board can look harmless until somebody has changed the schedule.
+>
+> For a handover, I would record who I spoke to, when, the exact commitment, whether it was a firm date or “we will try”, what I asked them to send next, and when the next chase is due. A link or attachment to the revised confirmation matters. Otherwise the next buyer inherits a nice story and no proof.
+>
+> I would still go to SAP for the actual order and stock position, Outlook for the full thread, and probably Excel while I am testing whether Walter catches what my macros catch. I would also go to Raj for shipment reality and Clara for a quality hold. If Walter runs in Outlook or Excel and does not require another IT project, I would try it with one buyer straight away. Nils will say that is not possible. Nils says that about everything. Nice guy, though.
+>
+> Felix
+
+### Round 5 · Raj Patel
+
+**Question**
+
+> Hi Raj,
+>
+> Thanks again for telling us where the work gets stuck. We’ve built a local prototype called Walter, and I’d like your honest take on whether it would help.
+>
+> Walter links purchase orders, supplier confirmations, shipment records, stock, and posted receipts back to the original evidence. It shows which part limits planned production and lets a buyer compare what could change if a delivery comes through. It can turn a shipment reference into a receiving checklist and recheck when new records arrive. There’s also a negotiation view to compare a proposed price increase with a possible alternative, including its volume, route, revision, and deadline.
+>
+> A scenario is an estimate, a supplier promise isn’t a receipt, and a receipt doesn’t clear a quality hold. The pilot leaves supplier messages, order changes and release decisions to people.
+>
+> If Walter turned a container reference into a checklist tied to the exact PO lines and parts, what would still be missing for you to hand it over to receiving? Which change should trigger a single alert, and which updates should stay quiet?
+>
+> What would still send you back to your spreadsheet, inbox, or SAP? A specific reason you wouldn’t use it is just as helpful as something you like.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+>
+> That container-to-PO-lines-and-parts link is the useful bit. For handover I would still need the live carrier status, terminal or customs release, collection reference, truck ETA and our plant slot. If Walter can show those in one dock-friendly screen, Receiving has something practical before the truck appears at the gate.
+>
+> Send one alert when a carrier ETA change means a part will miss the production need, or when free days and a terminal cut-off are about to force a truck decision. Quiet updates are routine vessel movement, small ETA wobble with enough buffer, and anything already received. One alert, not forty. Could this not be WhatsApp? Apparently IT prefers us cold and compliant.
+>
+> I would go back to the tracker when Walter has no current carrier data, or when the record cannot tell me whether a container is released and collectable. I would use SAP for the posted receipt and the buyer’s order change, because that is where the official record lives. I also would not let it book freight itself. Prepare the booking, show me the cost and cut-off, then let me press the button.
+>
+> Raj
+> (yard, gate 3)
+
+### Round 5 · Nils Berger
+
+**Question**
+
+> Hi Nils,
+>
+> Thanks again for telling us where the work gets stuck. We’ve built a local prototype called Walter, and I’d like your honest take on whether it would help.
+>
+> Walter links purchase orders, supplier confirmations, shipment records, stock, and posted receipts back to the original evidence. It shows which part limits planned production and lets a buyer compare what could change if a delivery comes through. It can turn a shipment reference into a receiving checklist and recheck when new records arrive. There’s also a negotiation view to compare a proposed price increase with a possible alternative, including its volume, route, revision, and deadline.
+>
+> A scenario is an estimate, a supplier promise isn’t a receipt, and a receipt doesn’t clear a quality hold. The pilot leaves supplier messages, order changes and release decisions to people.
+>
+> Would a read-only pilot that keeps every version of an export and points back to the original record fit your environment? Which mismatch should make Walter stop and ask for review instead of matching records automatically?
+>
+> What would still send you back to your spreadsheet, inbox, or SAP? A specific reason you wouldn’t use it is just as helpful as something you like.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+>
+> Yes. A read-only pilot on the existing exports fits, provided Walter keeps source path, ingestion time, file hash, record key and a link back to the original document or row. That would save me export archaeology, which is currently a real job.
+>
+> Stop for review when the PO item key does not match cleanly, when a supplier document identifies a different material or revision, when quantities cannot be reconciled at PO item level, or when a proposed match crosses vendor or plant. Also stop where the only “confirmation” is EKET-EINDT, because that may be a buyer’s manual entry rather than supplier evidence.
+>
+> I would still open SAP for current detail, especially ME23N and the change history, because your nightly extract can already be behind the last ME22N change. Raj and Clara will still need their own sources for physical receipt and quality status. Do not turn an estimate into a green traffic light without showing its assumptions. Sudo, my cat, would approve a dashboard by walking across it, which is about the same evidential standard I see in some macros.
+>
+> The negotiation view is Felix and Maren’s territory. Keep it clearly separated from a recommendation to change a PO, and log who accepted any scenario. For production I would ask about EU hosting, SSO, a DPA, and whether Acme data trains anyone’s model. Every vendor this year had an agent. None had a DPA.
+>
+> Nils
+
+### Round 5 · Clara Weiss
+
+**Question**
+
+> Hi Clara,
+>
+> Thanks again for telling us where the work gets stuck. We’ve built a local prototype called Walter, and I’d like your honest take on whether it would help.
+>
+> Walter links purchase orders, supplier confirmations, shipment records, stock, and posted receipts back to the original evidence. It shows which part limits planned production and lets a buyer compare what could change if a delivery comes through. It can turn a shipment reference into a receiving checklist and recheck when new records arrive. There’s also a negotiation view to compare a proposed price increase with a possible alternative, including its volume, route, revision, and deadline.
+>
+> A scenario is an estimate, a supplier promise isn’t a receipt, and a receipt doesn’t clear a quality hold. The pilot leaves supplier messages, order changes and release decisions to people.
+>
+> A posted receipt wouldn’t clear a hold in Walter. What evidence should someone see before they can count a replacement lot as usable, and who should sign off? Which missing detail should block the case from being marked resolved?
+>
+> What would still send you back to your spreadsheet, inbox, or SAP? A specific reason you wouldn’t use it is just as helpful as something you like.
+>
+> Thanks,
+> Shaurya
+
+**Answer**
+
+> Hi Shaurya,
+>
+> For the record, Walter sounds useful if the link is evidence, not a cheerful status label. Before a replacement lot counts as usable, I need its lot traceability, the released drawing revision, incoming-inspection evidence, the supplier’s containment evidence, and a valid supplier release or PPAP status. Where the lot deviates, it needs a concession with conditions and signatures from Supplier Quality and the responsible Category Lead. For the current vacant Castings role, PP-07 v3.3 gives Maren a defined exception route.
+>
+> A case must stay open when the lot is unidentified, the revision is absent or differs from the released one, inspection evidence is missing, containment is merely promised, or the decision has no named human signature and dated attachments. A receipt proves arrival. It proves very little else.
+>
+> I would return to my spreadsheet and inbox if Walter cannot show the actual certificate, concession, confirmation or inspection record beside its conclusion, including expiry date and owner. A summary drops exactly the sentence an auditor asks about. I would also need SAP to remain the source for posted receipts and stock. 94 days until the audit. Not that I’m counting.
+>
+> Kind regards,
+> Clara
