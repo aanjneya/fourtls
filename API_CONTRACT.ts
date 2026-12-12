@@ -645,6 +645,7 @@ export interface SupplierLinkRespondRequest {
  */
 export const API_ROUTES = {
   ATLAS: '/api/atlas',
+  NEGOTIATION: '/api/atlas/negotiation', // GET NegotiationCase or null when the documents cannot be linked
   HANDOFF: '/api/atlas/handoff', // POST prepare + monitor, GET current watch
   IMPORT: '/api/atlas/import',
   SOURCE: '/api/atlas/sources/:id',
@@ -746,4 +747,29 @@ export interface SupplierProfile {
 }
 export interface Location {
   id:string; name:string; lat:number; lon:number; source:string
+}
+
+// A read-only negotiation case. Money deltas are in hundredths of the letter currency.
+// A supplier confirmation proves one matching line. It never establishes new capacity.
+export interface NegotiationCase {
+  supplier: string; alternate: string; focus: string; currency: string;
+  letter: string; issued: string; effective: string; respond: string; increase: number;
+  drivers: string; agreement: string | null; noticeDays: number | null;
+  memo: string; year: number; volume: number; floor: number; originalShare: number;
+  products: string[];
+  components: {
+    id: string; name: string; current: number; requested: number; products: string[];
+    alternatives: {id: string; status: string}[];
+  }[];
+  exposure: {
+    order: string; line: number; part: string; quantity: number; difference: number;
+    source: string; date: string; confirmation: string | null; status: string;
+  }[];
+  routes: {shipment: string; supplier: string; origin: string | null; sources: string[]}[];
+  change: {source: string; from: string; revision: string; previous: string; useUp: boolean} | null;
+  prior: {order: string; source: string; quantity: number; revision: string; placed: string; due: string}[];
+  renewal: {
+    supplier: string; deadline: string; expires: string; current: string; fallback: string;
+    source: string; parts: string[];
+  } | null;
 }

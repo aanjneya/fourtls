@@ -14,6 +14,7 @@ from sqlmodel import select
 
 from .. import system
 from ..agents.handoff import latest_watch, prepare
+from ..agents import negotiation
 from ..core.atlas import snapshot
 from ..core.config import get_settings
 from ..core.models import SourceVersion
@@ -34,6 +35,12 @@ def response(data):
 def atlas():
     with system._lock:
         return response(snapshot())
+
+
+@router.get("/negotiation")
+def negotiation_case():
+    with system._lock:
+        return response(negotiation.prepare())
 
 
 @router.post("/handoff")

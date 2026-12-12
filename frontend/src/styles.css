@@ -793,3 +793,28 @@ footer {
   text-align: center;
   padding: 12px;
 }
+
+.wn-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.wn-head .date {
+  padding: 0;
+}
+.wn-launch {
+  padding: 10px 14px;
+  color: #075950;
+  background: #e0efea;
+  border: 1px solid #c8dfd8;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.wn-launch:hover {
+  background: #c9e6da;
+}
+@media (max-width: 930px) {
+  .wn-head .date {
+    display: none;
+  }
+}

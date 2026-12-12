@@ -40,6 +40,7 @@ import {
   type Open,
 } from './data'
 import { RouteMap } from './Network'
+import { NegotiationEntry } from './negotiation/Entry'
 import { Brief } from './Handoff'
 import { signal } from './signals'
 const Model = lazy(() => import('./Model'))
@@ -357,14 +358,17 @@ export function Overview({
             </label>
           </div>
         </div>
-        <span className="date">
-          {product.forecast && (
-            <>
-              <CalendarDays size={15} />
-              Stock as of {day(product.forecast.details.as_of)} {product.forecast.details.as_of.slice(0, 4)}
-            </>
-          )}
-        </span>
+        <div className="wn-head">
+          <NegotiationEntry data={data} />
+          <span className="date">
+            {product.forecast && (
+              <>
+                <CalendarDays size={15} />
+                Stock as of {day(product.forecast.details.as_of)} {product.forecast.details.as_of.slice(0, 4)}
+              </>
+            )}
+          </span>
+        </div>
       </div>
       <div className="hero">
         <Viewport data={data} parts={parts} product={product} open={open} />

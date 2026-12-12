@@ -120,7 +120,7 @@ def parse_order_confirmation(text: str) -> Optional[dict]:
 
 
 _ECN_LINE = re.compile(
-    r"\b(ECN-\d{4}-\d{3,})\s+(CMP-[A-Z]{3}-\d{3})\s+(.+?)\s+([A-Z])\s+([A-Z])\s+([^\n]+)",
+    r"\b(ECN-\d{4}-\d{3,})\s+(CMP-[A-Z]{3}-\d{3})\s+(.+?)\s+([A-Z])\s+([A-Z])\s+(.+?)(?=\s+ECN-\d{4}-\d{3,}\s+CMP-|\s+Reason\b|\Z)",
     re.S,
 )
 
@@ -134,7 +134,10 @@ def parse_ecn_pdf(text: str) -> list[dict]:
     rows = []
     for m in _ECN_LINE.finditer(text):
         ecn_id, part_id, _desc, rev_old, rev_new, use_up_txt = m.groups()
-        use_up = ("may be" in use_up_txt.lower() or "used up" in use_up_txt.lower())
+        # A PDF cell may wrap before its permission. Keep the next ECN out of this one.
+        rule = " ".join(use_up_txt.lower().split())
+        use_up = bool(re.search(r"\b(may be used|can be used|used up|use up|permitted)\b", rule)
+                      and not re.search(r"\b(no|not|never|cannot|forbidden|prohibited)\b", rule))
         reason_m = re.search(rf"{re.escape(ecn_id)}\s*:\s*([^\n]+)", text)
         rows.append({
             "change_id": ecn_id,
@@ -143,6 +146,8 @@ def parse_ecn_pdf(text: str) -> list[dict]:
             "rev_old": rev_old.upper(),
             "rev_new": rev_new.upper(),
             "use_up_old_rev": use_up,
+            "new_orders_only": bool(re.search(
+                rf"new purchase orders to rev\.?\s*{rev_new.lower()} only", rule)),
             "effective_from": effective_from,
             "reason": reason_m.group(1).strip() if reason_m else "",
         })

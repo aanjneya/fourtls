@@ -33,6 +33,7 @@ from ..core.models import (
     SupplierPartMap,
 )
 from .planner_counts import fitted_components
+from .ingest_docs import parse_ecn_pdf
 from ..core.store import all_rows, latest_by, query
 
 # Thresholds (configurable defaults — never domain values from Soony's data)
@@ -855,13 +856,37 @@ def _infer_batch_revision(ctx: CheckContext, lot: StockLot) -> tuple[str, str, s
 def check_revision_gate(ctx: CheckContext) -> list[CandidateFinding]:
     findings: list[CandidateFinding] = []
 
+    # A use-up exception can protect old stock while requiring a new drawing
+    # for subsequent orders. Check the original rule even on a previously indexed PDF.
+    rules = {(doc.path, row["change_id"]): row for doc in ctx.documents
+             if "engineering change notice" in doc.text.lower() for row in parse_ecn_pdf(doc.text)}
     for ecn in ctx.ecns:
         if not ecn.child_id or not ecn.rev_old or not ecn.rev_new:
             continue
-        if ecn.use_up_old_rev is True:
-            # Explicitly permitted (e.g. ECN-2026-119 CMP-GAM-009 rev A -> B: use up rev A)
+        rule = rules.get((ecn.source, ecn.change_id))
+        allowed = rule["use_up_old_rev"] if rule else ecn.use_up_old_rev
+        if allowed is True:
+            if rule and rule["new_orders_only"] and ecn.effective_from:
+                for po in ctx.pos:
+                    if (po.material_id != ecn.child_id or not _is_open_po(po) or not po.order_date
+                            or po.order_date < ecn.effective_from):
+                        continue
+                    matches = [oc for oc in ctx.ocs_by_po.get(po.po_number, [])
+                               if oc.material_id == po.material_id and oc.supplier_id == po.supplier_id
+                               and oc.po_line == po.po_line]
+                    if matches and all(oc.revision == ecn.rev_new for oc in matches):
+                        continue
+                    findings.append(CandidateFinding(
+                        type="missing_revision", kind=IssueKind.HUMAN_CHECK, severity=Severity.HIGH,
+                        key=f"{po.po_number}/{po.po_line}/{po.material_id}",
+                        summary=f"Verify revision {ecn.rev_new} on new PO {po.po_number}/{po.po_line}",
+                        reason=f"{ecn.change_id} permits earlier orders. Orders from {ecn.effective_from} require revision {ecn.rev_new}.",
+                        subject_type="po", subject_id=po.po_number, po_number=po.po_number,
+                        supplier_id=po.supplier_id, part_id=po.material_id,
+                        evidence=[Evidence(path=ecn.source, locator=ecn.change_id), Evidence(path=po.source, locator=po.po_number)],
+                    ))
             continue
-        if ecn.use_up_old_rev is not False:
+        if allowed is not False:
             continue
 
         part_id = ecn.child_id
