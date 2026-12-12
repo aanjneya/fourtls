@@ -17,6 +17,8 @@
 
 ## 2. Better Approaches & Winning Ideas
 
+- [ ] **Auction demo option**. Four of twelve purchased parts have two listed suppliers each. MCB-48 has Hwaseong ($9.80, 63 days) and Boise ($10.20, 28 days). These are reference terms. Collect fresh bids for the same specification and deadline before comparing. The existing quote form covers freight, and the negotiation screen exports an internal plan.
+
 - [ ] **Pitch candidate – trade time across orders**. Hwaseong PO 4500318973 has 11,800 MCB-12s scheduled Jan 18 and 18,500 MCB-48s slipping to Jan 25. Have Walter seek a partial schedule swap under a preapproved outreach policy, recalculate coverage for both board types after each reply, and secure a written proposal. Verify shared capacity and slack first. A PO change still needs buyer approval. See Felix’s third interview.
 
 <!-- Example:
