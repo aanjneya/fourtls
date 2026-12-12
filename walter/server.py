@@ -66,11 +66,14 @@ def ledger(item=None):
         return json.dumps([dict(payload=json.loads(b),parent=p,hash=h) for b,p,h in db.execute('SELECT payload,parent,hash FROM events ORDER BY seq')],separators=(',',':'),ensure_ascii=False).encode()
 
 PRODUCT_READS = re.compile(
-    r'/api/(?:assignments|atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
+    r'/api/(?:assignments|orders(?:/status|/[A-Z0-9-]+)?|atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
     r'profiles/(?:suppliers(?:/[A-Z0-9-]+)?|materials/[A-Z0-9-]+/activity)|risk|'
     r'contracts/amendments|sourcing/(?:capacity|supplier-updates|advisor/[A-Z0-9-]+))'
 )
-PRODUCT_WRITES = re.compile(r'/api/(?:assignments/[0-9]+/prepare|chaser/(?:outreach|drafts/[0-9]+/review))')
+PRODUCT_WRITES = re.compile(
+    r'/api/(?:assignments/[0-9]+/prepare|orders(?:/poll|/[A-Z0-9-]+/(?:proceed|push|approve|cancel|read))?|'
+    r'chaser/(?:outreach|drafts/[0-9]+/review))'
+)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -90,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self): self.do_GET()
 
     def product_api(self, body=None):
-        conn = HTTPConnection('127.0.0.1', 8017, timeout=30)
+        conn = HTTPConnection('127.0.0.1', 8017, timeout=90)
         try:
             headers = {'Content-Type': 'application/json'} if body is not None else {}
             conn.request(self.command, self.path, body, headers)

@@ -338,6 +338,11 @@ function SnapshotNetwork(props) {
         side={
           <div className="titleActions buttons">
             {!props.demo && (
+              <button className="primary" onClick={() => go('orders')}>
+                New order
+              </button>
+            )}
+            {!props.demo && (
               <button className="secondary" onClick={() => go('home')}>
                 By part
               </button>

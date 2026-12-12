@@ -35,6 +35,7 @@ import {
   Factory,
   MessagesSquare,
   Network as NetworkIcon,
+  Sparkles,
 } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -49,6 +50,8 @@ import { Routes } from './Routes'
 import { Assembly } from './Assembly'
 import { Inbox } from './Inbox'
 import { Bargain } from './Bargain'
+import { Orders } from './Orders'
+import { productApi } from './product-data.mjs'
 import recording from './recording.json'
 import { position } from './bargaining.mjs'
 import { replayLog } from './replay.mjs'
@@ -66,6 +69,7 @@ const menu = [
   ['ops', 'Work', Layers3, 'work'],
   ['assembly', 'Product', Boxes, 'assembly'],
   ['home', 'Network', Globe2, 'map'],
+  ['orders', 'New Order', Sparkles, 'new'],
   ['inbox', 'Inbox', MessagesSquare, 'all'],
   ['client', 'Clients', BriefcaseBusiness, 'buyer'],
   ['profiles', 'Suppliers', ContactRound, 'profile'],
@@ -224,6 +228,10 @@ function Shell() {
     [feedback, notify] = useState('')
   const [events, setEvents] = useState([]),
     [sample, setSample] = useState([])
+  const [orders, setOrders] = useState([])
+  const orderStages = useRef(new Map())
+  const pageRef = useRef(page)
+  pageRef.current = page
   const [step, setStep] = useState(-1),
     [paused, setPaused] = useState(false),
     [revision, setRev] = useState(0)
@@ -287,7 +295,7 @@ function Shell() {
     if (!keep && !tab && dest === 'inbox') tab = data?.cases.find((c) => c.lines[0].mid === focusPart.current)?.id
     if (dest === 'profiles' && ['buyer', 'team'].includes(tab)) dest = 'client'
     if (['ops', 'client', 'evidence'].includes(dest)) operate(true)
-    if (['assembly', 'home', 'inbox', 'paths', 'lab', 'desk', 'negotiation'].includes(dest)) operate(false)
+    if (['assembly', 'home', 'orders', 'inbox', 'paths', 'lab', 'desk', 'negotiation'].includes(dest)) operate(false)
     move(dest)
     setView(tab || menu.find((m) => m[0] === dest)[3])
     setBig(false)
@@ -547,6 +555,39 @@ function Shell() {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   })
+  async function refreshOrders() {
+    if (offline || demo) return
+    try {
+      const list = await productApi('orders')
+      const prev = orderStages.current
+      if (prev.size > 0) {
+        for (const ord of list) {
+          const oldStage = prev.get(ord.id)
+          if (oldStage && oldStage !== ord.stage && pageRef.current !== 'orders') {
+            if (ord.stage === 'negotiating') {
+              toast(`Walter is negotiating with ${ord.selected_supplier_name || 'supplier'} (${ord.part_id}).`)
+            } else if (ord.stage === 'awaiting_approval') {
+              toast(`Deal ready for sign-off: ${ord.selected_supplier_name} (${ord.part_name || ord.part_id}).`)
+            }
+          }
+        }
+      }
+      orderStages.current = new Map(list.map((o) => [o.id, o.stage]))
+      setOrders(list)
+    } catch {
+      // ignore background poll errors when backend is starting
+    }
+  }
+  const hasActiveOrders = orders.some((o) => ['processing', 'spec', 'selecting', 'negotiating'].includes(o.stage))
+  const unreadOrdersCount = orders.filter((o) => o.unread || o.stage === 'awaiting_approval').length
+  useEffect(() => {
+    if (offline || demo) return
+    void refreshOrders()
+    const timer = setInterval(() => {
+      if (!document.hidden) void refreshOrders()
+    }, hasActiveOrders ? 2500 : 12000)
+    return () => clearInterval(timer)
+  }, [offline, demo, hasActiveOrders])
   if (!data)
     return (
       <div className="loading">
@@ -585,11 +626,15 @@ function Shell() {
     write,
     demo,
     reload,
+    orders,
+    setOrders,
+    refreshOrders,
   }
   const View = {
     paths: Sourcing,
     ops: Operator,
     assembly: Assembly,
+    orders: Orders,
     inbox: Inbox,
     home: Routes,
     profiles: Profiles,
@@ -637,7 +682,7 @@ function Shell() {
               .filter(([k]) =>
                 (operator
                   ? ['ops', 'client', 'profiles', 'evidence']
-                  : ['assembly', 'home', 'inbox', 'profiles', 'paths']
+                  : ['assembly', 'home', 'orders', 'inbox', 'profiles', 'paths']
                 ).includes(k),
               )
               .map(([key, label, Icon]) => (
@@ -663,6 +708,18 @@ function Shell() {
                 >
                   <Icon size={17} strokeWidth={1.85} />
                   {label}
+                  {key === 'orders' && (hasActiveOrders || unreadOrdersCount > 0) && (
+                    <span
+                      className={'navBadge' + (hasActiveOrders ? ' pulsing' : '')}
+                      title={
+                        hasActiveOrders
+                          ? 'Walter is actively negotiating'
+                          : `${unreadOrdersCount} order update${unreadOrdersCount === 1 ? '' : 's'}`
+                      }
+                    >
+                      {unreadOrdersCount > 0 ? unreadOrdersCount : '•'}
+                    </span>
+                  )}
                 </button>
               ))}
           </nav>
