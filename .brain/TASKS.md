@@ -54,3 +54,5 @@
 - [x] `@aanjneya` Initialize 4-person hackathon repo, `second-brain` skill, `AGENTS.md`, and symlinks
 - [x] `@aanjneya` Harden hackathon infra: 3-way `brain-push.sh`, `.githooks/pre-push`, `verify.sh`, `setup.sh`, `@AGENTS.md`, zero-intervention brain sync
 - [x] `@aanjneya` Port `titans-procurement-intel` backend into `fourtls` and adapt to Acme Corporation (`backend/`, `API_CONTRACT.ts`, `.env.example`)
+
+- [x] @leo Sourcing allocation comparison and one-click comparable RFQ (walter/, backend/app/rounds.py, backend/agents/rounds.py, API_CONTRACT.ts)
