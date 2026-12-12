@@ -11,6 +11,7 @@ export interface HeadroomScenario {
   safety_units?: number
   lead_days?: number
   approval_days?: number
+  round_hours?: number
   reply_by?: string
   required_by?: string
   quantity?: number
@@ -46,6 +47,9 @@ export interface BuyerHeadroom {
   notice_reply_by: string | null
   decision_by: string | null
   negotiation_days: number | null
+  round_hours: number | null
+  round_basis: 'buyer' | 'median_first_reply' | null
+  possible_rounds: number | null
   action: string
   constraints: string[]
   basis: string

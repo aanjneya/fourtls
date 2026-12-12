@@ -6,6 +6,7 @@ from sqlmodel import select
 from ..core import events, models as m, policy
 from ..core.store import session
 from .base import Agent, register
+from .headroom import HeadroomScenario, headroom
 from .negotiation import letter
 from .risk_scoring import GRADE_TO_RATING
 
@@ -102,11 +103,24 @@ def prepare_brief(supplier_id):
             advice += " Previously effective with this contact: " + contact.worked_strategies[-1]
         if contact and contact.avoid_strategies:
             advice += " Avoid: " + contact.avoid_strategies[-1]
+        if profile:
+            history = profile.metrics.get("materials", {}).get(part) or profile.metrics
+            tactics = history if history.get("outcome_count") else profile.metrics
+            prompts = tactics.get("playbook", [])[:2]
+            checks = history.get("playbook", [])[-1:] if history.get("discrepancy_types") else []
+            for prompt in dict.fromkeys(prompts + checks):
+                advice += f" {prompt}"
+        if not profile or profile.metrics.get("score") is None:
+            advice += " Verify a baseline before relying on any performance claim."
+        windows = headroom(db, HeadroomScenario(part_id=part, supplier_id=supplier_id)) if part else []
+        window = windows[0] if windows else None
+        if window:
+            advice += " " + window["action"] + " " + window["commercial"]["action"]
         return dict(
             supplier_id=supplier_id, supplier=supplier.name, part_id=part, profile=profile, contact=contact,
             agreement=term, agreement_as_of=effective, audits=findings, audit_count=len(relevant), batna=candidate,
             alternative_status=("unavailable" if not candidate else "blocked" if blockers else "requires_quote"),
-            strategy=advice,
+            strategy=advice, headroom=window,
             price_history=[dict(po_number=o.po_number, po_line=o.po_line, date=o.order_date,
                                 unit_price=o.unit_price, currency=o.currency, source=o.source) for o in orders],
             notice={k: v for k, v in notice.items() if k != "prices"} if notice else None,
