@@ -64,3 +64,7 @@
 - [x] @leo Show one backend-ranked supplier move per part in Walter and remove priority badges from the action checklist (walter/src/SourcingReview.jsx, walter/src/style.css)
 
 - [x] @leo Persist supplier switch handoffs and resume blocked requests in the Chaser worker without a user retry (backend/app/rounds.py, backend/app/assignments.py, walter/src/SourcingReview.jsx)
+
+- [x] @leo Run Scout automatically on single-source opportunities and show sourced, unverified leads in Walter (backend/agents/backup_scout.py, backend/app/, walter/src/SourcingReview.jsx, API_CONTRACT.ts)
+
+- [x] @leo Reuse the Walter globe closing screen as the workspace landing page while retaining deep links (walter/src/main.jsx, walter/src/style.css)
