@@ -100,8 +100,8 @@ _MONTHS = {
 _QTY_RE = re.compile(r"\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?\s*[kK]|\d{2,7})\b")
 _PRICE_RE = re.compile(
     r"(?:under|below|max|at|target|<=|around|~|price\s+of|offer\s+of)?\s*"
-    r"(CNY|USD|EUR|PLN|INR|GBP|RMB|€|\$|¥)\s*(\d+(?:\.\d+)?)|"
-    r"(\d+(?:\.\d+)?)\s*(CNY|USD|EUR|PLN|INR|GBP|RMB|€|\$|¥)",
+    r"(CNY|USD|EUR|PLN|INR|GBP|RMB|€|\$|¥)\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)|"
+    r"(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*(CNY|USD|EUR|PLN|INR|GBP|RMB|€|\$|¥)",
     re.I,
 )
 _DAYS_RE = re.compile(r"(?:under|within|in|max|<=|less than|lead\s*time\s*(?:of|:)?)?\s*(\d{1,3})\s*(?:days?|d\b)", re.I)
@@ -171,7 +171,7 @@ def _extract_price_and_currency(text: str) -> tuple[Optional[float], Optional[st
         num_raw, cur_raw = match.group(3), match.group(4)
     cur = _CURRENCY_MAP.get(cur_raw.upper(), cur_raw.upper())
     try:
-        return float(num_raw), cur
+        return float(num_raw.replace(",", "")), cur
     except ValueError:
         return None, cur
 
@@ -740,18 +740,19 @@ def _parse_supplier_reply(body: str, fallback_currency: str, fallback_price: flo
     # are not mistaken for the supplier's actual active quotation ("Our quotation remains EUR 0.42... 21 days").
     sentences = [s.strip() for s in re.split(r"(?<=[.!?\n])\s+", body.strip()) if s.strip()]
     neg_re = re.compile(r"\b(?:cannot|can't|unable to|decline|declined|reject|not able to|won't|will not)\b", re.I)
-    active_sentences = [s for s in sentences if not neg_re.search(s)]
-    search_text = " ".join(active_sentences) if active_sentences else body
+    tooling_re = re.compile(r"\b(?:tool(?:ing)?|insert|mould|mold|nre|setup|one[-\s]?time)\b", re.I)
+    active_sentences = [s for s in sentences if not neg_re.search(s) and not tooling_re.search(s)]
+    search_text = " ".join(active_sentences) if active_sentences else ""
 
-    price, cur = _extract_price_and_currency(search_text)
-    _, days = _extract_deadline(search_text)
+    price, cur = _extract_price_and_currency(search_text) if search_text else (None, None)
+    _, days = _extract_deadline(search_text or body)
     lower = body.casefold()
     has_explicit_price = price is not None
     asks_question = ("?" in body) or any(
-        w in lower for w in ("please confirm whether", "could you clarify", "please clarify", "did you mean", "please confirm if")
+        w in lower for w in ("please confirm whether", "could you clarify", "please clarify", "did you mean", "please confirm if", "please send the rev")
     )
     needs_clarification = asks_question and not has_explicit_price
-    clarification_q = next((s for s in sentences if "?" in s or "confirm" in s.lower() or "clarify" in s.lower()), "") if needs_clarification else ""
+    clarification_q = next((s for s in sentences if "?" in s or "confirm" in s.lower() or "clarify" in s.lower() or "please send" in s.lower()), "") if needs_clarification else ""
     rejected = bool(neg_re.search(body))
     accepted = (not rejected) and (not needs_clarification) and any(
         w in lower for w in ("we accept", "we can confirm", "agreed", "approved", "confirm the", "can meet", "best and final")
@@ -761,7 +762,10 @@ def _parse_supplier_reply(body: str, fallback_currency: str, fallback_price: flo
     )
     rev_ok: Optional[bool] = None
     if "rev" in lower:
-        rev_ok = "cannot" not in lower and "rev b only" not in lower and "not available" not in lower
+        rev_blocked = any(
+            p in lower for p in ("have not received", "haven't received", "rev b only", "rev. b only", "to acme drawing rev. b", "cannot confirm rev", "not available")
+        )
+        rev_ok = not rev_blocked
 
     summary = sentences[0][:180] if sentences else "Supplier replied"
 
@@ -769,11 +773,12 @@ def _parse_supplier_reply(body: str, fallback_currency: str, fallback_price: flo
         try:
             res = llm.extract(
                 (
-                    f"Extract the supplier's ACTUAL active commercial offer from this email reply:\n\n{body}\n\n"
+                    f"Extract the supplier's ACTUAL active per-unit commercial offer from this email reply:\n\n{body}\n\n"
                     f"CRITICAL:\n"
                     f"- Do NOT extract numbers from rejected buyer counter-offers (e.g. 'I cannot accept EUR 0.3948 or 19 days').\n"
-                    f"- If the supplier did NOT quote a unit price and is asking for clarification (e.g. about a typo, date, drawing, or dimension), "
-                    f"leave unit_price=null, set needs_clarification=true, and summarize their question in clarification_question.\n"
+                    f"- Do NOT confuse one-time tooling / mold / insert / NRE charges (e.g. 'tool insert cost is USD 18,000') with a per-unit price!\n"
+                    f"- If the supplier has NOT quoted a per-unit price yet (e.g. asks for drawings/clarification first), leave unit_price=null and set needs_clarification=true.\n"
+                    f"- Set revision_confirmed=false if they do not have or cannot yet build to the required drawing revision.\n"
                     f"- Set accepted_terms=true if they accepted the buyer's counter-offer.\n"
                     f"- Set final_offer=true ONLY if they explicitly state this is their final/floor price or firmly refuse any further discount.\n"
                     f"Default currency if implied: {fallback_currency}."
@@ -781,7 +786,7 @@ def _parse_supplier_reply(body: str, fallback_currency: str, fallback_price: flo
                 ParsedSupplierReplyLLM,
                 agent="order_agent",
                 task="order_parse_reply",
-                system="Extract only the supplier's active commercial terms, never invent a price when they only asked a question.",
+                system="Extract only the supplier's active per-unit commercial terms. Never confuse tooling costs with unit prices.",
             )
             if res:
                 price = res.unit_price
@@ -893,7 +898,7 @@ def _advance_to_counter(db, order: m.AutonomousOrder) -> None:
     responded = []
     for cand in order.candidates:
         t = threads.get(cand["supplier_id"])
-        if t and t.get("offer"):
+        if t and t.get("offer") and t["offer"].get("unit_price") is not None:
             offer = t["offer"]
             p_eur = _to_eur(float(offer["unit_price"]), offer["currency"], rates)
             d = int(offer["lead_days"])
@@ -903,7 +908,9 @@ def _advance_to_counter(db, order: m.AutonomousOrder) -> None:
             if max_lead is not None:
                 score += (20.0 if urgency == "urgent" else 10.0) if d <= max_lead else -min(25.0, (d - max_lead) * 0.5)
             if offer.get("revision_confirmed") is False:
-                score -= 25.0
+                score -= 35.0
+            if not offer.get("has_price", True):
+                score -= 40.0
             responded.append((cand, offer, p_eur, score))
 
     if not responded:
@@ -1233,6 +1240,12 @@ def poll_order_replies() -> dict[str, Any]:
             cand = next((c for c in order.candidates if c["supplier_id"] == sup_id), order.candidates[0])
             outbox_id = (t.get("outbox_ids") or [None])[-1]
 
+            # Guard against concurrent poll races (manual Check inbox vs 15s background poller)
+            if inc.message_id and db.exec(
+                select(m.InboxMessage.id).where(m.InboxMessage.transport_message_id == inc.message_id)
+            ).first():
+                continue
+
             # Record real InboxMessage and commit BEFORE calling OpenAI so SQLite never locks
             inbox_msg = m.InboxMessage(
                 supplier_id=sup_id,
@@ -1251,7 +1264,11 @@ def poll_order_replies() -> dict[str, Any]:
                 if ob:
                     ob.status = "replied"
                     db.add(ob)
-            db.commit()
+            try:
+                db.commit()
+            except Exception:
+                db.rollback()
+                continue
 
             parsed = _parse_supplier_reply(
                 inc.body,
@@ -1787,6 +1804,97 @@ def mark_read(order_id: str) -> dict[str, Any]:
             db.add(order)
             db.commit()
         return order.model_dump(mode="json")
+
+
+def send_benchmark_nudges(*, cadence_days: int = 60, dry_run: bool = False) -> dict[str, Any]:
+    """Send a constructive bi-monthly (60-day cooldown) delivery performance follow-up
+    to suppliers shipping slower than Acme's anonymous peer median.
+    """
+    if not dry_run:
+        _require_live()
+
+    cutoff = m.utcnow() - timedelta(days=cadence_days)
+    sent_items: list[dict[str, Any]] = []
+    skipped_items: list[dict[str, Any]] = []
+
+    with session() as db:
+        profiles = db.exec(select(m.SupplierProfile)).all()
+        suppliers = {s.supplier_id: s for s in db.exec(select(m.Supplier)).all()}
+        measured_otd = sorted(p.on_time_pct for p in profiles if p.on_time_pct is not None)
+        peer_median_otd = round(measured_otd[len(measured_otd) // 2], 1) if measured_otd else None
+
+        targets = [
+            (p, suppliers[p.supplier_id])
+            for p in profiles
+            if p.benchmark == "slower"
+            and p.supplier_id in suppliers
+            and suppliers[p.supplier_id].contact_email
+        ]
+
+        # Check 60-day cooldown per supplier before sending
+        eligible: list[tuple[m.SupplierProfile, m.Supplier]] = []
+        for prof, sup in targets:
+            recent = db.exec(
+                select(m.OutboxMessage)
+                .where(
+                    m.OutboxMessage.supplier_id == sup.supplier_id,
+                    m.OutboxMessage.subject.like("%Delivery Performance Benchmark%"),
+                    m.OutboxMessage.sent_at >= cutoff,
+                )
+            ).first()
+            if recent:
+                skipped_items.append({
+                    "supplier_id": sup.supplier_id,
+                    "name": sup.name,
+                    "reason": f"Already sent within last {cadence_days} days (outbox #{recent.id})",
+                })
+            else:
+                eligible.append((prof, sup))
+
+    # Draft & send outside DB write lock
+    for prof, sup in eligible:
+        otd = f"{prof.on_time_pct:.1f}%" if prof.on_time_pct is not None else "below peer median"
+        slip = f"{prof.avg_slip_days:.2f} days" if prof.avg_slip_days is not None else "above peer median"
+        peer_note = f" (versus our supplier peer median of ~{peer_median_otd:.1f}%)" if peer_median_otd is not None else ""
+        subject = f"Bi-Monthly Delivery Performance Benchmark — {sup.name}"
+        body = (
+            f"Dear {sup.contact_name or sup.name},\n\n"
+            f"As part of our bi-monthly supplier performance review at Acme Corporation GmbH (Hamburg plant), "
+            f"we are sharing a brief update on your recent delivery performance.\n\n"
+            f"Across recorded deliveries in our workspace, {sup.name} is currently tracking at {otd} on-time delivery "
+            f"with an average delivery slip of {slip}{peer_note}, which is slower than our peer average.\n\n"
+            f"We value our partnership and want to help you qualify for stronger future volume allocation. "
+            f"Could you share what steps or scheduling adjustments we can align on over the next two months "
+            f"to improve on-time arrival performance?\n\n"
+            f"Best regards,\n"
+            f"Walter\nProcurement | Acme Corporation GmbH, Hamburg Plant"
+        )
+        if dry_run:
+            sent_items.append({"supplier_id": sup.supplier_id, "name": sup.name, "to_email": sup.contact_email, "subject": subject, "dry_run": True})
+            continue
+
+        msg_id = mail.new_message_id()
+        mail.send(sup.contact_email, subject, body, message_id=msg_id)
+        with session() as db:
+            row = m.OutboxMessage(
+                supplier_id=sup.supplier_id,
+                to_email=sup.contact_email,
+                language="EN",
+                subject=subject,
+                body=body,
+                body_en=body,
+                status="sent",
+                sent_at=m.utcnow(),
+                message_id=msg_id,
+                run_id=trace.current_run_id() or trace.new_run_id(),
+            )
+            db.add(row)
+            db.commit()
+            outbox_id = row.id
+        trace.log("order_agent", "benchmark_nudge_sent", f"Sent 60-day delivery benchmark review to {sup.name}", data={"supplier_id": sup.supplier_id, "outbox_id": outbox_id})
+        sent_items.append({"supplier_id": sup.supplier_id, "name": sup.name, "to_email": sup.contact_email, "outbox_id": outbox_id, "on_time_pct": prof.on_time_pct, "avg_slip_days": prof.avg_slip_days})
+
+    return {"cadence_days": cadence_days, "sent": sent_items, "skipped": skipped_items}
 
 
 # ---------------------------------------------------------------------------
