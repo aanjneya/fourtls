@@ -1,0 +1,74 @@
+{
+  "radar": {
+    "supplierPoints": {
+      "SUP-0019": 41.7,
+      "SUP-0029": 44.0
+    },
+    "guangzhouWithoutMarkets": 38.1,
+    "externalCap": 24.0,
+    "partPoints": 19.2,
+    "partGrade": "AAA",
+    "modeledPartPoints": 19.5,
+    "modeledGrade": "AAA",
+    "startUnits": 82627,
+    "dailyUse": 7300.0,
+    "firstShortDay": 12,
+    "zeroArrivals": [
+      {
+        "days": 7,
+        "balance": 31527.0,
+        "shortage": 0
+      },
+      {
+        "days": 14,
+        "balance": -19573.0,
+        "shortage": 19573.0
+      },
+      {
+        "days": 21,
+        "balance": -70673.0,
+        "shortage": 70673.0
+      }
+    ]
+  },
+  "reference": {
+    "before": {
+      "units": {
+        "SUP-0019": 1051200,
+        "SUP-0029": 700800
+      },
+      "annualCny": 10410384,
+      "weightedLeadDays": 64.4
+    },
+    "scenario": {
+      "units": {
+        "SUP-0019": 525600,
+        "SUP-0029": 1226400
+      },
+      "annualCny": 10215912,
+      "weightedLeadDays": 60.2
+    },
+    "unitsMoved": 525600,
+    "grossAnnualCny": 194472,
+    "weightedDaysSaved": 4.2,
+    "suppliersRemoved": 0,
+    "rampWeeks": 8,
+    "buyerHours": 24,
+    "buyerHourlyEur": 60,
+    "toolingEur": 2500,
+    "bufferWeeks": 1,
+    "netFirstYearEur": null
+  },
+  "revision": {
+    "quoted": "B",
+    "required": "C",
+    "effective": "2026-12-14",
+    "grossAnnualCny": null,
+    "weightedDaysSaved": null
+  },
+  "toolingProposal": {
+    "currency": "USD",
+    "amount": 18000.0,
+    "additional_weeks": 4
+  }
+}

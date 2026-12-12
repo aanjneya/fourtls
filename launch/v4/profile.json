@@ -1,0 +1,47 @@
+{
+  "scenario": {
+    "ordered": 1000,
+    "confirmed": 1000,
+    "steps": [
+      {
+        "status": "open",
+        "posted": 800.0,
+        "missing": 200.0,
+        "attribution": "unknown",
+        "supplierFaults": 0
+      },
+      {
+        "status": "closed_short",
+        "posted": 800.0,
+        "missing": 200.0,
+        "attribution": "supplier_fault",
+        "supplierFaults": 1
+      },
+      {
+        "status": "reconciled",
+        "posted": 1000.0,
+        "missing": 0.0,
+        "attribution": "cleared",
+        "supplierFaults": 0
+      }
+    ]
+  },
+  "pilot": {
+    "supplier": "Dongguan",
+    "scope": "All parts",
+    "timedLines": 108,
+    "onTime": 85,
+    "onTimePct": 78.7,
+    "averageDelayDays": 0.51,
+    "peerMedianDays": 0.39,
+    "peerCount": 5,
+    "benchmark": "slower",
+    "firstReplySeconds": {
+      "Dongguan": 168,
+      "Guangzhou": 227
+    },
+    "threadsPerSupplier": 1,
+    "pricingReplyDue": "2026-12-18",
+    "reviewedNegotiations": 0
+  }
+}
