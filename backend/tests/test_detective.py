@@ -76,6 +76,28 @@ def test_pdf_handoff_stale_po_and_ambiguous_revision():
     }
 
 
+def test_corrected_receipt_and_tracker_clear_previous_discrepancies():
+    bus, _ = _bus()
+    add_all([
+        PurchaseOrder(**_line(), source="po.csv", quantity=100, status="delivered"),
+        OrderConfirmation(**_line(), source="oa.pdf", quantity=100),
+        GoodsReceipt(**_line(), source="receiving.csv", gr_number="gr", qty_ordered=100,
+                     qty_received=80, remark="short delivery"),
+        PurchaseOrder(**{**_line(), "po_number": "B"}, source="po.csv", quantity=100,
+                      promised_date=date(2026, 12, 12), status="open"),
+        Shipment(shipment_id="S", supplier_id="V", carrier_id="F", status="delayed",
+                 eta=date(2026, 12, 15), source="tracker.csv"),
+        ShipmentPO(shipment_id="S", po_number="B"),
+    ])
+    assert {r.root_cause for r in _refresh(bus)} == {"carrier_delay", "supplier_fault"}
+    add_all([
+        GoodsReceipt(**_line(), source="receiving.csv", gr_number="gr", qty_ordered=100, qty_received=100),
+        Shipment(shipment_id="S", supplier_id="V", carrier_id="F", status="on_time",
+                 eta=date(2026, 12, 12), source="tracker.csv"),
+    ])
+    assert _refresh(bus) == []
+
+
 def test_linked_delayed_carrier_and_posting_anomaly_are_neutral():
     bus, _ = _bus()
     add_all([

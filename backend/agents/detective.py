@@ -112,7 +112,9 @@ def _shipments(db, orders):
     by_order = defaultdict(list)
     for po in orders:
         by_order[po.po_number].append(po)
-    for ship in db.exec(select(Shipment)):
+    # A corrected tracker replaces its previous ETA. Keep independent sources
+    # separate so an ERP/tracker disagreement stays visible.
+    for ship in latest_by(db.exec(select(Shipment)), "shipment_id", "source"):
         for number in numbers[ship.shipment_id]:
             candidates = [p for p in by_order[number] if p.supplier_id == ship.supplier_id and
                           (not materials[ship.shipment_id] or p.material_id in materials[ship.shipment_id])]
@@ -127,7 +129,11 @@ def _lines(db):
     for key, ship, unique in _shipments(db, orders):
         shipments[key].append((ship, unique))
     for model, index in ((OrderConfirmation, confirmations), (GoodsReceipt, receipts)):
-        for row in db.exec(select(model).order_by(model.id)):
+        rows = db.exec(select(model).order_by(model.id)).all()
+        if model is GoodsReceipt:
+            # Repeated exports of one GR must not inflate quantity or mask a shortage.
+            rows = latest_by(rows, "gr_number", "po_number", "po_line", "material_id", "supplier_id")
+        for row in rows:
             po = items.get(_item(row))
             if not po or (isinstance(row, GoodsReceipt) and po.plant and row.plant and row.plant != po.plant):
                 yield _cause(row, "unmatched_item", "No exact PO item, supplier, material and site match.")
@@ -135,7 +141,7 @@ def _lines(db):
             index[po.id].append(row)
 
     for po in items.values():
-        if po.status == "cancelled":
+        if po.status.lower() in {"cancelled", "canceled"}:
             continue
         oas, grs = confirmations[po.id], receipts[po.id]
         oa = oas[0] if len(oas) == 1 else None
