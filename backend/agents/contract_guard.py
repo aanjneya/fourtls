@@ -142,6 +142,38 @@ def _line_key(row):
     return row.supplier_id, row.po_number, row.po_line, row.material_id
 
 
+def _pending_notice(po, confirmations, notices):
+    """A later written delivery can expose an open line even if ERP requested it earlier."""
+    if po.status not in _OPEN:
+        return None, None
+    dates = [po.requested_date, po.promised_date, *(oa.delivery_date for oa in confirmations)]
+    due = max(filter(None, dates), default=None)
+    applicable = [n for n in notices if (not due or n["from"] <= str(due)) and n["price"] > n["previous"]]
+    return max(applicable, key=lambda n: n["from"], default=None), due
+
+
+def _proposed_totals(orders, totals, confirmations, notices, received):
+    """PP-07 is per order. Use the highest proposed increase per line exactly once.
+
+    An OA and a notice can describe the same price increase. Do not double charge
+    it or offset it with as-yet unaccepted reductions on a different item.
+    """
+    proposed = totals.copy()
+    for po in orders:
+        if po.po_number not in proposed:
+            continue
+        key = _line_key(po)
+        price, qty = _decimal(po.unit_price), _decimal(po.quantity)
+        exposure = max(((_decimal(oa.unit_price) - price) * qty for oa in confirmations[key]
+                        if oa.unit_price is not None and oa.currency == "EUR"), default=Decimal(0))
+        notice, due = _pending_notice(po, confirmations[key], notices[po.supplier_id, po.material_id])
+        if notice and due and notice["currency"] == "EUR":
+            remaining = max(0, qty - received[key])
+            exposure = max(exposure, (_decimal(notice["price"]) - price) * remaining)
+        proposed[po.po_number] += max(0, exposure)
+    return proposed
+
+
 def _audits(terms, docs, checks):
     materials = {x.component_id: x for x in store.all_rows(m.Material)}
     suppliers = {x.supplier_id: x for x in store.all_rows(m.Supplier)}
@@ -158,13 +190,15 @@ def _audits(terms, docs, checks):
         if row.po_line is not None:
             confirmations[_line_key(row)].append(row)
     received = defaultdict(Decimal)
-    for row in store.latest_by(store.all_rows(m.GoodsReceipt), "gr_number", "po_number", "po_line", "material_id"):
+    for row in store.latest_by(store.all_rows(m.GoodsReceipt), "gr_number", "po_number", "po_line", "material_id",
+                               "supplier_id"):
         if row.po_line is not None and row.qty_received is not None:
             received[_line_key(row)] += _decimal(row.qty_received)
 
     orders = [po for po in store.latest_by(store.all_rows(m.PurchaseOrder), "po_number", "po_line")
               if po.status not in {"cancelled", "canceled"}]
     totals = _po_totals(orders)
+    proposed = _proposed_totals(orders, totals, confirmations, notices, received)
     for po in orders:
         sid, number, line, part = _line_key(po)
         candidates = by_part[sid, part]
@@ -187,9 +221,7 @@ def _audits(terms, docs, checks):
         def audit(kind, reason, *, source="", extra=None, delta=None, quantity=qty, tag=""):
             review_fx = kind == "currency_mismatch" or (extra or {}).get("currency_mismatch", False)
             exposure = delta * quantity if delta is not None and quantity is not None else None
-            value = None if review_fx else total
-            if value is not None and exposure is not None and kind != "unit_price_drift":
-                value = max(value, value + exposure)
+            value = None if review_fx else proposed.get(number)
             route = _route(value, category)
             if kind == "conditional_release":
                 lead = f"Category Lead {category}"
@@ -215,7 +247,7 @@ def _audits(terms, docs, checks):
                             source=release_policy.path,
                             extra=dict(conditional_expiry=str(expiry), blocked=True,
                                        release_quote=term.details["release_quote"], quality_approval="Supplier Quality Lead",
-                                       value_approver=_route(total, category)))
+                                       value_approver=_route(proposed.get(number), category)))
         if term:
             mismatch = po.currency != term.currency
             drift = po.unit_price is not None and _decimal(po.unit_price) != _decimal(term.unit_price)
@@ -253,21 +285,22 @@ def _audits(terms, docs, checks):
             if row:
                 yield row
 
-        due = po.requested_date or po.promised_date
-        if po.status not in _OPEN or not due:
+        proposal, due = _pending_notice(po, confirmations[_line_key(po)], notices[sid, part])
+        if not proposal:
             continue
         remaining = max(Decimal(0), qty - received[_line_key(po)]) if qty is not None else None
-        applicable = [n for n in notices[sid, part] if n["from"] <= str(due) and n["price"] > n["previous"]]
-        if not applicable or remaining == 0:
+        if remaining == 0:
             continue
-        proposal = max(applicable, key=lambda x: x["from"])
         same_currency = proposal["currency"] == po.currency and (not term or term.currency == po.currency)
         delta = (_decimal(proposal["price"]) - _decimal(po.unit_price)
-                 if same_currency and po.unit_price is not None else None)
+                 if same_currency and po.unit_price is not None and due else None)
         reason = ("PO matches the supplier list. Verify its effective date and acceptance against the agreement."
                   if delta == 0 else "A price notice alone cannot amend this order. Check acceptance and dates.")
+        if not due:
+            reason = "Delivery date unknown. Confirm whether the proposed increase applies before pricing the order."
         row = audit("unilateral_notice", reason, delta=delta, quantity=remaining, source=proposal["source"],
                     extra=dict(notice=proposal, blocked=True, remaining=float(remaining) if remaining is not None else None,
+                               latest_delivery=str(due) if due else None,
                                effective=proposal["from"], proposed_price=proposal["price"], currency_mismatch=not same_currency,
                                notice_days=term.details.get("notice_days") if term else None))
         checks["no_silent_fx"].append(same_currency or (row.exposure is None and row.approver == _FX))

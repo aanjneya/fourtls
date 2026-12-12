@@ -122,3 +122,39 @@ def test_notice_uses_open_quantity_and_never_approves_a_new_price():
     assert row.details["blocked"] and row.kind == "unilateral_notice"
     assert all(p.unit_price == 4.2 for p in store.all_rows(m.PurchaseOrder))
     assert not store.all_rows(m.OutboxMessage)
+
+
+def test_pp07_combines_line_increases_without_double_counting_the_same_quote():
+    # 49,800 + two increases of 100 reaches the exact 50,000 boundary.
+    changes = [m.OrderConfirmation(po_number="PO-7", po_line=line, supplier_id="SUP-0001",
+                material_id="CMP-ECP-001", unit_price=25, currency="EUR", source=f"oa-{line}.pdf",
+                delivery_date=date(2026, 8, 1)) for line in (1, 2)]
+    proposal = {"material": "CMP-ECP-001", "currency": "EUR", "current_price": 24.9,
+                "new_price": 25, "valid_from": "2026-07-01"}
+    store.add_all([
+        m.Material(component_id="CMP-ECP-001", category="Castings"),
+        order(unit_price=24.9, requested_date=date(2026, 6, 30)),
+        order(2, unit_price=24.9, requested_date=date(2026, 6, 30)),
+        *changes,
+        m.Document(path="list.xlsx", source="list.xlsx", kind="price_notice",
+                   supplier_id="SUP-0001", extracted={"rows": [proposal]}),
+    ])
+    audits = run_guard()
+    assert len(audits) == 4
+    assert {row.kind for row in audits} == {"confirmation_price_drift", "unilateral_notice"}
+    assert all(row.approver == "Head of Procurement" and row.details["po_value_eur"] == 49800 and
+               row.details["approval_value_eur"] == 50000 and row.exposure == 100 for row in audits)
+    assert all(row.details["latest_delivery"] == "2026-08-01" for row in audits if row.kind == "unilateral_notice")
+
+
+def test_undated_notice_needs_review_without_manufacturing_exposure():
+    proposal = {"material": "CMP-ECP-001", "currency": "EUR", "current_price": 4.2,
+                "new_price": 4.25, "valid_from": "2026-07-01"}
+    store.add_all([
+        m.Material(component_id="CMP-ECP-001", category="Castings"), order(unit_price=4.2),
+        m.Document(path="list.xlsx", source="list.xlsx", kind="price_notice",
+                   supplier_id="SUP-0001", extracted={"rows": [proposal]}),
+    ])
+    row, = run_guard()
+    assert row.kind == "unilateral_notice" and row.details["blocked"]
+    assert row.details["latest_delivery"] is None and row.exposure is None
