@@ -1,0 +1,46 @@
+[
+  {
+    "supplier": "SUP-0011",
+    "path": "suppliers/SUP-0011_Boise_Semi/contracts/SUP-0011_Sales_Agreement_2023.pdf",
+    "digest": "27615c57478f60b98d6ae28aa60c2f289c3e2cc8f7526fd83b3d85672f4581a3",
+    "prices": {
+      "CMP-ECP-001": 10.2,
+      "CMP-ECP-002": 5.7
+    },
+    "currency": "USD",
+    "start": "2023-05-01",
+    "end": "2028-04-30",
+    "notice": false,
+    "basis": "EXW Boise"
+  },
+  {
+    "supplier": "SUP-0010",
+    "path": "suppliers/SUP-0010_Hwaseong_Electronics/contracts/SUP-0010_LTA_2022.pdf",
+    "digest": "35c133a2bc1e9d9c9f562d1feae78deb8e28e5b01afcefa39a6d02e5c1c823f2",
+    "prices": {
+      "CMP-ECP-001": 9.8,
+      "CMP-ECP-002": 5.4
+    },
+    "currency": "USD",
+    "start": "2022-01-01",
+    "end": "2026-12-31",
+    "notice": false,
+    "basis": "FOB Busan"
+  },
+  {
+    "supplier": "SUP-0019",
+    "path": "suppliers/SUP-0019_Dongguan_Precision_Housings/notices/Price_adjustment_notice_2026-12-11.pdf",
+    "digest": "318932d64d2ef770aeb38229c6b70341630504530c5374a3ec94c1f17990824e",
+    "prices": {
+      "CMP-ECP-003": 6.85,
+      "CMP-ECP-005": 23.63,
+      "CMP-ECP-006": 3.74,
+      "CMP-ECP-007": 93.69
+    },
+    "currency": "CNY",
+    "start": "2027-01-01",
+    "end": "9999-12-31",
+    "notice": true,
+    "basis": null
+  }
+]

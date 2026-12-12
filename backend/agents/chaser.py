@@ -573,6 +573,44 @@ class Chaser(Agent):
                  data={"outbox_id": outbox_id, "inbox_id": msg.id, "issue_id": issue_id})
         self.emit(events.REPLY_RECEIVED, {"inbox_id": msg.id, "supplier_id": supplier_id, "issue_id": issue_id})
 
+    def dispatch_assigned_request(self, outbox_id: int) -> dict:
+        """Dispatch a nonbinding clarification for an assigned finding, without buyer UI."""
+        with session() as db:
+            db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+            row = db.get(OutboxMessage, outbox_id)
+            if not row or row.status not in {"draft", "approved"} or row.decision_id:
+                return {"status": "unchanged"}
+            from ..core.models import FindingAssignment
+            assignment = db.get(FindingAssignment, row.issue_id) if row.issue_id else None
+            issue = db.get(Issue, row.issue_id) if assignment else None
+            if not issue or issue.status == "resolved":
+                return {"status": "unchanged"}
+            settings = get_settings()
+            simulated = settings.mock_mode
+            if not simulated and (not settings.chaser_send or not mailbox.is_configured()):
+                return {"status": "blocked", "reason": "Supplier email transport is not enabled or configured."}
+            contact = self.contact(row.supplier_id)
+            if contact.get("email") != row.to_email:
+                return {"status": "blocked", "reason": "Supplier contact changed. Request must be regenerated."}
+            # Claim before transport. An uncertain delivery must never be retried automatically.
+            row.status = "sending"
+            db.add(row)
+            db.commit()
+        try:
+            if not simulated:
+                mailbox.send(row.to_email, row.subject, row.body, message_id=row.message_id)
+        except mailbox.MailError:
+            self._set_outbox(row.id, status="failed")
+            self.log("dispatch_failed", "Supplier request needs delivery verification",
+                     data={"issue_id": row.issue_id, "outbox_id": row.id})
+            return {"status": "failed"}
+        self._set_outbox(row.id, status="sent", sent_at=utcnow())
+        self._set_issue_status(row.issue_id, "asked")
+        self.log("mock_send" if simulated else "autonomous_send",
+                 "Simulated supplier clarification" if simulated else "Supplier clarification dispatched",
+                 data={"issue_id": row.issue_id, "outbox_id": row.id, "mocked": simulated})
+        return {"status": "simulated" if simulated else "sent"}
+
     def check_silence(self) -> int:
         """T4.6: mails without reply after CHASER_ESCALATE_H hours -> human_check finding."""
         limit = utcnow() - timedelta(hours=get_settings().chaser_escalate_h)

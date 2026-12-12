@@ -1,16 +1,17 @@
-"""Buyer-facing negotiation case history. All dispatch goes through Chaser review."""
+"""Buyer-facing negotiation history and policy-controlled Chaser follow-up."""
 from contextlib import contextmanager
+from datetime import date
 
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 
 from .. import system
 from ..agents import rounds
-from ..agents.chaser_autonomy import ChaserAutonomyService, OutreachError
+from ..agents.chaser_autonomy import ChaserAutonomyService, OutreachError, _transport_enabled
 from ..agents.negotiation_prep import prepare_brief
-from ..core import events, models as m, observability, trace
+from ..core import bids, events, models as m, observability, policy, trace
 from ..core.config import get_settings, offline_request
-from ..core.store import session
+from ..core.store import latest_by, session
 from . import _chaser, ok
 
 router = APIRouter(prefix="/api/negotiation")
@@ -63,6 +64,141 @@ def cases():
 def get_case(case_id: str):
     with session() as db:
         return ok(rounds.view(db, _case(db, case_id, False)))
+
+
+def _open_rfq(db, part_id):
+    return db.exec(select(m.SourcingRound).where(
+        m.SourcingRound.part_id == part_id,
+        m.SourcingRound.mock == get_settings().mock_mode,
+        m.SourcingRound.status == "open",
+    ).order_by(m.SourcingRound.created_at.desc(), m.SourcingRound.id.desc())).first()
+
+
+def _rfq_assigned(case):
+    # Comparable requests opened before this workflow used the agent as the recorded buyer.
+    return bool(case and (case.terms.get("buyer") == "Walter Sourcing" or
+                         any(e["action"] in {"chaser_assigned", "invite_blocked"} for e in case.timeline)))
+
+
+def _pending_suppliers(case):
+    invited = {e["supplier_id"] for e in case.timeline if e["action"] in {"invite", "counter"}}
+    return [sid for sid in case.terms["supplier_ids"] if sid not in invited]
+
+
+def _reserve_comparable_requests(db, case, service):
+    reserved = []
+    blocked = {e["supplier_id"]: e["reason"] for e in case.timeline if e["action"] == "invite_blocked"}
+    for sid in _pending_suppliers(case):
+        try:
+            with db.begin_nested():
+                rounds.recheck_before_send(db, case)
+                row = rounds.draft(db, case, rounds.InviteSupplier(supplier_id=sid), service,
+                                   template_dispatch=True)
+            reserved.append(row)
+        except OutreachError as exc:
+            if blocked.get(sid) != str(exc):
+                bids.append(case, "invite_blocked", supplier_id=sid, reason=str(exc))
+    return reserved
+
+
+def _finish_comparable_requests(service, reserved, part_id):
+    for row in reserved:
+        service._finish(row, "quote_request")
+    if reserved:
+        system.emit(events.STRATEGY_REFRESH_REQUESTED, {"part_id": part_id}, source="comparable_rfq")
+
+
+def resume_comparable_requests():
+    """Run after supplier follow-up. Persisted assignments survive a server restart."""
+    with session() as db:
+        pending = [case.id for case in db.exec(select(m.SourcingRound).where(
+            m.SourcingRound.status == "open", m.SourcingRound.mock == get_settings().mock_mode,
+        ).order_by(m.SourcingRound.created_at, m.SourcingRound.id))
+                   if _rfq_assigned(case) and _pending_suppliers(case) and case.terms["deadline"] >= bids.today().isoformat()]
+    if not pending:
+        return
+    service = ChaserAutonomyService(_chaser())
+    for case_id in pending:
+        with _write("resume_comparable_rfq") as db:
+            case = db.get(m.SourcingRound, case_id)
+            if case.status != "open":
+                continue
+            part_id = case.part_id
+            reserved = _reserve_comparable_requests(db, case, service)
+        _finish_comparable_requests(service, reserved, part_id)
+
+
+def _rfq_status(db, case):
+    delivery = ("offline" if not _transport_enabled() else
+                "automatic" if policy.may_auto_send("quote_request") else "buyer_review")
+    suppliers = []
+    if case:
+        blocked = {e["supplier_id"]: e["reason"] for e in case.timeline if e["action"] == "invite_blocked"}
+        for action in rounds.view(db, case)["actions"]:
+            sid = action["supplier_id"]
+            status = action["status"]
+            next_step = action["next"]
+            if not status and _rfq_assigned(case):
+                if case.terms["deadline"] < bids.today().isoformat():
+                    next_step = "Response deadline passed"
+                else:
+                    next_step = blocked.get(sid, "Queued for Chaser")
+                    if next_step.startswith("Supplier thread #"):
+                        next_step = "Chaser is waiting on the existing supplier conversation"
+                    elif next_step == "Minimum interval between messages has not elapsed":
+                        next_step = "Chaser is waiting for the next outreach window"
+            suppliers.append(dict(supplier_id=sid, status=action["status"],
+                                  next=next_step))
+    return dict(delivery=delivery, case_id=case.id if case else None,
+                assigned=_rfq_assigned(case), suppliers=suppliers)
+
+
+@router.get("/comparable-rfq/{part_id}")
+def comparable_rfq_status(part_id: str):
+    with session() as db:
+        return ok(_rfq_status(db, _open_rfq(db, part_id)))
+
+
+@router.post("/comparable-rfq/{part_id}")
+def launch_comparable_rfq(part_id: str):
+    from ..agents.portfolio import PortfolioInputs, optimize
+    from ..agents.roadmap import build_roadmap
+    from ..agents.watch_plan import current
+
+    service = ChaserAutonomyService(_chaser())
+    opened = False
+    with _write("comparable_rfq") as db:
+        case = _open_rfq(db, part_id)
+        if case is None:
+            watch = current(db, part_id)
+            args = PortfolioInputs.model_validate(watch["inputs"]) if watch and watch["status"] == "active" else PortfolioInputs()
+            try:
+                report = optimize(db, args.model_copy(update={"change_parts": [part_id]}))
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
+            request = next(iter(build_roadmap(report)["requests"]), None)
+            rounds.require(request and request["inquiry"], "There are no comparable quote tiers for this part.")
+            material = next(iter(latest_by(db.exec(select(m.Material).where(m.Material.component_id == part_id)),
+                                           "component_id")), None)
+            rounds.require(material and material.description.strip(), "The material description is missing.")
+            specification = " ".join(material.description.replace("|", " ").split())[:350]
+            terms = rounds.OpenRound(**request["inquiry"], specification=specification,
+                                     deadline=date.fromisoformat(request["review_by"]), buyer="Walter Sourcing")
+            terms, _ = rounds._validate_terms(db, terms, opening=True)
+            if terms.specification == specification and material.drawing_rev:
+                revision = " ".join(material.drawing_rev.replace("|", " ").split())[:40]
+                terms = terms.model_copy(update={"specification": f"{specification} rev. {revision}"})
+            case = rounds.create(db, terms)
+            opened = True
+        case_id = case.id
+        if not any(e["action"] == "chaser_assigned" for e in case.timeline):
+            bids.append(case, "chaser_assigned")
+        reserved = _reserve_comparable_requests(db, case, service)
+    if opened:
+        trace.log("negotiation_prep", "opened", part_id, data={"case_id": case_id})
+    _finish_comparable_requests(service, reserved, part_id)
+    with session() as db:
+        return ok(_rfq_status(db, _case(db, case_id, False)))
 
 
 @router.get("/cases/{case_id}/review")

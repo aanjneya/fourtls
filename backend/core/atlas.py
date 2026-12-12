@@ -45,6 +45,8 @@ def price_notices(documents, parts):
 
 
 def snapshot():
+    from ..app.assignments import synchronize
+    synchronize()
     with session() as db:
         def rows(model):
             return db.exec(select(model).order_by(model.id)).all()

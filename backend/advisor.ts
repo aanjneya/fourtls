@@ -15,6 +15,17 @@ export interface BuyerAction {
   missing: string[]
 }
 
+export interface ComparableRfq {
+  delivery: 'automatic' | 'buyer_review' | 'offline'
+  case_id: string | null
+  assigned: boolean
+  suppliers: {
+    supplier_id: string
+    status: string | null
+    next: string
+  }[]
+}
+
 /** One part changes at a time. Other parts still consume shared supplier capacity. */
 export interface SourcingAdvice {
   as_of: string

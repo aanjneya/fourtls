@@ -4,9 +4,9 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from backend.agents import discovery
+from backend.agents import backup_scout, discovery
 from backend.app.main import app
-from backend.core import config, models as m
+from backend.core import config, models as m, trace
 from backend.core.store import add_all, all_rows
 
 URL = "/api/sourcing/discover"
@@ -23,6 +23,31 @@ def _entry(sid, **extra):
     return dict(dict(supplier_id=sid, name=f"Foundry {sid}", country="DE", categories=["castings"],
                      source="Directory 2026", annual_capacity=400, lead_days=6, certifications=["ISO 9001"]),
                 **extra)
+
+
+def test_scout_runs_from_single_source_opportunity_and_reports_unverified_leads(monkeypatch):
+    _seed()
+    add_all([m.Supplier(supplier_id="B", name="Backup Foundry", category="castings",
+                        country="PL", source="supplier-master.csv"),
+             m.Supplier(supplier_id="C", name="Other supplier", category="Electronics",
+                        country="DE", source="supplier-master.csv")])
+    trace.log("opportunities", "change", data={
+        "mock": True, "diff": {},
+        "items": [{"id": "X/A/single_source", "part_id": "X", "reason": "single_source"}],
+    })
+    monkeypatch.setattr(discovery.public_directory, "search", lambda *_: pytest.fail("unexpected network"))
+    client = TestClient(app)
+    path = "/api/sourcing/scout/X"
+    assert client.get(path).json()["data"]["state"] == "pending"
+    backup_scout.scan()
+    result = client.get(path).json()["data"]
+    backup_scout.scan()
+    assert client.get(path).json()["data"] == result
+    assert result["state"] == "complete" and result["external_status"] == "unavailable"
+    assert result["internal_records_checked"] == 2
+    assert [(row["supplier_id"], row["status"]) for row in result["candidates"]] == [("B", "unverified")]
+    assert len(all_rows(m.SupplierPartMap)) == 1
+    assert not all_rows(m.OutboxMessage)
 
 
 def test_buyer_catalogue_strict_filters_and_no_supplier_changes(monkeypatch):
