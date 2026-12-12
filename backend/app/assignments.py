@@ -97,6 +97,8 @@ def prepare(issue_id: int):
 
 
 def work_assignments(stop):
+    from .rounds import resume_comparable_requests
+
     while not stop.is_set():
         try:
             synchronize()
@@ -139,4 +141,8 @@ def work_assignments(stop):
                 system.bus().run_until_idle()
         except Exception:
             logging.exception("Could not process supplier assignments")
+        try:
+            resume_comparable_requests()
+        except Exception:
+            logging.exception("Could not resume supplier switch requests")
         stop.wait(15)

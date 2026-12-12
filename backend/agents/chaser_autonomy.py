@@ -129,16 +129,17 @@ class ChaserAutonomyService:
             raise OutreachError("A single supplier contact is required", 422)
         return email
 
-    def reserve_draft(self, db, sid, category, subject, body, **metadata):
-        """Use only inside a BEGIN IMMEDIATE transaction. Free text always requires review."""
+    def reserve_draft(self, db, sid, category, subject, body, *, template_dispatch=False, **metadata):
+        """Use inside a writer transaction. Dispatch is limited to policy-approved templates."""
         _check_thread(db, sid)
+        auto = template_dispatch and policy.may_auto_send(category) and _transport_enabled()
         row = OutboxMessage(supplier_id=sid, to_email=self._address(sid), body=body, body_en=body,
                             language="en", subject=subject, message_id=mail.new_message_id(),
-                            run_id=trace.current_run_id(), status="draft")
+                            run_id=trace.current_run_id(), status="sending" if auto else "draft")
         db.add(row)
         db.flush()
         db.add(OutboxReview(outbox_id=row.id, category=category, history=[
-            {"action": "draft", "at": utcnow().isoformat(), "mock": get_settings().mock_mode,
+            {"action": "auto_send" if auto else "draft", "at": utcnow().isoformat(), "mock": get_settings().mock_mode,
              "body": body, **metadata}]))
         return row
 

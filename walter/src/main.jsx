@@ -61,7 +61,7 @@ const narration = Object.entries(
   .map(([, url]) => url)
 const trialOption = position(recording, { simulate: true }).offers.find((o) => o.rate === 95)
 import Evidence, { FileModal } from './Evidence'
-import { fmt, pct, fmtTime, fmtDate, dong, imp, seal, verify, packet, twin, contest, short } from './logic.mjs'
+import { fmt, pct, fmtDate, dong, imp, seal, verify, packet, twin, contest, short } from './logic.mjs'
 import './style.css'
 
 const menu = [
@@ -71,7 +71,7 @@ const menu = [
   ['profiles', 'Supplier Profiles', ContactRound, 'profile'],
   ['desk', 'Shared desk', MessagesSquare, 'dates'],
   ['negotiation', 'Negotiation', Handshake, 'evidence'],
-  ['paths', 'Sourcing', ArrowLeftRight, 'paths'],
+  ['paths', 'Supplier recommendations', ArrowLeftRight, 'paths'],
   ['lab', 'Award lab', ArrowLeftRight, 'lab'],
   ['evidence', 'Evidence', Layers3, 'sources'],
 ]
@@ -639,34 +639,12 @@ function Shell() {
                 </button>
               ))}
           </nav>
-          <div className="headEnd">
-            <button
-              className="sync"
-              onClick={() => {
-                go('evidence')
-                if (!offline) reload(true)
-              }}
-            >
-              <i
-                className={
-                  err || data.check.status === 'error' || data.check.status === 'needs_token' ? 'failed' : ''
-                }
-              />
-              {demo
-                ? 'Replay · Snapshot ' + data.id
-                : offline || !data.archiveConnected
-                  ? 'Snapshot ' + data.id
-                  : err
-                    ? 'Offline'
-                    : data.check.status === 'error' || data.check.status === 'needs_token'
-                      ? 'Check sync'
-                      : 'Synced ' + fmtTime(data.lastLive)}
+          {demo && <div className="headEnd">
+            <button className="play" onClick={stop}>
+              <Square size={13} fill="currentColor" />
+              End demo
             </button>
-            <button className="play" onClick={() => (demo ? stop() : play(0))}>
-              {demo ? <Square size={13} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-              {demo ? 'End demo' : 'Play demo'}
-            </button>
-          </div>
+          </div>}
         </div>
       </header>
       <main
@@ -713,7 +691,7 @@ function Shell() {
           <span className="footerMark">W</span> Walter · Supply chain OS
         </span>
         <button onClick={() => go('evidence')}>
-          {data.stats.files} files <i>·</i> Snapshot {String(data.id).padStart(2, '0')} <ArrowUpRight size={13} />
+          Evidence <ArrowUpRight size={13} />
         </button>
       </footer>
       {popup === 'revisions' && <Revisions data={data} s={s} go={go} close={() => drawer(null)} />}

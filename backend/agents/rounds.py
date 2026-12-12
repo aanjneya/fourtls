@@ -129,7 +129,7 @@ def create(db, req):
     return case
 
 
-def draft(db, case, req, service):
+def draft(db, case, req, service, *, template_dispatch=False):
     sid, terms = req.supplier_id, case.terms
     require(sid in terms["supplier_ids"], "Not an invited supplier", 422)
     require(terms["deadline"] >= bids.today().isoformat(), "Response deadline has passed")
@@ -199,7 +199,8 @@ def draft(db, case, req, service):
             "| days=D | capacity=N | until=YYYY-MM-DD\n"
             "This inquiry makes no commitment and changes no order.")
     row = service.reserve_draft(db, sid, category, f"Quotation review — {case.part_id} [{case.id[:8]}]",
-                                text, case_id=case.id, part_id=case.part_id)
+                                text, case_id=case.id, part_id=case.part_id,
+                                template_dispatch=template_dispatch and not counter and latest is None)
     bids.append(case, action, outbox_id=row.id, **req.model_dump())
     return row
 

@@ -41,3 +41,11 @@ export interface DiscoveryReport {
     status: 'unverified';
   })[];
 }
+
+export interface BackupScoutReport {
+  state: 'pending' | 'complete';
+  checked_at: string | null;
+  internal_records_checked: number;
+  external_status: 'pending' | 'searched' | 'unavailable';
+  candidates: DiscoveryReport['candidates'];
+}

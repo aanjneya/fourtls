@@ -68,9 +68,11 @@ def ledger(item=None):
 PRODUCT_READS = re.compile(
     r'/api/(?:assignments|atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
     r'profiles/(?:suppliers(?:/[A-Z0-9-]+)?|materials/[A-Z0-9-]+/activity)|risk|'
-    r'contracts/amendments|sourcing/(?:capacity|opportunities|supplier-updates|advisor/[A-Z0-9-]+))'
+    r'contracts/amendments|negotiation/comparable-rfq/[A-Z0-9-]+|'
+    r'sourcing/(?:capacity|opportunities|supplier-updates|(?:advisor|scout)/[A-Z0-9-]+))'
 )
-PRODUCT_WRITES = re.compile(r'/api/(?:assignments/[0-9]+/prepare|chaser/(?:outreach|drafts/[0-9]+/review))')
+PRODUCT_WRITES = re.compile(r'/api/(?:assignments/[0-9]+/prepare|chaser/(?:outreach|drafts/[0-9]+/review)|'
+                            r'negotiation/comparable-rfq/[A-Z0-9-]+)')
 
 
 class Handler(BaseHTTPRequestHandler):
