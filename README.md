@@ -1,5 +1,7 @@
 # Walter — Autonomous Procurement & Supply Chain OS
 
+**[Open the live hackathon demo](http://3.79.229.6/?access=0b13ee1d535689bdb48d309e0cdacd6cae875265)** and choose **Open workspace**, then **Guided tour**.
+
 **Walter** is a multi-agent procurement and supply chain operating system built for mid-market manufacturers (piloted on **Acme Corporation GmbH** for the **CSEE × OpenAI Hackathon — Lio Challenge**).
 
 Manufacturers lose production days when delivery slips, unilateral price notices, engineering changes, and unconfirmed POs stay buried across SAP exports, carrier trackers, PDFs, and supplier email threads. Walter unifies ERP truth, supplier reliability, contract audits, and live multi-round email negotiation into one shared workspace — keeping buyers in control of every purchase order commitment.
