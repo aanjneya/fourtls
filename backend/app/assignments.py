@@ -31,12 +31,12 @@ def progress(db, assignment):
     timeline = [dict(at=assignment.created_at, text="Assigned to Chaser", kind="assigned")]
     status = "Preparing supplier request"
     if assignment.blocker:
-        status = "Waiting on existing supplier thread"
+        status = assignment.blocker
         timeline.append(dict(at=None, text=assignment.blocker, kind="blocked"))
     for message in messages:
         timeline.append(dict(at=message.sent_at, text=f"Message #{message.id}: {message.status}",
                              kind=message.status, body=message.body, outbox_id=message.id))
-        status = {"draft": "Awaiting buyer review", "approved": "Approved locally",
+        status = {"draft": "Preparing automatic dispatch", "approved": "Preparing automatic dispatch",
                   "sent": "Awaiting supplier reply", "replied": "Reply received",
                   "failed": "Dispatch needs review"}.get(message.status, message.status)
         for reply in db.exec(select(InboxMessage).where(InboxMessage.outbox_id == message.id)):
@@ -71,6 +71,11 @@ def assignments():
 def prepare(issue_id: int):
     with system._lock:
         trace.new_run_id()
+        settings = get_settings()
+        if not settings.openai_api_key and not settings.anthropic_api_key:
+            raise HTTPException(503, "Chaser needs a configured model API key to investigate this finding.")
+        if settings.mock_mode:
+            raise HTTPException(409, "Model investigation is disabled by MOCK_MODE. Start Chaser in live model mode.")
         with session() as db:
             assignment, issue = db.get(FindingAssignment, issue_id), db.get(Issue, issue_id)
             if not assignment or not issue or issue.status == "resolved":
@@ -104,10 +109,29 @@ def work_assignments(stop):
                     issue = db.get(Issue, issue_id)
                     if not issue or issue.status == "resolved":
                         continue
+                    draft = db.exec(select(OutboxMessage).where(OutboxMessage.issue_id == issue_id,
+                        OutboxMessage.status.in_(["draft", "approved"]))).first()
+                if draft:
+                    with system._lock:
+                        result = _chaser().dispatch_assigned_request(draft.id)
+                    with session() as db:
+                        assignment = db.get(FindingAssignment, issue_id)
+                        assignment.blocker = result.get("reason", "")
+                        db.add(assignment)
+                        db.commit()
+                    continue
+                with session() as db:
                     if db.exec(select(OutboxMessage.id).where(OutboxMessage.issue_id == issue_id,
                         OutboxMessage.status.in_(["draft", "approved", "sending", "sent", "failed", "escalated"]))).first():
                         continue
-                prepare(issue_id)
+                try:
+                    prepare(issue_id)
+                except HTTPException as error:
+                    with session() as db:
+                        assignment = db.get(FindingAssignment, issue_id)
+                        assignment.blocker = str(error.detail)
+                        db.add(assignment)
+                        db.commit()
             with system._lock:
                 if get_settings().chaser_poll_min <= 0:
                     _chaser().poll_inbox()

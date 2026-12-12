@@ -30,29 +30,29 @@ export function ConnectedNetwork(props) {
   }).map((row) => ({ ...row, part, supplierId: atlas.issues.find((issue) => issue.id === row.issueId)?.supplier_id })))
     .sort((a, b) => b.severity - a.severity)
   const supplierIds = new Set(risks.map((row) => row.supplierId))
-  const vendor = atlas.vendors.find((row) => row.id === selected)
-  const visible = selected ? risks.filter((row) => row.supplierId === selected) : risks
+  const selection = props.selectedSupplier || selected
+  const vendor = atlas.vendors.find((row) => row.id === selection)
+  const visible = selection ? risks.filter((row) => row.supplierId === selection) : risks
   const high = risks.filter((row) => row.severity >= 4).length
   const impacted = new Set(risks.map((row) => row.part.id))
   const forecasts = atlas.products.filter((product) => product.forecast &&
     impacted.has(product.forecast.limiting_part))
   function choose(id) { select(id); props.select(id); props.setStress('normal') }
   return <>
-    <Title sub="Supply risks and supplier follow-ups"
-      side={<button className="secondary" onClick={() => refresh(version + 1)}>Refresh</button>}>Supplier network</Title>
+    {!props.embedded && <Title sub="Supply risks and supplier follow-ups"
+      side={<button className="secondary" onClick={() => refresh(version + 1)}>Refresh</button>}>Supplier network</Title>}
     <div className="networkRiskSummary">
       <span><b>{high}</b> high-priority findings</span>
       <span><b>{supplierIds.size}</b> suppliers need attention</span>
       <span><b>{impacted.size}</b> affected parts</span>
     </div>
     {error && <p role="alert">{error}</p>}
-    <div className="networkLayout riskNetworkLayout">
-      <SupplyMap {...props} atlas={{ ...atlas, issues: atlas.issues.filter(supplierActionable) }}
-        s={{ id: selected }} select={choose} onPlant={() => select('')} />
+    <div className={'networkLayout riskNetworkLayout' + (props.listOnly ? ' supplierListRisk' : '')}>
+      {!props.listOnly && <SupplyMap {...props} atlas={{ ...atlas, issues: atlas.issues.filter(supplierActionable) }}
+        s={{ id: selected }} select={choose} onPlant={() => select('')} />}
       <section className="panel section networkRiskPanel">
         <div className="between">
           <h2>{vendor?.name || 'Network risks'}</h2>
-          {selected && <button className="textbtn" onClick={() => select('')}>All risks</button>}
         </div>
         <p>{visible.length} supplier follow-ups · Highest severity first</p>
         {props.stress !== 'normal' && <div className="scenarioNotice">

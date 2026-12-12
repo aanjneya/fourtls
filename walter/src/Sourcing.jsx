@@ -5,7 +5,13 @@ import { fmt, pct, names, partName, dong, imp, money, short } from './logic.mjs'
 import { transition } from './paths.mjs'
 import { download } from './Evidence'
 import { askForTerms } from './quotes.mjs'
-export function Sourcing({ data, events, go, choose, select, view, write, setActor, remember }) {
+import { SourcingReview } from './SourcingReview'
+
+export function Sourcing(props) {
+  return props.demo || props.data.offline ? <SourcingReplay {...props} /> : <SourcingReview {...props} />
+}
+
+function SourcingReplay({ data, events, go, choose, select, view, write, setActor, remember }) {
   const options = [...new Set(data.suppliers.flatMap((x) => x.parts.map((p) => p.mid)))]
   const [mid, pick] = useState(options.includes(view) ? view : imp)
   const [params, change] = useState({ points: 10, cost: 0, hours: 0, rate: 0, monthly: 0, freight: null })

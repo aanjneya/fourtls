@@ -39,7 +39,9 @@ import {
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import { Network, Sign, Revisions } from './UI'
+import acmeLogo from './branding/acme.png'
 import { Profiles } from './Profiles'
+import { Suppliers } from './Suppliers'
 import World from './World'
 import { Desk } from './Desk'
 import { Lab } from './Lab'
@@ -63,12 +65,10 @@ import { fmt, pct, fmtTime, fmtDate, dong, imp, seal, verify, packet, twin, cont
 import './style.css'
 
 const menu = [
-  ['ops', 'Work', Layers3, 'work'],
   ['assembly', 'Product', Boxes, 'assembly'],
-  ['home', 'Supplier network', Globe2, 'map'],
-  ['inbox', 'Inbox', MessagesSquare, 'all'],
+  ['home', 'Supplier Risks', Globe2, 'map'],
   ['client', 'Clients', BriefcaseBusiness, 'buyer'],
-  ['profiles', 'Suppliers', ContactRound, 'profile'],
+  ['profiles', 'Supplier Profiles', ContactRound, 'profile'],
   ['desk', 'Shared desk', MessagesSquare, 'dates'],
   ['negotiation', 'Negotiation', Handshake, 'evidence'],
   ['paths', 'Sourcing', ArrowLeftRight, 'paths'],
@@ -209,7 +209,6 @@ function Shell() {
     [err, setErr] = useState(''),
     [page, move] = useState(firstRoute[0]),
     [view, setView] = useState(location.hash.split('?')[0].split('/')[1] || firstRoute[3])
-  const [operator, operate] = useState(['ops', 'client', 'evidence'].includes(firstRoute[0]))
   const [selected, select] = useState(
       () => new URLSearchParams(location.hash.split('?')[1] || '').get('partner') || dong,
     ),
@@ -283,13 +282,15 @@ function Shell() {
     toastTimer.current = setTimeout(() => notify(''), 3400)
   }
   const go = (dest, tab, keep = false) => {
+    if (dest === 'inbox' && !keep) {
+      dest = 'assembly'
+      tab = focusPart.current
+    }
     if (!keep && !tab && ['assembly', 'home', 'ops', 'paths'].includes(dest)) tab = focusPart.current
     if (!keep && !tab && dest === 'inbox') tab = data?.cases.find((c) => c.lines[0].mid === focusPart.current)?.id
     if (dest === 'profiles' && ['buyer', 'team'].includes(tab)) dest = 'client'
-    if (['ops', 'client', 'evidence'].includes(dest)) operate(true)
-    if (['assembly', 'home', 'inbox', 'paths', 'lab', 'desk', 'negotiation'].includes(dest)) operate(false)
     move(dest)
-    setView(tab || menu.find((m) => m[0] === dest)[3])
+    setView(tab || menu.find((m) => m[0] === dest)?.[3] || 'work')
     setBig(false)
     drawer(null)
     setFile(null)
@@ -591,8 +592,8 @@ function Shell() {
     ops: Operator,
     assembly: Assembly,
     inbox: Inbox,
-    home: Routes,
-    profiles: Profiles,
+    home: demo ? Routes : Suppliers,
+    profiles: demo ? Profiles : Suppliers,
     client: Profiles,
     desk: Desk,
     negotiation: Bargain,
@@ -608,43 +609,15 @@ function Shell() {
             <Sign />
             Walter
           </button>
-          <div className="seg perspectives" aria-label="Workspace">
-            <button
-              aria-label="Acme client view"
-              className={!operator ? 'active' : ''}
-              onClick={() => {
-                if (demo) stop()
-                setActor('Buyer')
-                go('assembly')
-              }}
-            >
-              Acme
-            </button>
-            <button
-              aria-label="Walter operator view"
-              className={operator ? 'active' : ''}
-              onClick={() => {
-                if (demo) stop()
-                setActor('Buyer')
-                go('ops')
-              }}
-            >
-              Walter
-            </button>
-          </div>
+          <div className="customerBrand"><img src={acmeLogo} alt="ACME" /></div>
           <nav className="menu" aria-label="Navigation">
             {menu
-              .filter(([k]) =>
-                (operator
-                  ? ['ops', 'client', 'profiles', 'evidence']
-                  : ['assembly', 'home', 'inbox', 'profiles', 'paths']
-                ).includes(k),
-              )
+              .filter(([key]) => ['assembly', 'home', 'profiles', 'paths'].includes(key))
               .map(([key, label, Icon]) => (
                 <button
                   key={key}
                   className={
-                    (page === 'desk' ? 'inbox' : ['negotiation', 'lab'].includes(page) ? 'paths' : page) === key
+                    (['negotiation', 'lab'].includes(page) ? 'paths' : page) === key
                       ? 'current'
                       : ''
                   }
@@ -732,7 +705,7 @@ function Shell() {
             </div>
           </div>
         ) : (
-          <View {...context} />
+          <View {...context} section={page} />
         )}
       </main>
       <footer className="shell">
