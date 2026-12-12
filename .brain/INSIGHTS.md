@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [ ] **Lio judging, slide 18 / brief p. 7**: The submitted pitch must show a real agent working on the supplied Acme data. Show a fresh file or a held-out Acme record driving an observable decision or action, and label scenario playback separately. The rubric lists business case, technical depth, taste and real product, with no numerical weights shown.
+
 <!-- Example:
 - [ ] **[Rubric Gap]** (`@aanjneya`'s agent, 14:10): Challenge rubric weights sponsor API usage at 30%, but current backend plan only mocks it. **Recommendation**: Wire real sponsor endpoint behind `MOCK_MODE=false` before Hour 12.
 -->
