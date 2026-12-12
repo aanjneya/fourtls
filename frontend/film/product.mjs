@@ -1,5 +1,7 @@
 // Capture the pinned Walter OS with an offline Product API. See launch/PRODUCT.md.
 import { chromium } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -56,8 +58,9 @@ try {
     if (!box) throw Error('Missing target ' + loc)
     return Object.fromEntries(Object.entries(box).map(([k, v]) => [k, Math.round(v * scale)]))
   }
-  async function shot(key, targets = {}) {
-    await p.mouse.move(2, 2)
+  async function shot(key, targets = {}, hover) {
+    if (hover) await hover.hover()
+    else await p.mouse.move(2, 2)
     await p.evaluate(() => document.fonts.ready)
     await p.waitForTimeout(380)
     // Keep the actual product layout. Suppress individual contact details only in the captured frame.
@@ -309,20 +312,252 @@ try {
     follow: steps.nth(3),
   })
   await button('Evidence').click()
-  await shot('evidence', { learning: button('Learning model') })
+  const search = p.getByLabel('Search files')
+  await shot('evidence', { learning: button('Learning model'), search })
+  await search.fill('4500318907')
+  const pdf = button('OA26238409_4500318907.pdf')
+  await shot('files', { search, pdf })
+  await pdf.click()
+  await shot('filesource', { ...dialog, file: p.locator('.fileName'), digest: p.locator('.digest').last() })
+  await close()
+  await search.fill('')
   await button('Learning model').click()
-  await shot('learning')
+  const model = {
+    plot: p.locator('.modelPlot'),
+    scores: p.locator('.modelPlot + .numbers'),
+    validation: p.locator('section').filter({ hasText: 'Temporal validation' }),
+  }
+  await shot('learning', model)
+  await center(model.validation)
+  await shot('prediction', model)
   await button('Work').click()
   await steps.nth(0).click()
   await shot('inbox', { lines: p.locator('.caseLines'), draft: p.getByLabel('Case message') })
-  await button('Suppliers').click()
-  await shot('profile', { history: button('Delivery history'), negotiation: button('Negotiation') })
-  await button('Delivery history').click()
-  await shot('history')
   await p.goto(base + '/Walter.html#home/map')
   await button('Acme Corporation').click()
   await center(p.getByText('Buyer commitments by relationship'))
   await shot('buyer')
+
+  // Follow one delivered impeller line from the performance strip to the underlying ERP export.
+  await p.goto(base + '/#profiles/profile?partner=SUP-0019')
+  await shown('Dongguan Precision Housings')
+  const directory = (name) => p.locator('.directory button').filter({ hasText: name })
+  const supplierTargets = {
+    dong: directory('Dongguan'),
+    pro: directory('ProRotor'),
+    pune: directory('Pune Diecast'),
+    performance: button('Performance'),
+    people: button('People & replies'),
+    negotiation: button('Negotiation'),
+    history: button('Delivery history'),
+  }
+  const row = (content) => p.locator('tbody tr').filter({ hasText: content }).first()
+  const impeller = row('CMP-ECP-003')
+  const commercial = {
+    impeller,
+    model: impeller.getByRole('button', { name: 'Model' }),
+    revisions: p.getByRole('button', { name: /moved delivery dates/ }),
+  }
+  const performance = {
+    ...supplierTargets,
+    rate: p.locator('.performance .numeral'),
+    strip: p.locator('.performance .stripes'),
+    deliveries: button('See individual deliveries'),
+    terms: button('Review terms'),
+  }
+  const recent = state.suppliers.find((s) => s.id === 'SUP-0019').trail.slice(-48)
+  const index = recent.findIndex((r) => r.po === '4500318916' && r.line === '1')
+  assert.equal(recent[index].delay, 3)
+  const point = performance.strip.locator('span').nth(index)
+  const onTimeIndex = recent.findIndex((r) => r.po === '4500318907' && r.line === '1')
+  assert.equal(recent[onTimeIndex].delay, 0)
+  const onTime = performance.strip.locator('span').nth(onTimeIndex)
+  await shot('profile', { ...performance, point, onTime })
+  await shot('ontime', { ...performance, onTime, tip: performance.strip.locator('aside') }, onTime)
+  await shot('late', { ...performance, point, tip: performance.strip.locator('aside') }, point)
+  await performance.deliveries.click()
+  const line = row('4500318916 · 1')
+  const matched = row('4500318907 · 1')
+  await shown('Delivered order lines')
+  await shot('history', { ...supplierTargets, line, source: button('ERP export') })
+  // Scroll just the table. Preserve the active supplier, metric headers and navigation in frame.
+  await matched.evaluate((tr) => {
+    tr.closest('.scroll').scrollTop = tr.getBoundingClientRect().height * 3
+  })
+  await shot('delivery', {
+    line,
+    promise: line.locator('td').nth(3),
+    actual: line.locator('td').nth(4),
+    matched,
+    quantity: matched.locator('td').nth(2),
+    confirmed: matched.locator('td').nth(3),
+    received: matched.locator('td').nth(4),
+    status: matched.locator('td').nth(5),
+    source: button('ERP export'),
+  })
+  await button('ERP export').click()
+  await shot('erp', { ...dialog, file: p.locator('.fileName'), digest: p.locator('.digest').last() })
+  await close()
+  await supplierTargets.people.click()
+  const relationship = {
+    ...supplierTargets,
+    contact: p.locator('.factRows').first(),
+    reliability: p.locator('.factRows').last(),
+    receipt: button('Check receipt evidence'),
+    feedback: button('Draft performance feedback'),
+  }
+  await shot('relationship', relationship)
+  await relationship.receipt.click()
+  await shot('receipt', {
+    lines: p.locator('.caseLines'),
+    body: p.getByLabel('Case message'),
+    source: button('Source document'),
+  })
+  await button('Source document').click()
+  await shot('receiptsource', { ...dialog, file: p.locator('.fileName') })
+  await close()
+  await button('Suppliers').click()
+  await supplierTargets.dong.click()
+  await supplierTargets.negotiation.click()
+  const terms = {
+    ...supplierTargets,
+    quote: p.locator('blockquote'),
+    source: button('Open supporting document'),
+    draft: p.getByLabel('Buyer reply'),
+  }
+  await shot('terms', terms)
+  await terms.source.click()
+  await shot('letter', { ...dialog, file: p.locator('.fileName'), digest: p.locator('.digest').last() })
+  await close()
+  const example = p.getByLabel('Negotiation example')
+  await center(example)
+  await shot('coach', { example, label: p.getByLabel('Training label'), similarity: p.getByText(/TF-IDF/) })
+  await supplierTargets.performance.click()
+  await center(commercial.revisions)
+  await shot('commercial', commercial)
+  await commercial.revisions.click()
+  await shot('revisions', {
+    ...dialog,
+    impeller: row('4500318971 · 1'),
+    schedule: button('Revised schedule'),
+    review: button('Review the change'),
+  })
+  await close()
+  await commercial.model.click()
+  const decision = {
+    price: p.getByLabel('Unit price', { exact: true }),
+    rate: p.getByLabel('On-time delivery', { exact: true }),
+    impact: p.locator('.offerNumber'),
+    allocation: p.locator('.allocation'),
+    terms: p.locator('.strategy'),
+    math: button('See math'),
+  }
+  await shown('Sourcing decision')
+  await shot('award', decision)
+  await center(decision.terms)
+  await shot('assumptions', { ...decision, apply: button('Apply target terms') })
+  await decision.math.click()
+  await shot('math', {
+    ...dialog,
+    volumes: p.locator('dialog .factRows').first(),
+    costs: p.locator('dialog .factRows').last(),
+  })
+  await close()
+  await button('Apply target terms').click()
+  await shown('Ready for a performance trial')
+  await shot('trial', decision)
+  await button('Suppliers').click()
+  await supplierTargets.pro.click()
+  await shot('proprofile', performance)
+  await supplierTargets.negotiation.click()
+  await shot('proterms', terms)
+  await terms.source.click()
+  await shot('leadtime', { ...dialog, file: p.locator('.fileName') })
+  await close()
+  await supplierTargets.performance.click()
+  await supplierTargets.pune.click()
+  await shot('limited', performance)
+  await button('Model').click()
+  await shown('Qualification required')
+  await shot('qualification', { policy: button('Review PP-07 change effective 14 Dec') })
+  // Record the actual written confirmation, plus a whitelist of fields from the two original ERP exports.
+  // The invoice, buyer name and receipt inspector never enter the exported data.
+  async function original(filename) {
+    const source = atlas.sources.find((s) => s.path.endsWith('/' + filename))
+    const response = await p.request.get(base + '/api/atlas/sources/' + source.id)
+    assert(response.ok(), filename)
+    const bytes = await response.body()
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), source.sha256)
+    return bytes
+  }
+  async function excerpt(filename, line, columns) {
+    const rows = (await original(filename)).toString('utf8').split(/\r?\n/)
+    const header = rows[0].split(',')
+    const cells = rows[line - 1].split(',')
+    // Both selected lines have simple, unquoted values. Stop if the archived format changes.
+    assert(!rows[line - 1].includes('"') && cells.length === header.length)
+    const values = Object.fromEntries(columns.map((key) => [key, cells[header.indexOf(key)]]))
+    assert(Object.values(values).every(Boolean))
+    assert.equal(values.po_number, '4500318907')
+    assert.equal(values.po_line, '1')
+    return { filename, line, values }
+  }
+  const fields = ['po_number', 'po_line', 'material_id']
+  const order = await excerpt('purchase_orders_2025H2-2026.csv', 435, [
+    ...fields,
+    'quantity',
+    'requested_date',
+    'promised_date',
+  ])
+  const receipt = await excerpt('goods_receipts.csv', 849, [
+    ...fields,
+    'gr_number',
+    'qty_received',
+    'gr_date',
+  ])
+  const confirmation = 'OA26238409_4500318907.pdf'
+  const matchingOrder = atlas.parts
+    .find((part) => part.id === order.values.material_id)
+    .orders.find((o) => o.number === order.values.po_number && o.line === Number(order.values.po_line))
+  assert.equal(order.values.quantity, receipt.values.qty_received)
+  assert.equal(order.values.promised_date, receipt.values.gr_date)
+  assert.equal(matchingOrder.receipts[0].id, receipt.values.gr_number)
+  assert.equal(matchingOrder.confirmations[0].date, order.values.promised_date)
+  assert(matchingOrder.confirmations[0].source.endsWith(confirmation))
+  const bytes = await original(confirmation)
+  execFileSync(
+    'pdftoppm',
+    [
+      '-f',
+      '1',
+      '-l',
+      '1',
+      '-singlefile',
+      '-png',
+      '-scale-to-x',
+      '2114',
+      '-scale-to-y',
+      '-1',
+      '-x',
+      '97',
+      '-y',
+      '0',
+      '-W',
+      '1920',
+      '-H',
+      '1080',
+      '-',
+      join(dir, 'osconfirmation'),
+    ],
+    { input: bytes },
+  )
+  layout.confirmation = {
+    line: { x: 106, y: 466, width: 1708, height: 92 },
+    quantity: { x: 850, y: 472, width: 118, height: 46 },
+    date: { x: 1579, y: 472, width: 190, height: 46 },
+  }
+  writeFileSync(join(dir, 'osrecords.json'), JSON.stringify({ order, confirmation, receipt }, null, 2))
+  writeFileSync(join(dir, 'oslayout.json'), JSON.stringify(layout, null, 2))
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

@@ -1,123 +1,24 @@
-import { drawMarket } from './market'
-import { drawForecast } from './forecast'
-import { drawSignals } from './signals'
-import { workbench } from './workbench'
 import * as T from 'three'
 import { createPhysical, type PhysicalShot } from '../src/launch/physical'
+import { industrial } from './industrial'
+import { drawForecast } from './forecast'
+import { drawSignals } from './signals'
+import { fingerprint } from './fingerprint'
+import { prediction } from './prediction'
 import { createPlanes } from './planes'
-import { createCases } from './cases'
-import { createOrbit } from './orbit'
+import { sheet, picture, local, label, bead, mint, amber, white, s, mix, gate, W, H } from './ink'
 import {
-  sheet,
-  picture,
-  local,
-  label,
-  cursor,
-  aura,
-  bead,
-  mint,
-  amber,
-  white,
-  line,
-  code,
-  s,
-  mix,
-  gate,
-  tau,
-  W,
-  H,
-  type Ctx,
-} from './ink'
-
-type Box = { x: number; y: number; width: number; height: number }
-
-// A physical annotation stays on the subject and disappears before the cut.
-function trace(
-  c: Ctx,
-  t: number,
-  start: number,
-  end: number,
-  x: number,
-  y: number,
-  title: string,
-  id: string,
-  tone: string = mint,
-) {
-  const q = s(start, start + 0.55, t)
-  local(c, gate(t, start, end, 0.39), () => {
-    const shade = c.createRadialGradient(x + 275, y - 56, 60, x + 275, y - 56, 690)
-    shade.addColorStop(0, '#000000fc')
-    shade.addColorStop(0.42, '#000000e8')
-    shade.addColorStop(1, '#00000000')
-    local(c, 1, () => {
-      c.translate(0, (y - 56) * 0.47)
-      c.scale(1, 0.53)
-      c.fillStyle = shade
-      c.fillRect(0, y - 751, W, 1390)
-    })
-    local(c, q, () => {
-      c.translate(0, 22 * (1 - q))
-      label(c, title, x, y - 94, 59, white)
-      line(c, x, y - 38, x + 70 * q, y - 38, tone, 3.8)
-      code(c, id, x + 92, y - 38, tone, 'left', 25)
-    })
-  })
-}
-function loop(c: Ctx, t: number) {
-  const show = gate(t, 112.3, 119.35, 0.86)
-  local(c, show, () => {
-    const words = ['Confirmed receipts', 'Richer profiles', 'Better decisions', 'Supplier replies']
-    const pos = [
-      [492, 249],
-      [1428, 249],
-      [1428, 823],
-      [492, 823],
-    ]
-    const p = s(112.6, 118.85, t)
-    local(c, 0.58, () => {
-      c.lineWidth = 2
-      c.strokeStyle = mint
-      c.beginPath()
-      c.ellipse(960, 540, 584, 400, 0, -Math.PI * 0.78, -Math.PI * 0.78 + tau * p)
-      c.stroke()
-    })
-    const phase = -Math.PI * 0.78 + tau * p,
-      x = 960 + 584 * Math.cos(phase),
-      y = 540 + 400 * Math.sin(phase)
-    bead(c, x, y, 6, white)
-    aura(c, x, y, 38, mint, 0.8)
-    pos.forEach(([x, y], i) => {
-      local(c, s(112.5 + i * 1.27, 113.1 + i * 1.27, t), () => {
-        const right = x > 960
-        aura(c, x, y, 215, '#000000', 0.97)
-        label(c, words[i], x, y, 43, white, right ? 'left' : 'right')
-        code(c, '0' + (i + 1), x, y - 52, mint, right ? 'left' : 'right', 21)
-      })
-    })
-  })
-  local(c, gate(t, 119, 125, 0.8), () => {
-    code(c, 'NETWORK HYPOTHESIS', 960, 112, mint, 'center')
-    label(c, 'Clearer requests. Better offers.', 960, 207, 61, white, 'center')
-  })
-}
-function logo(c: Ctx, t: number) {
-  c.fillStyle = '#000000'
-  c.fillRect(0, 0, W, H)
-  local(c, s(147, 147.27, t), () => {
-    c.translate(960, 540)
-    const k = 1 + 0.03 * s(147, 150, t)
-    c.scale(k, k)
-    label(c, 'Walter', 65, 0, 133, white, 'center', 600)
-    c.translate(-302, -56)
-    c.scale(3.12, 3.12)
-    c.fillStyle = white
-    c.fill(
-      new Path2D(
-        'M1 6a2 2 0 0 1 2-2h6l6 19 5-15a5 5 0 0 1 5-4h3l-9 26a4 4 0 0 1-4 3h-4z M22 25l4-12 3 10 5-17a3 3 0 0 1 3-2h5l-9 26a4 4 0 0 1-4 3h-4z',
-      ),
-    )
-  })
-}
+  camera,
+  hover,
+  scan,
+  metric,
+  dates,
+  letter,
+  modelChange,
+  hours,
+  type Box,
+  type Key,
+} from './tracking'
 
 export async function build() {
   const c = sheet()
@@ -128,213 +29,315 @@ export async function build() {
     powerPreference: 'high-performance',
   })
   renderer.setSize(W, H, false)
-  const [ready, processing, ran, decision, draft, earth, harbour, notice] = await Promise.all(
-    [
-      'ready.png',
-      'process.png',
-      'ran.png',
-      'decision.png',
-      'draft.png',
-      'earth.jpg',
-      'stills/216/001.jpg',
-      'notice.png',
-    ].map(picture),
+  const physical = createPhysical(renderer)
+  const names =
+    'osoverview osfindings osconfirmation osorders osprofile osontime oshistory osdelivery oslearning ospart osseven osfourteen ossplit osrequest ready process ran decision notice'.split(
+      ' ',
+    )
+  const img: Record<string, HTMLImageElement> = {}
+  await Promise.all(
+    names.map(async (n) => {
+      img[n] = await picture(n + '.png')
+    }),
   )
-  const layout = await (await fetch('/__frames/layout.json')).json()
-  const physical = createPhysical(renderer),
-    cases = createCases(renderer, notice),
-    orbit = createOrbit(renderer, earth)
-  const pump = sheet()
-  renderer.setClearColor(0x000000, 1)
-  physical.draw('return', 1)
-  pump.drawImage(renderer.domElement, 0, 0)
-  const ui = await workbench()
-  const planes = createPlanes(renderer, ui.images.osfindings, decision, harbour, pump.canvas)
+  const os: Record<string, Record<string, Box>> = await (await fetch('/__frames/oslayout.json')).json()
+  const ui: Record<string, Box> = await (await fetch('/__frames/layout.json')).json()
   const shot = (name: PhysicalShot, q: number) => {
-    renderer.setClearColor(0x000000, 1)
+    renderer.setClearColor(0, 1)
     physical.draw(name, q)
-    c.drawImage(renderer.domElement, 0, 0)
+    return renderer.domElement
   }
-  const show = (a: HTMLImageElement, zoom = 1, x = 960, y = 540) => {
-    c.drawImage(a, x * (1 - zoom), y * (1 - zoom), 1920 * zoom, 1080 * zoom)
-  }
-  const mouse = (box: Box, t: number, at: number) => {
-    const q = s(at - 1.6, at - 0.14, t)
-    const x = mix(1040, box.x + 0.74 * box.width, q),
-      y = mix(897, box.y + box.height * 0.52, q) - 145 * Math.sin(q * Math.PI)
-    local(c, gate(t, at - 1.79, at + 0.39, 0.26), () => cursor(c, x, y, s(at, at + 0.37, t)))
-  }
-  // Rack focus onto the actual UI sheet, preserving the text on each edge.
-  const focus = (a: HTMLImageElement, b: Box, q: number, tag: string) => {
-    show(a)
-    if (q <= 0) return
-    local(c, q, () => {
-      c.filter = 'blur(16px)'
-      c.drawImage(a, -25, -14, W + 50, H + 28)
-      c.filter = 'none'
-      c.fillStyle = '#000000bb'
-      c.fillRect(0, 0, W, H)
-    })
-    local(c, 1, () => {
-      const w = b.width * (1 + 0.33 * q),
-        h = b.height * (1 + 0.33 * q)
-      const x = mix(b.x, (W - w) / 2, q),
-        y = mix(b.y, (H - h) / 2 + 12, q)
-      c.beginPath()
-      c.roundRect(x, y, w, h, 30 * (1 + 0.33 * q))
-      c.clip()
-      c.drawImage(a, b.x, b.y, b.width, b.height, x, y, w, h)
-    })
-    local(c, s(0.55, 1, q), () => code(c, tag, 960, 79, mint, 'center', 26))
-  }
-  // Start in the product timeline and in the conformed stock bin, respectively.
-  const broll = [
-    [9, 9],
-    [30, 30],
-    [104, 65],
-    [158, 69],
-    [222, 100],
-    [261, 125],
-    [289, 141],
-    [290.5, 142.5],
-    [292, 144],
-    [293.5, 145.5],
-  ]
-  const stock = async (n: number) => {
-    const [start, asset] = broll.filter(([start]) => start * 24 <= n).at(-1)!
-    show(await picture('stills/' + asset * 24 + '/' + String(n - start * 24 + 1).padStart(3, '0') + '.jpg'))
-  }
+  const pump = sheet()
+  pump.drawImage(shot('pump', 0), 0, 0)
+  const planes = createPlanes(renderer, img.osfindings, img.decision, pump.canvas, pump.canvas)
+  const wide = (t: number): Key => [t, 960, 540, 1]
   return async (n: number) => {
     const t = n / 24
-    c.fillStyle = '#000000'
+    c.fillStyle = '#000'
     c.fillRect(0, 0, W, H)
-
-    if (t < 4.13) await ui.render(c, t)
-    else if (t < 9) {
-      planes(c, (t - 4.13) / 4.87)
-      if (t < 4.4) mouse({ x: 286, y: 740, width: 164, height: 83 }, t, 4)
-    } else if (t < 13) {
-      await stock(n)
-      trace(c, t, 9.27, 12.95, 150, 802, 'The impeller’s journey', 'ILLUSTRATIVE PORT FOOTAGE')
-    } else if (t < 18) {
-      shot('port', (t - 13) / 5)
-      trace(c, t, 13.23, 17.92, 123, 798, 'Yantian', 'BOTH SUPPLIERS   /   CNYTN')
-    } else if (t < 25) {
-      shot('pump', (t - 18) / 7)
-      trace(c, t, 18.64, 24.87, 126, 848, 'One impeller, three pumps', 'ECP-12   /   ECP-48   /   ECP-HV')
-    } else if (t < 30) {
-      shot('line', (t - 25) / 5)
-      trace(c, t, 25.12, 29.88, 110, 811, 'Assembly at risk', 'WRONG REVISION   /   WHAT IF', amber)
-    } else if (t < 35) {
-      await stock(n)
-      trace(
+    const take = (name: string, path: Key[], motion?: (z: number) => void, dark = false, free = false) => {
+      camera(
         c,
         t,
-        30.23,
-        34.9,
-        138,
-        805,
-        'A day gathering evidence',
-        'ACME PURCHASING INTERVIEW    /    ILLUSTRATION',
+        path,
+        (z) => {
+          c.drawImage(img[name], 0, 0, W, H)
+          motion?.(z)
+        },
+        dark ? '#000' : '#f5f6f9',
+        !free,
       )
-    } else if (t < 39.47) {
-      if (t < 36.12) {
-        show(ready)
-        mouse(layout.run, t, 35.98)
-      } else if (t < 36.91) {
-        show(processing)
-        mouse(layout.run, t, 35.98)
-      } else focus(ran, layout.ran, s(36.91, 37.46, t), 'RECORDED OFFLINE RUN   /   TIME COMPRESSED')
-    } else if (t < 43.65) {
-      cases(c, 39.17 + 1.31 * (t - 39.47))
-    } else if (t < 48) {
-      await ui.render(c, t)
-    } else if (t < 88) {
-      drawSignals(c, t - 48)
-    } else if (t < 104) {
-      await ui.render(c, t)
-    } else if (t < 108) {
-      await stock(n)
-    } else if (t < 126) {
-      await ui.render(c, t)
-    } else if (t < 139.58) {
-      drawForecast(c, ((t - 126) * 16) / 13.58)
-    } else if (t < 158) {
-      await ui.render(c, t)
-    } else if (t < 163) {
-      await stock(n)
-      local(c, gate(t, 158, 163, 0.45), () => {
-        const shade = c.createLinearGradient(0, 0, 1310, 0)
-        shade.addColorStop(0, '#000000fa')
-        shade.addColorStop(0.52, '#000000e5')
-        shade.addColorStop(1, '#00000000')
-        c.fillStyle = shade
-        c.fillRect(0, 0, W, H)
-        c.translate(123, 355)
-        code(c, '12 DEC 2026     /     RECEIVING', 0, 0, mint, 'left', 27)
-        ;['20,000 cartons received', '42,000 rotors released'].forEach((txt, i) => {
-          const y = 114 + 126 * i,
-            q = s(158.27 + i * 0.91, 158.89 + i * 0.91, t)
-          local(c, q, () => {
-            c.translate(15 * (1 - q), 0)
-            c.beginPath()
-            c.arc(24, y, 23, -Math.PI / 2, Math.PI * (q * 2 - 0.5))
-            c.lineWidth = 3
-            c.strokeStyle = mint
-            c.stroke()
-            line(c, 14, y, 22, y + 8, mint, 4)
-            line(c, 22, y + 8, 35, y - 8, mint, 4)
-            label(c, txt, 84, y, 52, white)
-          })
-        })
-        local(c, s(160.25, 160.76, t), () => label(c, '500 rotors inspected', 87, 320, 36, mint))
+    }
+    if (t < 5.2) {
+      c.drawImage(industrial('plant', t / 5.2), 0, 0)
+      metric(c, t, 0.19, 5.16, '43,500 impellers', 'RECEIPT 5000413552     /     11 NOV 2026')
+    } else if (t < 12.4) dates(c, img.osconfirmation, t)
+    else if (t < 16.48) {
+      take('osoverview', [[12.4, 540, 565, 1.58], [14.68, 711, 590, 1.21], wide(16.48)], (z) =>
+        hover(c, t, 16.33, os.overview.impeller, z, [904, 563]),
+      )
+    } else if (t < 21.5) {
+      planes(c, (t - 16.48) / 5.02)
+    } else if (t < 27) {
+      c.drawImage(shot('pump', (t - 21.5) / 5.5), 0, 0)
+      metric(c, t, 21.88, 26.61, 'One day gathering evidence', 'FELIX    /    ACME PURCHASING INTERVIEW')
+    } else if (t < 31.4) letter(c, t, img.notice)
+    else if (t < 35.34) {
+      take(
+        t < 32.3 ? 'ready' : t < 33.36 ? 'process' : 'ran',
+        [
+          [31.4, 944, 548, 1.044],
+          [32.29, 490, 574, 1.39],
+          [33.17, 580, 569, 1.35],
+          [33.87, 1426, 522, 1.68],
+          [35.34, 1451, 535, 2.1],
+        ],
+        (z) => {
+          hover(c, t, 32.24, ui.run, z, [731, 561])
+          scan(c, t, 33.66, 35.35, { x: 1170, y: 493, width: 579, height: 119 }, mint)
+        },
+        true,
+        true,
+      )
+      // Shade the secondary navigation as the camera travels to the audit.
+      // Keep the 6% and the unchanged order above the subtitle band.
+      local(c, s(33.18, 33.59, t), () => {
+        const g = c.createLinearGradient(0, 756, 0, 947)
+        g.addColorStop(0, '#00000000')
+        g.addColorStop(1, '#000000')
+        c.fillStyle = g
+        c.fillRect(0, 756, W, H - 756)
       })
-    } else if (t < 166.2) {
-      await ui.render(c, t)
-    } else if (t < 173) {
-      cases(c, 52.61 + (t - 166.2) * 0.672)
-    } else if (t < 194) {
-      await ui.render(c, t)
-    } else if (t < 202) {
-      cases(c, t - 120)
-    } else if (t < 207) {
-      shot('return', (t - 202) / 5)
-      trace(c, t, 202.04, 206.93, 110, 824, 'Recheck the drawing', 'NEW ORDERS    /    REVISION C')
-    } else if (t < 211) planes(c, 1 - (t - 207) / 4, true)
-    else if (t < 222) {
-      const q = s(211.8, 212.66, t) * (1 - s(215.03, 215.76, t))
-      if (t < 217.1) {
-        focus(decision, layout.decision, q, 'BUYER DECISION   /   ACME')
-        mouse(layout.review, t, 217)
-      } else focus(draft, layout.draft, s(217.1, 217.67, t), 'DRAFT   /   APPROVAL REQUIRED')
-    } else if (t < 227) await stock(n)
-    else if (t < 251) await ui.render(c, t)
-    else if (t < 261) {
-      renderer.setClearColor(0x000000, 1)
-      const phase = 112 + (t - 251) * 1.3
-      orbit.draw(phase)
-      c.drawImage(renderer.domElement, 0, 0)
-      loop(c, phase)
-    } else if (t < 266) {
-      await stock(n)
-      local(c, gate(t, 261, 265.98, 0.43), () => {
-        const shade = c.createLinearGradient(0, 0, 1310, 0)
-        shade.addColorStop(0, '#000000fc')
-        shade.addColorStop(0.48, '#000000db')
-        shade.addColorStop(1, '#00000000')
-        c.fillStyle = shade
+      local(c, gate(t, 31.5, 33.3, 0.22), () => {
+        c.fillStyle = '#111'
+        c.fillRect(871, 865, 590, 66)
+        label(c, 'Recorded agent run  ·  Time compressed', 1166, 896, 29, white, 'center')
+      })
+    } else if (t < 37.13) {
+      take(
+        'osorders',
+        [
+          [35.34, 876, 327, 1.56],
+          [37.13, 909, 318, 1.79],
+        ],
+        () => scan(c, t, 35.43, 37.13, os.orders.order),
+      )
+      local(c, gate(t, 35.34, 37.13, 0.18), () => {
+        const g = c.createLinearGradient(0, 546, 0, 800)
+        g.addColorStop(0, '#00000000')
+        g.addColorStop(0.75, '#000000ed')
+        g.addColorStop(1, '#000')
+        c.fillStyle = g
+        c.fillRect(0, 546, W, 534)
+      })
+      metric(c, t, 35.36, 37.12, '44,000 × CNY 6.46', 'OPEN ORDER    /    4500319000   ·   LINE 2')
+    } else if (t < 40.32) {
+      take(
+        t < 38.16 ? 'osprofile' : 'osontime',
+        [
+          [37.13, 881, 444, 1.11],
+          [38.67, 946, 527, 1.73],
+          [40.32, 992, 437, 1.98],
+        ],
+        (z) => {
+          hover(c, t, 38.17, os.profile.onTime, z, [639, 665], false)
+          hover(c, t, 40.23, os.profile.history, z, [1020, 619])
+        },
+      )
+    } else if (t < 44) {
+      const drift = 189 * s(40.57, 41.49, t)
+      camera(
+        c,
+        t,
+        [
+          [40.32, 992, 439, 1.98],
+          [41.45, 1136, 860, 1.4],
+          [42.62, 1361, 914, 1.84],
+          [43.68, 1511, 919, 2.52],
+          [44, 1550, 932, 5.45],
+        ],
+        () => {
+          c.drawImage(img.oshistory, 0, 0, W, H)
+          const r = os.delivery.matched
+          // The two captured table states are three rows apart. Composite the rows
+          // inside the original scroller, leaving its header and navigation intact.
+          c.save()
+          c.beginPath()
+          c.rect(r.x, 586, r.width, 494)
+          c.clip()
+          c.drawImage(img.oshistory, 0, -drift, W, H)
+          c.beginPath()
+          c.rect(r.x, 586 + 189 - drift, r.width, 500)
+          c.clip()
+          c.drawImage(img.osdelivery, 0, 189 - drift, W, H)
+          scan(c, t, 41.49, 43.89, r)
+          c.restore()
+        },
+        '#f5f6f9',
+      )
+    } else if (t < 62) {
+      fingerprint(c, t - 44)
+      local(c, s(61.72, 62, t), () => {
+        c.fillStyle = white
         c.fillRect(0, 0, W, H)
-        c.translate(130, 347 - 20 * s(261, 261.72, t))
-        code(c, 'PROPOSED PILOT    /    MOTOR PLANTS', 0, 0, amber, 'left', 26)
-        label(c, 'Can one plant save', -4, 120, 77, white, 'left', 540)
-        label(c, '20 buyer hours a month?', -4, 207, 77, white, 'left', 540)
-        local(c, s(262, 262.55, t), () =>
-          label(c, 'About €1,000 in staff time at €49.50 an hour', 0, 312, 36, white),
+      })
+    } else if (t < 68) {
+      take(
+        'oslearning',
+        [
+          [62, 857, 544, 1.01],
+          [63.63, 671, 642, 1.47],
+          [65.32, 1350, 632, 1.7],
+          [67.36, 1310, 693, 1.85],
+          [68, 1290, 691, 2.46],
+        ],
+        () => scan(c, t, 64.57, 67.82, { x: 1004, y: 551, width: 525, height: 45 }),
+      )
+    } else if (t < 87) prediction(c, t - 68)
+    else if (t < 107.05) {
+      const u = t - 87
+      // Follow the same impeller from the model into the route. Stay closer on the
+      // probability arcs, then pull back as the risk ceiling is applied.
+      const a = u < 9 ? 5.35 + u * 0.88 : u < 14 ? 13.27 + (u - 9) * 1.62 : 21.37 + (u - 14) * 1.3
+      camera(
+        c,
+        t,
+        [
+          wide(87),
+          [89.8, 974, 508, 1.047],
+          [92.4, 940, 530, 1.03],
+          [95.55, 961, 507, 1.089],
+          [96.59, 905, 460, 1.079],
+          [99.7, 966, 543, 1.102],
+          [102.11, 873, 528, 1.02],
+          [103.62, 950, 493, 0.959],
+          [105.47, 997, 492, 1.021],
+          [107.05, 1031, 499, 1.061],
+        ],
+        () => drawSignals(c, a),
+      )
+    } else if (t < 112.4) {
+      c.drawImage(industrial('port', (t - 107.05) / 5.35), 0, 0)
+      metric(c, t, 107.32, 112.34, 'Yantian', 'BOTH SUPPLIERS    /    ONE PORT', amber)
+    } else if (t < 119.5) {
+      take(
+        t < 114.2 ? 'ospart' : t < 117.7 ? 'osseven' : 'osfourteen',
+        [
+          [112.4, 934, 516, 1.22],
+          [114.17, 960, 498, 1.019],
+          [115.02, 712, 740, 1.434],
+          [117.55, 664, 819, 1.55],
+          [119.5, 524, 849, 1.89],
+        ],
+        (z) => {
+          hover(c, t, 114.12, os.part.test, z, [999, 494])
+          hover(c, t, 117.64, os.seven.fourteen, z, [570, 772])
+          scan(c, t, 114.81, 117.64, { x: 123, y: 783, width: 542, height: 103 })
+          scan(c, t, 117.73, 119.54, { x: 123, y: 783, width: 542, height: 103 }, '#b9460b')
+          if (t < 114.2)
+            for (let i = 0; i < 8; i++) {
+              const p = ((t - 112.4) * 0.69 + i * 0.25) % 1
+              bead(c, 658 + 181 * p, mix(i < 4 ? 461 : 610, 533, s(0, 1, p)), 6, '#267961')
+            }
+        },
+      )
+    } else if (t < 129.5) {
+      camera(
+        c,
+        t,
+        [
+          [119.5, 939, 506, 1.021],
+          [122.74, 920, 516, 1.035],
+          [124.81, 990, 543, 0.966],
+          [127.21, 968, 523, 1.037],
+          [129.5, 977, 495, 1],
+        ],
+        () => drawForecast(c, (t - 119.5) * 1.59),
+      )
+    } else if (t < 138.5) {
+      const u = (t - 129.5) / 9
+      // Return through the impeller. Lock the revision to its drawing, then
+      // release the whole assembly as the quote is withdrawn.
+      c.drawImage(shot('return', u), 375 - 290 * s(0.65, 1, u), 0)
+      modelChange(c, t)
+    } else if (t < 142.29) {
+      take(
+        'ossplit',
+        [
+          [138.5, 1368, 476, 1.95],
+          [140.11, 1311, 548, 1.66],
+          [141, 957, 544, 1.081],
+          [142.29, 1381, 815, 1.53],
+        ],
+        (z) => {
+          scan(c, t, 138.6, 140.8, { x: 1016, y: 408, width: 630, height: 131 })
+          hover(c, t, 142.17, os.sourcing.request, z, [1202, 610])
+        },
+      )
+    } else if (t < 148.5) {
+      take(
+        'osrequest',
+        [
+          [142.29, 966, 532, 1.058],
+          [143.28, 952, 542, 1.55],
+          [145, 961, 545, 1.72],
+          [146.82, 972, 555, 1.79],
+          [148.5, 959, 567, 1.53],
+        ],
+        () => {
+          scan(c, t, 144.08, 146.98, { x: 657, y: 488, width: 594, height: 44 })
+          scan(c, t, 145.18, 147.85, { x: 657, y: 563, width: 421, height: 22 })
+          scan(c, t, 146.23, 148.5, { x: 644, y: 672, width: 471, height: 30 }, '#95410a')
+        },
+      )
+    } else if (t < 153.8) {
+      const u = (t - 148.5) / 5.3
+      c.drawImage(industrial(u < 0.5 ? 'line' : 'part', u), 0, 0)
+      // The factory inspection closes the buyer's record. Follow the center
+      // part into the same mint-and-copper scale used in the profile.
+      metric(c, t, 148.72, 153.76, 'The next receipt', 'ORDER    /    QUANTITY    /    DELIVERY DATE')
+      local(c, gate(t, 151.14, 153.78, 0.44), () => {
+        c.translate(964, 530 - 74 * s(151.6, 153.8, t))
+        c.rotate(u * 1.5)
+        for (let i = 0; i < 32; i++) {
+          c.rotate(Math.PI / 16)
+          const r = 330 + 32 * Math.cos(u * 6)
+          c.fillStyle = i < 32 * s(151.11, 152.91, t) ? mint : '#ffffff72'
+          c.fillRect(-3, -r, 6, i % 4 ? 18 : 32)
+        }
+      })
+    } else if (t < 162.36) {
+      const u = (t - 153.8) / 8.56
+      c.drawImage(industrial('swoop', u), 0, 0)
+      metric(c, t, 153.85, 162.36, '€490 per plant, per month', 'PROPOSED PILOT    /    MOTOR PLANTS')
+      local(c, gate(t, 159.42, 162.33, 0.4), () => {
+        const p = s(159.42, 159.98, t)
+        label(c, 'Suppliers reply free', 1170 + 56 * (1 - p), 765, 54, mint)
+      })
+    } else if (t < 171) {
+      const q = (t - 162.36) / 8.64
+      c.drawImage(shot('hero', q), 365, 0)
+      local(c, s(170.19, 170.96, t), () => {
+        c.fillStyle = '#000'
+        c.fillRect(0, 0, W, H)
+      })
+      hours(c, t)
+    } else {
+      local(c, s(171, 171.35, t) * (1 - s(173.66, 174, t)), () => {
+        c.translate(960, 540)
+        const k = 0.95 + 0.077 * s(171, 174, t)
+        c.scale(k, k)
+        label(c, 'Walter', 65, 0, 133, white, 'center', 600)
+        c.translate(-302, -56)
+        c.scale(3.12, 3.12)
+        c.fillStyle = white
+        c.fill(
+          new Path2D(
+            'M1 6a2 2 0 0 1 2-2h6l6 19 5-15a5 5 0 0 1 5-4h3l-9 26a4 4 0 0 1-4 3h-4z M22 25l4-12 3 10 5-17a3 3 0 0 1 3-2h5l-9 26a4 4 0 0 1-4 3h-4z',
+          ),
         )
       })
-    } else if (t < 289) drawMarket(c, t - 266)
-    else if (t < 295) await stock(n)
-    else logo(c, t - 148)
+    }
     return c.canvas
   }
 }

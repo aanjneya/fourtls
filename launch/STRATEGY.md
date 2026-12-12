@@ -2,7 +2,16 @@
 
 Internal jury notes · 12 December 2026 · Acme is the fictional Lio pilot. All prices, customer counts, conversion rates and operating costs for Walter below are hypotheses.
 
-**Walter prepares the negotiation before a buyer risks the line.** Give it the supplier's letter, the orders and the drawing. It shows which terms are in dispute, what would make a second source credible and which question the buyer should ask next.
+**Walter helps a buyer decide whether switching suppliers will protect production.** A delivery can keep the supplier’s promise yet miss the factory’s requested date. Walter connects both dates to the part, its route and the drawing the next order needs. The buyer can challenge a price increase without committing to an unqualified alternative.
+
+### The 2:54 story
+
+| SOAR | What the viewer learns | Why it earns screen time |
+|---|---|---|
+| Situation · 0:00–0:21 | Dongguan delivered 43,500 impellers as promised, 19 days after Acme wanted them. All three pumps use the part. | The same receipt answers two different questions. |
+| Obstacle · 0:21–0:40 | A buyer describes losing a day to research. Now the supplier wants 6% more. Walter checks the letter against the open orders. | The order stays at its agreed price. Should the next one go elsewhere? |
+| Action · 0:40–2:18 | Compare both suppliers against Acme’s dates, test whether supplier history helps predict delays, then check the common route and the competing quotation. | The model’s weaker result for impellers makes direct checks especially important. A different supplier still uses Yantian and its quote covers the old drawing. |
+| Result · 2:18–2:54 | Keep the order, request matching terms and a backup route, and use later receipts to update the record. Test the service at a motor plant. | The buyer has a decision to review. The proposed €490 monthly price and 20-hour target give the pilot a testable business case. |
 
 The longer-term business is an AI procurement service. The manufacturer delegates investigation and follow-up preparation. The supplier gets a specific request it can answer. The buyer keeps authority over contact, purchase and release. A growing record of verified outcomes could make the next intervention more useful.
 
@@ -24,11 +33,17 @@ This is one buyer opportunity with three costs. Accepting an unsupported increas
 3. **The drawing decides what can be compared.** The [later quotation and reply context](../backend/examples/impeller.md) concerns Guangzhou’s revision B offer. ECN-2026-118 requires C on new orders from 14 December 2026. Existing qualifying B stock and earlier orders have a use-up provision. Separate that later evidence from the original dataset. Suppress the old savings scenario. Request matching C terms, delivered cost, capacity and production release. Buyer approval remains open.
 4. **Give each supplier a useful response.** Ask Dongguan for the input-cost breakdown and evidence for any change to existing orders. Ask Guangzhou for a quote on the applicable revision and the tooling and timing implications. A precise request lets the supplier correct a bid without exposing its rival. Neither an award nor an accepted concession follows from the film.
 
-**What makes this useful before a disruption.** At 01:48 the buyer can see what a shared port means in production days and how soon to seek an alternate booking. At 02:22 the planner identifies cartons as the more immediate constraint. The next day’s evidence resolves the intake question. A duplicate purchase would tie up cash, but the archive cannot tell us whether the buyer would have placed it. The model study at 03:58 tests a separate prediction on historical data. It cannot certify the risk score or prove savings.
+### What a judge can check
 
-**Numbers a judge can check.** [The order export](../challenge/acme-data/acme/erp/purchase_orders_2025H2-2026.csv) assigns PO 4500319000, line 2, to Mei Lin. Felix supplied the interview insight. The order predates the drawing cutoff. On that open line, applying the entire proposed change would expose 44,000 × (CNY 6.85 − 6.46) = **CNY 17,160**. Use the actual rounded unit prices for this calculation. No invoice or realized saving follows from it.
+**Delivery history, 0:00 and 0:40.** The opening [purchase order and receipt](PROFILING.md) refer to PO 4500318907/1. Acme requested 23 October. Dongguan promised and delivered on 11 November. Of 32 delivered impeller lines, 21 met Dongguan’s promises and just 13 met Acme’s requested dates. Guangzhou met 24 of 34 requested dates. Those counts measure timing only. Neither supplier fault nor actual lost production follows from the date differences.
 
-The [saved run](../frontend/src/launch/proof.json) records on-time completion for 19 of 28 matched lines at Dongguan and 24 of 30 at Guangzhou. [The profiler](../backend/agents/profiler.py) measures when posted receipts cumulatively cover the order against a single written confirmation date. Posting delays can affect the result. Those small samples support questions about feasibility. They cannot establish future performance or supplier fault. The [replay](proof.py) checks that the later quote withdraws both cost and time suggestions and creates the revision warning.
+**Commercial exposure, 0:27.** [The order export](../challenge/acme-data/acme/erp/purchase_orders_2025H2-2026.csv) assigns a separate open PO, 4500319000/2, to Mei Lin. Felix supplied the interview insight. This order predates the drawing cutoff. Applying the full proposed change would expose 44,000 × (CNY 6.85 − 6.46) = **CNY 17,160**. Use the actual rounded unit prices. The [replay](proof.py) verifies the unchanged order prices and the later withdrawal of both cost and time suggestions. No invoice or realized saving follows from it.
+
+**Prediction, 1:02.** The [paired test](PROFILING.md) compares 122 later order lines with and without supplier identity in the model. The relative reduction in squared probability error was 4.59% across parts. Error rose by 2.58% on 14 impeller lines. A simple historical rate for each supplier scored best overall. Validate each part family on more orders before using a forecast to justify a switch. The model predicts lateness against the recorded promise. It does not estimate whether Acme’s requested date will be met.
+
+**Prevention, 1:27–2:09.** The [operational score](INTELLIGENCE.md) helps prioritize the next check. Acme supplied the tracking records and news. Weather, regulation and Polymarket inputs are simulations. The port test separately assumes zero new arrivals and constant consumption. The buyer can see that a second supplier still shares the same port. Replacement supply must arrive before stock runs out on production day 12. A quote alone cannot ensure that outcome.
+
+**Which percentage belongs where?** The [original backend run](../frontend/src/launch/proof.json) reports 19 of 28 matched lines at Dongguan and 24 of 30 at Guangzhou. [The profiler](../backend/agents/profiler.py) measures when posted receipts cumulatively cover the order against a single written confirmation date. The film uses the larger [Walter OS archive](PRODUCT.md) for its 66-line date comparison. Keep these populations separate. The [earlier cut](COVERAGE.md#earlier-298-second-cut-and-extended-code-inventory) also covered cartons, rotor inspection and alternative allocations. These remain separate demonstrations.
 
 Two buyers can reasonably ask different questions about the same impeller. A buyer with verified cover can seek comparable landed price tiers. A buyer near its production deadline first needs written confirmation of protected slots. These are illustrative inputs to the [time available for action](../backend/agents/headroom.py). Both buyers must satisfy the same applicable engineering requirements. Walter has no demonstrated second customer.
 
@@ -38,16 +53,16 @@ The [Lio brief, pp. 2–7](../challenge/Lio%20Challenge%20Keep%20the%20Line%20Ru
 
 | Criterion | Film moment | Evidence to keep available |
 |---|---|---|
-| Real product | Actual Walter screen, incoming letter and changed buyer response | Show a run using the supplied data. Replay must identify its source. A drawn interface, imaginary supplier dashboard or canned recommendation cannot substitute for execution. |
-| Technical depth | Follow a document through a decision to an action | [Contract checks](../backend/agents/contract_guard.py), [brief generation](../backend/agents/negotiation_prep.py) and [traceable handoffs](../backend/core/coordinator.py). The offline workflow processes files with local rules. Describe only model calls actually made. |
-| Taste | Open on one purchasing question, reveal the dependencies, return to one reviewable decision | Show how an Acme interview changed a product decision. Keep evidence, uncertainty and the approval boundary legible. Clearly label industrial illustrations and conditional outcomes. |
-| Business case | Show why the buyer pays, what the supplier gets and where Walter sells next | Per-plant proposal, initial segment and measurable pilot below. Use the same part across the buyer and supplier views. |
+| Real product | 0:27–0:44 · add the supplied letter and open the supplier history | Repeat **Agent run → Run agents again** in the local player. The [proof route](../backend/app/studio.py) isolates the added document and records the changed response. |
+| Technical depth | 0:44–1:47 · move from receipt matching to a prediction test and separate risk score | [Contract checks](../backend/agents/contract_guard.py), [paired forecasts](profiling.py), [risk calculation](intelligence.py) and [brief generation](../backend/agents/negotiation_prep.py). The offline workflow processes files with local rules. The training exercise runs locally. |
+| Taste | 0:00–0:27 and 2:09–2:34 · return from a date discrepancy to one reviewable choice | Show how Felix’s request for linked evidence shaped the product. Keep uncertainty, the drawing cutoff and the buyer’s authority visible. |
+| Business case | 2:18–2:54 · make the supplier’s next step clear, then specify the paying plant and pilot target | Suppliers reply free. At €490 per motor plant each month, the pilot must show enough recoverable buyer time to justify renewal. |
 
-The [organizer schedule](https://luma.com/x73mq3l9) lists demo submissions due **Saturday 12 December at 23:59** in Munich. The brief lists Sunday demos and jury at 17:00, subject to change. These materials specify no runtime, codec, upload limit or submission URL. A two-to-three-minute cut is a production choice. Use the provided data only for this hackathon. Keep inputs, drafts and captures within the team and use only the authorized judging channel for the pitch. No public release is implied.
+The [organizer schedule](https://luma.com/x73mq3l9) lists demo submissions due **Saturday 12 December at 23:59** in Munich. The brief lists Sunday demos and jury at 17:00, subject to change. These materials specify no runtime, codec, upload limit or submission URL. The 2:54 cut fits the requested four-minute maximum. Use the provided data only for this hackathon. Keep inputs, drafts and captures within the team and use only the authorized judging channel for the pitch. No public release is implied.
 
 ## Where to start
 
-Start with German component assemblers employing 50–249 people. Look for purchased parts shared across products, revisions that affect eligibility, a lean buying team, repeat orders, two viable sources and order exports plus supplier documents. A letter, an expiring contract or a drawing change creates a reason to run a pilot now. Ask the head of procurement to sponsor one buyer and one part family. Involve Quality and IT from day one.
+Start with German motor and pump assemblers employing 50–249 people. Look for purchased parts shared across products, revisions that affect eligibility, a lean buying team, repeat orders, two viable sources and order exports plus supplier documents. A letter, an expiring contract or a drawing change creates a reason to run a pilot now. Ask the head of procurement to sponsor one buyer and one part family. Involve Quality and IT from day one.
 
 Small shops with occasional purchases may never recover the fee. Large groups offer more sites but introduce identity, controls, integration and vendor-review work before first use. A narrowly defined, read-only pilot should test the middle segment’s sales cycle and data readiness. We have yet to measure either. After one repeatable pilot, pursue adjacent pump, motor and industrial equipment plants that buy from similar suppliers.
 
@@ -67,23 +82,23 @@ Small shops with occasional purchases may never recover the fee. Large groups of
 
 ### German annual subscription opportunity
 
-The [2025 Destatis business register, section C](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Unternehmensregister/Tabellen/unternehmen-beschaeftigtengroessenklassen-wz08.html?view=main%5BPrint%5D) counts **200,623 manufacturing legal units** in Germany. The four employment classes contain 133,342 with fewer than 10 employees, 46,515 with 10–49, 16,175 with 50–249 and 4,591 with 250 or more. The **20,766 with 50 or more employees** form the proposed initial segment. For sizing, assume one subscribing plant per legal unit and €12,000 annually per plant. Legal entities may share central purchasing or operate several sites. The register measures the prospect pool. Site counts and purchasing intent still need validation.
+The [2025 Destatis business register, section C](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Unternehmensregister/Tabellen/unternehmen-beschaeftigtengroessenklassen-wz08.html?view=main%5BPrint%5D) counts **200,623 manufacturing legal units** in Germany. The four employment classes contain 133,342 with fewer than 10 employees, 46,515 with 10–49, 16,175 with 50–249 and 4,591 with 250 or more. The **20,766 with 50 or more employees** form the broad target segment. For sizing, assume one subscribing plant per legal unit at €490 × 12 = €5,880 annually per plant. Legal entities may share central purchasing or operate several sites. The register measures the prospect pool. Site counts and purchasing intent still need validation.
 
 | Market | Calculation | Annual opportunity |
 |---|---|---:|
-| TAM · German manufacturing, 50+ employees | (16,175 + 4,591) × €12,000 | **€249.2m** |
-| SAM · suitable mid-sized assemblers | 16,175 × 10% assumed operational and data fit × €12,000 | **€19.4m** |
-| SOM · active plants at end of year three | 30 × €12,000 | **€360k** |
+| TAM · German manufacturing, 50+ employees | (16,175 + 4,591) × €5,880 | **€122.1m** |
+| SAM · suitable mid-sized assemblers | 16,175 × 10% assumed operational and data fit × €5,880 | **€9.51m** |
+| SOM · active plants at end of year three | 30 × €5,880 | **€176,400** |
 
-The fit assumption is the largest unknown. At 5–20% fit, SAM ranges from €9.7m to €38.8m. Sample 100 target accounts and count how many meet the part, frequency, access and budget conditions before trusting the 10% estimate. Validate against respondents and record unknowns separately. At €8k–€16k per site, the same 30 sites imply €240k–€480k annual recurring revenue. This is a German entry strategy. Do not extrapolate it to all manufacturing spend worldwide.
+The fit assumption is the largest unknown. At 5–20% fit, SAM ranges from €4.76m to €19.02m. Sample 100 target accounts and count how many meet the part, frequency, access and budget conditions before trusting the 10% estimate. Validate against respondents and record unknowns separately. V2 assumed €12,000 per year for a larger service package, or €360,000 for 30 sites. That earlier price is outside the V3 proposal. This is a German entry strategy. Do not extrapolate it to all manufacturing spend worldwide.
 
-One possible sales plan is 10, 25 and 45 completed pilots over three years. At 40% conversion, 32 sign and two leave. The resulting 30 sites represent about 1.9% of the modeled serviceable pool. At 20% conversion with two departures, only 14 sites remain, or €168k. Year three would require around four concurrent four-week pilots. At 20 setup hours each, 45 pilots consume 900 hours even before support. Reusable mappings and faster reviews determine whether that pace is plausible.
+One possible sales plan is 10, 25 and 45 completed pilots over three years. At 40% conversion, 32 sign and two leave. The resulting 30 sites represent about 1.9% of the modeled serviceable pool. At 20% conversion with two departures, only 14 sites remain, or €82,320 annually. Year three would require around four concurrent four-week pilots. At 20 setup hours each, 45 pilots consume 900 hours even before support. Reusable mappings and faster reviews determine whether that pace is plausible.
 
 ## How to earn the subscription
 
-**Offer one plant an annual subscription for €12,000**, including up to 200 case evaluations per month and buyer-reviewed drafts. Suppliers answer for free. Test the scope before promising it. [Precoro’s public pricing](https://precoro.com/pricing) lists its broader Automation plan from €999 per month. That is a budget reference for a different product, with a different licensing unit. No Acme payment or willingness to pay is established.
+**Offer a motor plant a €490 monthly subscription.** Test the price with the procurement lead on 60 exceptions per month. Include the evidence, recommended action and draft for buyer review. Suppliers answer for free. [Precoro’s public pricing](https://precoro.com/pricing) lists its broader Automation plan from €999 per month. That is a budget reference for a different product with a different licensing unit. Acme has made no payment commitment.
 
-At the [Destatis 2025 German manufacturing labor cost](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/04/PD26_148_624.html) of €49.50 per hour, €1,000 per month equates to about **20.2 staff hours**. This sector average is a proxy. Use the customer's own cost rate and account for setup, review and rework. Redeployed time creates capacity. Cash savings require separate evidence.
+**Pilot target.** Save 20 buyer minutes per correctly resolved case. At 60 cases a month that would return **20 hours**. Using the [Destatis 2025 German manufacturing labor cost](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/04/PD26_148_624.html) of €49.50 per hour as a proxy, that time would be worth €990. Covering the €490 fee alone requires about **9.9 hours**, or 9.9 minutes per case at that volume. At 20 cases per month, even 20 minutes per case would return only €330 of staff time. Use the customer’s own costs and include setup, review and rework. Redeployed time creates capacity. Cash savings require separate evidence.
 
 **Four-week test.** Compare like-for-like disputes with the buyer’s existing process. Log time from notice to reviewable draft, minutes of buyer work including corrections, missing evidence caught before the deadline, unnecessary alerts, supplier clarification rounds and disposition. Count time saved only on correctly resolved cases. For expedites, preserve the original approved plan, actual shipment and Finance-verified cost difference. If the sample is too thin, extend the test. Stop if a recommendation silently bypasses a hold, treats a notice as acceptance or contacts a supplier without approval.
 
@@ -100,14 +115,16 @@ At the [Destatis 2025 German manufacturing labor cost](https://www.destatis.de/D
 
 A workflow here means one evaluated purchasing exception, including its evidence and proposed response. Assume €0.35 per workflow for processing, models and third-party data, €100 monthly fixed delivery costs per plant, and ten minutes at €60/hour for each exception escalated to a Walter operator. Buyer approval time belongs in the customer value test. All costs are assumptions. Replace them with observed usage and operator time during the pilot.
 
-| Cases per month | Walter operator share | Variable cost per case | Direct monthly cost | Gross margin at €1,000 |
+| Cases per month | Walter operator share | Variable cost per case | Direct monthly cost | Gross margin at €490 |
 |---:|---:|---:|---:|---:|
-| 200 | 5% | €0.85 | €270 | 73% |
-| 200 | 20% | €2.35 | €570 | 43% |
-| 400 | 5% | €0.85 | €440 | 56% |
-| 400 | 20% | €2.35 | €1,040 | −4% |
+| 60 | 5% | €0.85 | €151 | 69% |
+| 60 | 20% | €2.35 | €241 | 51% |
+| 200 | 5% | €0.85 | €270 | 45% |
+| 200 | 20% | €2.35 | €570 | −16% |
+| 400 | 5% | €0.85 | €440 | 10% |
+| 400 | 20% | €2.35 | €1,040 | −112% |
 
-The last two rows stress-test an uncapped plan. At 200 cases, a 60% recurring gross margin permits roughly 11.5% operator review at these costs. Sales, development and onboarding sit outside the recurring table. At €60 per setup hour, 20 hours per pilot and 40% conversion, setup alone consumes €3,000 per win across all trials. At €730 monthly recurring gross profit that takes about four months to recover before sales costs. Count customer-specific implementation as a delivery cost when evaluating full first-year profitability.
+At 60 cases, a 60% recurring gross margin permits 12.5% operator review at these costs. High-volume plants could lose money on an uncapped plan. Test volume limits before offering the same price beyond the pilot. Sales, development and onboarding sit outside the recurring table. At €60 per setup hour, 20 hours per pilot and 40% conversion, setup alone consumes €3,000 per win across all trials. At €339 monthly recurring gross profit in the first row, recovery takes about nine months before sales costs. Count customer-specific implementation as a delivery cost when evaluating full first-year profitability.
 
 Automation helps if a second site can reuse parsers, mappings and exception checks. [Buyer policy](../backend/core/policy.py) is configurable, but [revision matching](../backend/agents/revisions.py) supports particular formats and [portfolio search](../backend/agents/portfolio.py) is bounded. Validate source keys and effective dates at every deployment. Keep drawings, concessions, contact, awards and financial settlement under named human control. Measure human minutes per case and setup hours per plant before claiming volume can grow faster than headcount.
 

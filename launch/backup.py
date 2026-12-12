@@ -3,13 +3,14 @@ from pathlib import Path
 import subprocess as sp
 
 build = Path(__file__).resolve().parent / "build"
-source = build / "Walter-Captioned-1080p.mp4"
-dest = build / "Walter-Port-90s.mp4"
-# Keep the entire customer problem, letter test, feeds, port scenario and route request.
-# Cut before the opening click cue. Leave a short audio ramp on each side of the joins.
-cuts = [(0, 91), (216, 432), (720, 1584), (2496, 3408), (7080, 7152)]
+source = build / "Walter-V3-Captioned-1080p.mp4"
+dest = build / "Walter-V3-90s.mp4"
+# One receipt, the three planes, the letter, two supplier profiles,
+# the paired prediction test and the buyer's request. Exactly 2160 frames.
+cuts = [(0, 294), (396, 510), (648, 2088), (3324, 3564), (4104, 4176)]
+assert sum(b - a for a, b in cuts) == 90 * 24
 if sp.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                    "stream=nb_frames", "-of", "csv=p=0", source]).strip() != b"7152":
+                    "stream=nb_frames", "-of", "csv=p=0", source]).strip() != b"4176":
     raise ValueError("Rebuild the captioned film first")
 filters = []
 for i, (start, end) in enumerate(cuts):
@@ -23,5 +24,5 @@ sp.run(["ffmpeg", "-y", "-v", "error", "-i", source, "-filter_complex", ";".join
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "17", "-preset", "fast",
         "-pix_fmt", "yuv420p", "-r", "24", "-g", "48", "-colorspace", "bt709",
         "-color_trc", "bt709", "-color_primaries", "bt709", "-c:a", "aac", "-b:a", "224k",
-        "-metadata", "title=Walter | One shared port", "-movflags", "+faststart", dest], check=True)
+        "-metadata", "title=Walter | Supplier intelligence", "-movflags", "+faststart", dest], check=True)
 print(dest, dest.stat().st_size)

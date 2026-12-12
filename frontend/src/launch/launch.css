@@ -9,18 +9,6 @@
   isolation: isolate;
   font-size: clamp(15px, 1.3vw, 26px);
 }
-.wl::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  filter: grayscale(1);
-  opacity: 0.24;
-  background:
-    linear-gradient(90deg, #000 0%, #0009 38%, transparent 76%),
-    linear-gradient(0deg, #000 0%, transparent 35% 65%, #000 100%),
-    url(/launch/harbour.jpg) 52% 56% / cover;
-}
 .wl a,
 .wl button {
   color: inherit;
@@ -83,7 +71,7 @@
 }
 .wl-tabs {
   display: flex;
-  gap: 2.1em;
+  gap: min(2em, 2.25vw);
 }
 .wl-tabs button {
   color: var(--mist);
@@ -282,7 +270,7 @@
     order: 3;
     width: 100%;
     justify-content: space-between;
-    font-size: min(1em, 3.75vw);
+    font-size: min(1em, 3.38vw);
     gap: 0.32em;
   }
   .wl-tabs button {
@@ -314,9 +302,6 @@
   }
 }
 @media (max-width: 500px) {
-  .wl::before {
-    background-image: linear-gradient(180deg, #000 0%, #0004 40%, #000 95%), url(/launch/harbour.jpg);
-  }
   .wl-body {
     padding: 1.55em 0;
     gap: 2.1em;
@@ -500,5 +485,88 @@
   }
   .wl-sheet:has(.wl-stock) {
     padding-block: 1.4em;
+  }
+}
+
+.wl-history .wl-presets {
+  margin-top: 0;
+}
+.wl-history .wl-rule {
+  border: 0;
+  margin-top: 0.6em;
+}
+.wl-receipts {
+  display: flex;
+  height: 2.4em;
+  margin: 0.6em -0.07em 0.94em;
+}
+.wl-receipts button {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  padding: 0 0.07em;
+  align-items: flex-end;
+}
+.wl-receipts button[aria-pressed='true']::after,
+.wl-receipts button:hover::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 0.22em);
+  width: 75%;
+  height: 0.18em;
+  background: white;
+}
+.wl-receipts i {
+  background: var(--foam);
+  flex: 1;
+  height: 100%;
+  border-radius: 0.08em;
+}
+.wl-receipts i[data-late='true'] {
+  background: var(--copper);
+  height: 54%;
+}
+.wl-study .wl-rule {
+  font-variant-numeric: tabular-nums;
+}
+.wl-study .wl-presets + .wl-rule strong {
+  color: white;
+}
+.wl-history .wl-log {
+  margin-top: 1.2em;
+  padding-top: 1.15em;
+}
+.wl-detail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+.wl-detail span {
+  color: var(--copper);
+}
+.wl-steps {
+  display: flex;
+  gap: 0.35em;
+}
+.wl-steps button {
+  width: max(2.6em, 40px);
+  height: max(2.6em, 40px);
+  border: 1px solid #fff4;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-receipts i {
+    transition:
+      height 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.35s;
+  }
+}
+@media (max-width: 470px), (min-width: 801px) and (max-width: 1040px) {
+  .wl-stock.wl-study .wl-rule {
+    font-size: 0.92em;
+  }
+  .wl-history .wl-presets button {
+    padding-inline: 0.95em;
   }
 }

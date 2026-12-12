@@ -1,0 +1,2192 @@
+{
+  "revision": "a021ab770a780a62d617343dccf1b839fdaa9380",
+  "impellers": [
+    {
+      "id": "SUP-0019",
+      "name": "Dongguan Precision Housings",
+      "city": "Dongguan",
+      "total": 32,
+      "byPromise": 21,
+      "byRequest": 13,
+      "lines": [
+        {
+          "po": "4500318617",
+          "line": 1,
+          "qty": 39500,
+          "ordered": "2025-07-01",
+          "requested": "2025-09-10",
+          "promised": "2025-09-16",
+          "actual": "2025-09-17",
+          "daysVsRequest": 7,
+          "daysVsPromise": 1,
+          "receipts": [
+            "5000413027"
+          ],
+          "received": 39500
+        },
+        {
+          "po": "4500318624",
+          "line": 1,
+          "qty": 41500,
+          "ordered": "2025-07-08",
+          "requested": "2025-09-22",
+          "promised": "2025-09-22",
+          "actual": "2025-09-22",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413033"
+          ],
+          "received": 41500
+        },
+        {
+          "po": "4500318636",
+          "line": 1,
+          "qty": 39000,
+          "ordered": "2025-07-25",
+          "requested": "2025-10-06",
+          "promised": "2025-10-14",
+          "actual": "2025-10-14",
+          "daysVsRequest": 8,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413063"
+          ],
+          "received": 39000
+        },
+        {
+          "po": "4500318645",
+          "line": 1,
+          "qty": 41500,
+          "ordered": "2025-08-07",
+          "requested": "2025-10-22",
+          "promised": "2025-11-10",
+          "actual": "2025-11-14",
+          "daysVsRequest": 23,
+          "daysVsPromise": 4,
+          "receipts": [
+            "5000413098"
+          ],
+          "received": 41500
+        },
+        {
+          "po": "4500318659",
+          "line": 1,
+          "qty": 40000,
+          "ordered": "2025-08-25",
+          "requested": "2025-11-07",
+          "promised": "2025-11-17",
+          "actual": "2025-11-17",
+          "daysVsRequest": 10,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413100"
+          ],
+          "received": 40000
+        },
+        {
+          "po": "4500318670",
+          "line": 1,
+          "qty": 40500,
+          "ordered": "2025-09-09",
+          "requested": "2025-11-21",
+          "promised": "2025-12-01",
+          "actual": "2025-12-03",
+          "daysVsRequest": 12,
+          "daysVsPromise": 2,
+          "receipts": [
+            "5000413119"
+          ],
+          "received": 40500
+        },
+        {
+          "po": "4500318680",
+          "line": 1,
+          "qty": 44000,
+          "ordered": "2025-09-25",
+          "requested": "2025-12-05",
+          "promised": "2025-12-10",
+          "actual": "2025-12-08",
+          "daysVsRequest": 3,
+          "daysVsPromise": -2,
+          "receipts": [
+            "5000413123"
+          ],
+          "received": 40823
+        },
+        {
+          "po": "4500318691",
+          "line": 1,
+          "qty": 45000,
+          "ordered": "2025-10-06",
+          "requested": "2025-12-19",
+          "promised": "2025-12-29",
+          "actual": "2025-12-29",
+          "daysVsRequest": 10,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413147"
+          ],
+          "received": 45000
+        },
+        {
+          "po": "4500318696",
+          "line": 1,
+          "qty": 36500,
+          "ordered": "2025-10-13",
+          "requested": "2026-01-02",
+          "promised": "2026-01-02",
+          "actual": "2026-01-05",
+          "daysVsRequest": 3,
+          "daysVsPromise": 3,
+          "receipts": [
+            "5000413156"
+          ],
+          "received": 36500
+        },
+        {
+          "po": "4500318708",
+          "line": 1,
+          "qty": 35000,
+          "ordered": "2025-10-28",
+          "requested": "2026-01-15",
+          "promised": "2026-01-15",
+          "actual": "2026-01-15",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413175"
+          ],
+          "received": 35000
+        },
+        {
+          "po": "4500318716",
+          "line": 1,
+          "qty": 42500,
+          "ordered": "2025-11-14",
+          "requested": "2026-01-26",
+          "promised": "2026-02-02",
+          "actual": "2026-02-03",
+          "daysVsRequest": 8,
+          "daysVsPromise": 1,
+          "receipts": [
+            "5000413197"
+          ],
+          "received": 42500
+        },
+        {
+          "po": "4500318730",
+          "line": 1,
+          "qty": 37000,
+          "ordered": "2025-12-01",
+          "requested": "2026-02-10",
+          "promised": "2026-02-10",
+          "actual": "2026-02-10",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413207"
+          ],
+          "received": 37000
+        },
+        {
+          "po": "4500318736",
+          "line": 1,
+          "qty": 34000,
+          "ordered": "2025-12-09",
+          "requested": "2026-02-24",
+          "promised": "2026-02-24",
+          "actual": "2026-02-23",
+          "daysVsRequest": -1,
+          "daysVsPromise": -1,
+          "receipts": [
+            "5000413225"
+          ],
+          "received": 34000
+        },
+        {
+          "po": "4500318743",
+          "line": 1,
+          "qty": 34500,
+          "ordered": "2025-12-22",
+          "requested": "2026-03-10",
+          "promised": "2026-03-17",
+          "actual": "2026-03-16",
+          "daysVsRequest": 6,
+          "daysVsPromise": -1,
+          "receipts": [
+            "5000413248"
+          ],
+          "received": 34500
+        },
+        {
+          "po": "4500318755",
+          "line": 1,
+          "qty": 43000,
+          "ordered": "2026-01-05",
+          "requested": "2026-03-26",
+          "promised": "2026-03-26",
+          "actual": "2026-03-23",
+          "daysVsRequest": -3,
+          "daysVsPromise": -3,
+          "receipts": [
+            "5000413250",
+            "5000413259"
+          ],
+          "received": 43000
+        },
+        {
+          "po": "4500318766",
+          "line": 1,
+          "qty": 35500,
+          "ordered": "2026-01-29",
+          "requested": "2026-04-09",
+          "promised": "2026-04-09",
+          "actual": "2026-04-09",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413281"
+          ],
+          "received": 35500
+        },
+        {
+          "po": "4500318776",
+          "line": 1,
+          "qty": 35500,
+          "ordered": "2026-02-10",
+          "requested": "2026-04-22",
+          "promised": "2026-04-22",
+          "actual": "2026-04-21",
+          "daysVsRequest": -1,
+          "daysVsPromise": -1,
+          "receipts": [
+            "5000413297"
+          ],
+          "received": 35500
+        },
+        {
+          "po": "4500318784",
+          "line": 1,
+          "qty": 43000,
+          "ordered": "2026-02-26",
+          "requested": "2026-05-08",
+          "promised": "2026-05-08",
+          "actual": "2026-05-06",
+          "daysVsRequest": -2,
+          "daysVsPromise": -2,
+          "receipts": [
+            "5000413314"
+          ],
+          "received": 43000
+        },
+        {
+          "po": "4500318796",
+          "line": 1,
+          "qty": 41000,
+          "ordered": "2026-03-11",
+          "requested": "2026-05-22",
+          "promised": "2026-05-22",
+          "actual": "2026-05-26",
+          "daysVsRequest": 4,
+          "daysVsPromise": 4,
+          "receipts": [
+            "5000413336"
+          ],
+          "received": 41000
+        },
+        {
+          "po": "4500318801",
+          "line": 1,
+          "qty": 38000,
+          "ordered": "2026-03-17",
+          "requested": "2026-06-01",
+          "promised": "2026-06-01",
+          "actual": "2026-06-08",
+          "daysVsRequest": 7,
+          "daysVsPromise": 7,
+          "receipts": [
+            "5000413350"
+          ],
+          "received": 38000
+        },
+        {
+          "po": "4500318810",
+          "line": 1,
+          "qty": 42000,
+          "ordered": "2026-03-31",
+          "requested": "2026-06-19",
+          "promised": "2026-06-19",
+          "actual": "2026-06-22",
+          "daysVsRequest": 3,
+          "daysVsPromise": 3,
+          "receipts": [
+            "5000413368"
+          ],
+          "received": 42000
+        },
+        {
+          "po": "4500318821",
+          "line": 1,
+          "qty": 41000,
+          "ordered": "2026-04-17",
+          "requested": "2026-06-29",
+          "promised": "2026-06-29",
+          "actual": "2026-06-29",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413377"
+          ],
+          "received": 41000
+        },
+        {
+          "po": "4500318831",
+          "line": 1,
+          "qty": 46000,
+          "ordered": "2026-04-27",
+          "requested": "2026-07-17",
+          "promised": "2026-07-17",
+          "actual": "2026-07-20",
+          "daysVsRequest": 3,
+          "daysVsPromise": 3,
+          "receipts": [
+            "5000413403"
+          ],
+          "received": 46000
+        },
+        {
+          "po": "4500318845",
+          "line": 1,
+          "qty": 43500,
+          "ordered": "2026-05-13",
+          "requested": "2026-07-27",
+          "promised": "2026-07-27",
+          "actual": "2026-07-27",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413400",
+            "5000413417"
+          ],
+          "received": 43500
+        },
+        {
+          "po": "4500318857",
+          "line": 1,
+          "qty": 40500,
+          "ordered": "2026-06-03",
+          "requested": "2026-08-13",
+          "promised": "2026-08-13",
+          "actual": "2026-08-17",
+          "daysVsRequest": 4,
+          "daysVsPromise": 4,
+          "receipts": [
+            "5000413445"
+          ],
+          "received": 40500
+        },
+        {
+          "po": "4500318866",
+          "line": 1,
+          "qty": 48500,
+          "ordered": "2026-06-16",
+          "requested": "2026-08-25",
+          "promised": "2026-08-25",
+          "actual": "2026-08-25",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413456"
+          ],
+          "received": 48500
+        },
+        {
+          "po": "4500318876",
+          "line": 1,
+          "qty": 43000,
+          "ordered": "2026-07-01",
+          "requested": "2026-09-11",
+          "promised": "2026-09-11",
+          "actual": "2026-09-11",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413476"
+          ],
+          "received": 43000
+        },
+        {
+          "po": "4500318883",
+          "line": 1,
+          "qty": 47000,
+          "ordered": "2026-07-15",
+          "requested": "2026-09-24",
+          "promised": "2026-09-24",
+          "actual": "2026-09-24",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413490"
+          ],
+          "received": 47000
+        },
+        {
+          "po": "4500318894",
+          "line": 1,
+          "qty": 48000,
+          "ordered": "2026-07-28",
+          "requested": "2026-10-09",
+          "promised": "2026-10-19",
+          "actual": "2026-10-19",
+          "daysVsRequest": 10,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413519"
+          ],
+          "received": 48000
+        },
+        {
+          "po": "4500318907",
+          "line": 1,
+          "qty": 43500,
+          "ordered": "2026-08-10",
+          "requested": "2026-10-23",
+          "promised": "2026-11-11",
+          "actual": "2026-11-11",
+          "daysVsRequest": 19,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413552"
+          ],
+          "received": 43500
+        },
+        {
+          "po": "4500318916",
+          "line": 1,
+          "qty": 45000,
+          "ordered": "2026-08-25",
+          "requested": "2026-11-05",
+          "promised": "2026-11-16",
+          "actual": "2026-11-19",
+          "daysVsRequest": 14,
+          "daysVsPromise": 3,
+          "receipts": [
+            "5000413556",
+            "5000413560"
+          ],
+          "received": 45000
+        },
+        {
+          "po": "4500318927",
+          "line": 1,
+          "qty": 40000,
+          "ordered": "2026-09-07",
+          "requested": "2026-11-19",
+          "promised": "2026-11-30",
+          "actual": "2026-11-30",
+          "daysVsRequest": 11,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413571"
+          ],
+          "received": 40000
+        }
+      ]
+    },
+    {
+      "id": "SUP-0029",
+      "name": "Guangzhou ProRotor",
+      "city": "Guangzhou",
+      "total": 34,
+      "byPromise": 28,
+      "byRequest": 24,
+      "lines": [
+        {
+          "po": "4500318616",
+          "line": 1,
+          "qty": 25000,
+          "ordered": "2025-07-04",
+          "requested": "2025-09-05",
+          "promised": "2025-09-05",
+          "actual": "2025-09-03",
+          "daysVsRequest": -2,
+          "daysVsPromise": -2,
+          "receipts": [
+            "5000413013"
+          ],
+          "received": 25000
+        },
+        {
+          "po": "4500318633",
+          "line": 1,
+          "qty": 23000,
+          "ordered": "2025-07-16",
+          "requested": "2025-09-18",
+          "promised": "2025-09-22",
+          "actual": "2025-09-22",
+          "daysVsRequest": 4,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413031"
+          ],
+          "received": 23000
+        },
+        {
+          "po": "4500318640",
+          "line": 1,
+          "qty": 30000,
+          "ordered": "2025-07-31",
+          "requested": "2025-09-29",
+          "promised": "2025-09-29",
+          "actual": "2025-10-01",
+          "daysVsRequest": 2,
+          "daysVsPromise": 2,
+          "receipts": [
+            "5000413043"
+          ],
+          "received": 30000
+        },
+        {
+          "po": "4500318652",
+          "line": 1,
+          "qty": 28000,
+          "ordered": "2025-08-18",
+          "requested": "2025-10-13",
+          "promised": "2025-10-14",
+          "actual": "2025-10-13",
+          "daysVsRequest": 0,
+          "daysVsPromise": -1,
+          "receipts": [
+            "5000413058"
+          ],
+          "received": 28000
+        },
+        {
+          "po": "4500318660",
+          "line": 1,
+          "qty": 22500,
+          "ordered": "2025-08-26",
+          "requested": "2025-10-27",
+          "promised": "2025-10-27",
+          "actual": "2025-10-27",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413072"
+          ],
+          "received": 21264
+        },
+        {
+          "po": "4500318678",
+          "line": 1,
+          "qty": 29000,
+          "ordered": "2025-09-17",
+          "requested": "2025-11-12",
+          "promised": "2025-11-12",
+          "actual": "2025-11-12",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413092"
+          ],
+          "received": 29000
+        },
+        {
+          "po": "4500318685",
+          "line": 1,
+          "qty": 24500,
+          "ordered": "2025-09-29",
+          "requested": "2025-11-26",
+          "promised": "2025-11-26",
+          "actual": "2025-11-27",
+          "daysVsRequest": 1,
+          "daysVsPromise": 1,
+          "receipts": [
+            "5000413110"
+          ],
+          "received": 24500
+        },
+        {
+          "po": "4500318699",
+          "line": 1,
+          "qty": 30000,
+          "ordered": "2025-10-13",
+          "requested": "2025-12-11",
+          "promised": "2025-12-11",
+          "actual": "2025-12-11",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413127"
+          ],
+          "received": 30000
+        },
+        {
+          "po": "4500318709",
+          "line": 1,
+          "qty": 29000,
+          "ordered": "2025-10-30",
+          "requested": "2025-12-29",
+          "promised": "2025-12-29",
+          "actual": "2025-12-29",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413141",
+            "5000413145"
+          ],
+          "received": 29000
+        },
+        {
+          "po": "4500318712",
+          "line": 1,
+          "qty": 30000,
+          "ordered": "2025-11-06",
+          "requested": "2026-01-05",
+          "promised": "2026-01-05",
+          "actual": "2026-01-05",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413157"
+          ],
+          "received": 30000
+        },
+        {
+          "po": "4500318721",
+          "line": 1,
+          "qty": 25500,
+          "ordered": "2025-11-20",
+          "requested": "2026-01-22",
+          "promised": "2026-01-22",
+          "actual": "2026-01-22",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413184"
+          ],
+          "received": 24290
+        },
+        {
+          "po": "4500318738",
+          "line": 1,
+          "qty": 29500,
+          "ordered": "2025-12-09",
+          "requested": "2026-02-06",
+          "promised": "2026-02-06",
+          "actual": "2026-02-06",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413202"
+          ],
+          "received": 29500
+        },
+        {
+          "po": "4500318739",
+          "line": 1,
+          "qty": 24500,
+          "ordered": "2025-12-17",
+          "requested": "2026-02-16",
+          "promised": "2026-02-16",
+          "actual": "2026-02-16",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413204",
+            "5000413213"
+          ],
+          "received": 24500
+        },
+        {
+          "po": "4500318748",
+          "line": 1,
+          "qty": 24000,
+          "ordered": "2025-12-30",
+          "requested": "2026-03-06",
+          "promised": "2026-03-06",
+          "actual": "2026-03-06",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413239"
+          ],
+          "received": 24000
+        },
+        {
+          "po": "4500318759",
+          "line": 1,
+          "qty": 24000,
+          "ordered": "2026-01-16",
+          "requested": "2026-03-19",
+          "promised": "2026-03-19",
+          "actual": "2026-03-19",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413255"
+          ],
+          "received": 24000
+        },
+        {
+          "po": "4500318774",
+          "line": 1,
+          "qty": 24500,
+          "ordered": "2026-02-09",
+          "requested": "2026-04-07",
+          "promised": "2026-04-07",
+          "actual": "2026-04-07",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413273"
+          ],
+          "received": 24500
+        },
+        {
+          "po": "4500318774",
+          "line": 2,
+          "qty": 28500,
+          "ordered": "2026-02-11",
+          "requested": "2026-04-16",
+          "promised": "2026-04-16",
+          "actual": "2026-04-16",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413290"
+          ],
+          "received": 28500
+        },
+        {
+          "po": "4500318790",
+          "line": 1,
+          "qty": 24000,
+          "ordered": "2026-03-04",
+          "requested": "2026-04-30",
+          "promised": "2026-05-04",
+          "actual": "2026-05-04",
+          "daysVsRequest": 4,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413310"
+          ],
+          "received": 24000
+        },
+        {
+          "po": "4500318802",
+          "line": 1,
+          "qty": 27500,
+          "ordered": "2026-03-20",
+          "requested": "2026-05-15",
+          "promised": "2026-05-15",
+          "actual": "2026-05-15",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413327"
+          ],
+          "received": 27500
+        },
+        {
+          "po": "4500318807",
+          "line": 1,
+          "qty": 26500,
+          "ordered": "2026-03-26",
+          "requested": "2026-05-26",
+          "promised": "2026-05-26",
+          "actual": "2026-05-26",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413335"
+          ],
+          "received": 26500
+        },
+        {
+          "po": "4500318819",
+          "line": 1,
+          "qty": 29000,
+          "ordered": "2026-04-10",
+          "requested": "2026-06-08",
+          "promised": "2026-06-08",
+          "actual": "2026-06-09",
+          "daysVsRequest": 1,
+          "daysVsPromise": 1,
+          "receipts": [
+            "5000413356"
+          ],
+          "received": 29000
+        },
+        {
+          "po": "4500318836",
+          "line": 1,
+          "qty": 23000,
+          "ordered": "2026-04-30",
+          "requested": "2026-06-26",
+          "promised": "2026-06-26",
+          "actual": "2026-06-26",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413376"
+          ],
+          "received": 23000
+        },
+        {
+          "po": "4500318837",
+          "line": 1,
+          "qty": 25000,
+          "ordered": "2026-05-06",
+          "requested": "2026-07-06",
+          "promised": "2026-07-13",
+          "actual": "2026-07-13",
+          "daysVsRequest": 7,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413394"
+          ],
+          "received": 25000
+        },
+        {
+          "po": "4500318850",
+          "line": 1,
+          "qty": 25000,
+          "ordered": "2026-05-22",
+          "requested": "2026-07-20",
+          "promised": "2026-07-20",
+          "actual": "2026-07-20",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413405"
+          ],
+          "received": 25000
+        },
+        {
+          "po": "4500318863",
+          "line": 1,
+          "qty": 26000,
+          "ordered": "2026-06-12",
+          "requested": "2026-08-07",
+          "promised": "2026-08-07",
+          "actual": "2026-08-07",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413431"
+          ],
+          "received": 26000
+        },
+        {
+          "po": "4500318865",
+          "line": 1,
+          "qty": 25000,
+          "ordered": "2026-06-15",
+          "requested": "2026-08-20",
+          "promised": "2026-08-20",
+          "actual": "2026-08-20",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413447"
+          ],
+          "received": 25000
+        },
+        {
+          "po": "4500318875",
+          "line": 1,
+          "qty": 32000,
+          "ordered": "2026-07-01",
+          "requested": "2026-09-01",
+          "promised": "2026-09-01",
+          "actual": "2026-09-04",
+          "daysVsRequest": 3,
+          "daysVsPromise": 3,
+          "receipts": [
+            "5000413467"
+          ],
+          "received": 32000
+        },
+        {
+          "po": "4500318887",
+          "line": 1,
+          "qty": 28500,
+          "ordered": "2026-07-16",
+          "requested": "2026-09-14",
+          "promised": "2026-09-14",
+          "actual": "2026-09-14",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413478"
+          ],
+          "received": 28500
+        },
+        {
+          "po": "4500318895",
+          "line": 1,
+          "qty": 26000,
+          "ordered": "2026-07-30",
+          "requested": "2026-09-30",
+          "promised": "2026-09-30",
+          "actual": "2026-10-01",
+          "daysVsRequest": 1,
+          "daysVsPromise": 1,
+          "receipts": [
+            "5000413497"
+          ],
+          "received": 26000
+        },
+        {
+          "po": "4500318914",
+          "line": 1,
+          "qty": 32500,
+          "ordered": "2026-08-18",
+          "requested": "2026-10-15",
+          "promised": "2026-10-16",
+          "actual": "2026-10-16",
+          "daysVsRequest": 1,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413514"
+          ],
+          "received": 32500
+        },
+        {
+          "po": "4500318925",
+          "line": 1,
+          "qty": 25500,
+          "ordered": "2026-09-02",
+          "requested": "2026-10-30",
+          "promised": "2026-10-30",
+          "actual": "2026-10-30",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413536"
+          ],
+          "received": 25500
+        },
+        {
+          "po": "4500318930",
+          "line": 1,
+          "qty": 26500,
+          "ordered": "2026-09-10",
+          "requested": "2026-11-12",
+          "promised": "2026-11-12",
+          "actual": "2026-11-11",
+          "daysVsRequest": -1,
+          "daysVsPromise": -1,
+          "receipts": [
+            "5000413553"
+          ],
+          "received": 26500
+        },
+        {
+          "po": "4500318939",
+          "line": 1,
+          "qty": 32500,
+          "ordered": "2026-09-23",
+          "requested": "2026-11-24",
+          "promised": "2026-11-24",
+          "actual": "2026-11-25",
+          "daysVsRequest": 1,
+          "daysVsPromise": 1,
+          "receipts": [
+            "5000413567"
+          ],
+          "received": 32500
+        },
+        {
+          "po": "4500318950",
+          "line": 1,
+          "qty": 24000,
+          "ordered": "2026-10-09",
+          "requested": "2026-12-08",
+          "promised": "2026-12-08",
+          "actual": "2026-12-08",
+          "daysVsRequest": 0,
+          "daysVsPromise": 0,
+          "receipts": [
+            "5000413586"
+          ],
+          "received": 24000
+        }
+      ]
+    }
+  ],
+  "study": {
+    "split": "2026-07-01",
+    "train": 321,
+    "test": 122,
+    "excluded": 63,
+    "withSupplier": 0.18833,
+    "withoutSupplier": 0.197388,
+    "pooled": 0.197552,
+    "supplierRate": 0.186755,
+    "rounds": [
+      {
+        "round": 4,
+        "withSupplier": 0.194726,
+        "withoutSupplier": 0.197416
+      },
+      {
+        "round": 8,
+        "withSupplier": 0.192735,
+        "withoutSupplier": 0.197389
+      },
+      {
+        "round": 12,
+        "withSupplier": 0.191327,
+        "withoutSupplier": 0.197388
+      },
+      {
+        "round": 16,
+        "withSupplier": 0.190337,
+        "withoutSupplier": 0.197395
+      },
+      {
+        "round": 20,
+        "withSupplier": 0.189646,
+        "withoutSupplier": 0.197402
+      },
+      {
+        "round": 24,
+        "withSupplier": 0.189169,
+        "withoutSupplier": 0.197408
+      },
+      {
+        "round": 28,
+        "withSupplier": 0.188844,
+        "withoutSupplier": 0.197412
+      },
+      {
+        "round": 32,
+        "withSupplier": 0.188626,
+        "withoutSupplier": 0.197413
+      },
+      {
+        "round": 36,
+        "withSupplier": 0.188485,
+        "withoutSupplier": 0.197411
+      },
+      {
+        "round": 40,
+        "withSupplier": 0.188398,
+        "withoutSupplier": 0.197406
+      },
+      {
+        "round": 44,
+        "withSupplier": 0.18835,
+        "withoutSupplier": 0.197398
+      },
+      {
+        "round": 48,
+        "withSupplier": 0.18833,
+        "withoutSupplier": 0.197388
+      }
+    ],
+    "predictions": [
+      {
+        "po": "4500318875",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 1,
+        "withSupplier": 0.205866882,
+        "withoutSupplier": 0.236708029
+      },
+      {
+        "po": "4500318876",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.241298613,
+        "withoutSupplier": 0.243794648
+      },
+      {
+        "po": "4500318876",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-007",
+        "late": 0,
+        "withSupplier": 0.230069391,
+        "withoutSupplier": 0.253288002
+      },
+      {
+        "po": "4500318877",
+        "line": 3,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.163748511,
+        "withoutSupplier": 0.250856597
+      },
+      {
+        "po": "4500318878",
+        "line": 3,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-002",
+        "late": 1,
+        "withSupplier": 0.43286581,
+        "withoutSupplier": 0.28099087
+      },
+      {
+        "po": "4500318879",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.186727746,
+        "withoutSupplier": 0.194132463
+      },
+      {
+        "po": "4500318879",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-007",
+        "late": 0,
+        "withSupplier": 0.231996777,
+        "withoutSupplier": 0.258449796
+      },
+      {
+        "po": "4500318877",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.178483815,
+        "withoutSupplier": 0.277865083
+      },
+      {
+        "po": "4500318880",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.248057859,
+        "withoutSupplier": 0.248933108
+      },
+      {
+        "po": "4500318880",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-011",
+        "late": 0,
+        "withSupplier": 0.203263618,
+        "withoutSupplier": 0.205258515
+      },
+      {
+        "po": "4500318877",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.177433194,
+        "withoutSupplier": 0.274448702
+      },
+      {
+        "po": "4500318878",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.454848457,
+        "withoutSupplier": 0.302463511
+      },
+      {
+        "po": "4500318878",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.456817201,
+        "withoutSupplier": 0.30662962
+      },
+      {
+        "po": "4500318881",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.457803057,
+        "withoutSupplier": 0.308581936
+      },
+      {
+        "po": "4500318882",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.179506125,
+        "withoutSupplier": 0.281506403
+      },
+      {
+        "po": "4500318883",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.186956666,
+        "withoutSupplier": 0.194516446
+      },
+      {
+        "po": "4500318886",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-010",
+        "late": 1,
+        "withSupplier": 0.21095591,
+        "withoutSupplier": 0.210842543
+      },
+      {
+        "po": "4500318883",
+        "line": 3,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-006",
+        "late": 0,
+        "withSupplier": 0.19890981,
+        "withoutSupplier": 0.21506517
+      },
+      {
+        "po": "4500318887",
+        "line": 2,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.192187459,
+        "withoutSupplier": 0.217325379
+      },
+      {
+        "po": "4500318883",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.240871946,
+        "withoutSupplier": 0.242847168
+      },
+      {
+        "po": "4500318882",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.164617433,
+        "withoutSupplier": 0.25356443
+      },
+      {
+        "po": "4500318887",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.205419308,
+        "withoutSupplier": 0.235416763
+      },
+      {
+        "po": "4500318886",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-008",
+        "late": 0,
+        "withSupplier": 0.158948114,
+        "withoutSupplier": 0.159646846
+      },
+      {
+        "po": "4500318888",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-007",
+        "late": 0,
+        "withSupplier": 0.231899737,
+        "withoutSupplier": 0.258021324
+      },
+      {
+        "po": "4500318890",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.248834176,
+        "withoutSupplier": 0.250961239
+      },
+      {
+        "po": "4500318888",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 1,
+        "withSupplier": 0.187273388,
+        "withoutSupplier": 0.195472381
+      },
+      {
+        "po": "4500318891",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.458935952,
+        "withoutSupplier": 0.310747065
+      },
+      {
+        "po": "4500318891",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.433318451,
+        "withoutSupplier": 0.281870783
+      },
+      {
+        "po": "4500318893",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 1,
+        "withSupplier": 0.19243436,
+        "withoutSupplier": 0.217995893
+      },
+      {
+        "po": "4500318894",
+        "line": 3,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.188825138,
+        "withoutSupplier": 0.199161663
+      },
+      {
+        "po": "4500318894",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.241487002,
+        "withoutSupplier": 0.244352725
+      },
+      {
+        "po": "4500318894",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.187156248,
+        "withoutSupplier": 0.195063305
+      },
+      {
+        "po": "4500318895",
+        "line": 3,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.193641475,
+        "withoutSupplier": 0.221082503
+      },
+      {
+        "po": "4500318896",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.177612063,
+        "withoutSupplier": 0.275115146
+      },
+      {
+        "po": "4500318895",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 1,
+        "withSupplier": 0.206089334,
+        "withoutSupplier": 0.237108278
+      },
+      {
+        "po": "4500318895",
+        "line": 2,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 1,
+        "withSupplier": 0.191941419,
+        "withoutSupplier": 0.21665746
+      },
+      {
+        "po": "4500318896",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.178264144,
+        "withoutSupplier": 0.277375784
+      },
+      {
+        "po": "4500318897",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.456237919,
+        "withoutSupplier": 0.305249223
+      },
+      {
+        "po": "4500318898",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.161871013,
+        "withoutSupplier": 0.25243133
+      },
+      {
+        "po": "4500318900",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-011",
+        "late": 1,
+        "withSupplier": 0.199950912,
+        "withoutSupplier": 0.204595798
+      },
+      {
+        "po": "4500318901",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.452441135,
+        "withoutSupplier": 0.306492269
+      },
+      {
+        "po": "4500318902",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.185111472,
+        "withoutSupplier": 0.196663889
+      },
+      {
+        "po": "4500318903",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 1,
+        "withSupplier": 0.190965605,
+        "withoutSupplier": 0.221089441
+      },
+      {
+        "po": "4500318906",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-002",
+        "late": 1,
+        "withSupplier": 0.427741519,
+        "withoutSupplier": 0.279248001
+      },
+      {
+        "po": "4500318907",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.238731027,
+        "withoutSupplier": 0.245248685
+      },
+      {
+        "po": "4500318908",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 1,
+        "withSupplier": 0.241930258,
+        "withoutSupplier": 0.242145237
+      },
+      {
+        "po": "4500318908",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-010",
+        "late": 1,
+        "withSupplier": 0.207542814,
+        "withoutSupplier": 0.209706053
+      },
+      {
+        "po": "4500318909",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.176313145,
+        "withoutSupplier": 0.279185466
+      },
+      {
+        "po": "4500318907",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-007",
+        "late": 0,
+        "withSupplier": 0.226855303,
+        "withoutSupplier": 0.252985912
+      },
+      {
+        "po": "4500318909",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.175023138,
+        "withoutSupplier": 0.274928885
+      },
+      {
+        "po": "4500318909",
+        "line": 3,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.162361999,
+        "withoutSupplier": 0.254054669
+      },
+      {
+        "po": "4500318910",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.191264968,
+        "withoutSupplier": 0.221865761
+      },
+      {
+        "po": "4500318911",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.176798279,
+        "withoutSupplier": 0.280824917
+      },
+      {
+        "po": "4500318912",
+        "line": 3,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-007",
+        "late": 1,
+        "withSupplier": 0.228893517,
+        "withoutSupplier": 0.258372954
+      },
+      {
+        "po": "4500318913",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-008",
+        "late": 0,
+        "withSupplier": 0.155801859,
+        "withoutSupplier": 0.157699361
+      },
+      {
+        "po": "4500318912",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.183863523,
+        "withoutSupplier": 0.193483849
+      },
+      {
+        "po": "4500318912",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-006",
+        "late": 0,
+        "withSupplier": 0.193549254,
+        "withoutSupplier": 0.208489639
+      },
+      {
+        "po": "4500318914",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.201874548,
+        "withoutSupplier": 0.233586345
+      },
+      {
+        "po": "4500318915",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.450693252,
+        "withoutSupplier": 0.302629144
+      },
+      {
+        "po": "4500318914",
+        "line": 2,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.190525563,
+        "withoutSupplier": 0.220059551
+      },
+      {
+        "po": "4500318915",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.451945791,
+        "withoutSupplier": 0.305227886
+      },
+      {
+        "po": "4500318915",
+        "line": 3,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-002",
+        "late": 1,
+        "withSupplier": 0.42862155,
+        "withoutSupplier": 0.2809723
+      },
+      {
+        "po": "4500318916",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-003",
+        "late": 1,
+        "withSupplier": 0.238055484,
+        "withoutSupplier": 0.243631392
+      },
+      {
+        "po": "4500318916",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.184140328,
+        "withoutSupplier": 0.194163737
+      },
+      {
+        "po": "4500318919",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 1,
+        "withSupplier": 0.242327369,
+        "withoutSupplier": 0.243040568
+      },
+      {
+        "po": "4500318920",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.19084485,
+        "withoutSupplier": 0.220870374
+      },
+      {
+        "po": "4500318921",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.176180238,
+        "withoutSupplier": 0.278885695
+      },
+      {
+        "po": "4500318922",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.452365439,
+        "withoutSupplier": 0.308615155
+      },
+      {
+        "po": "4500318923",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-011",
+        "late": 0,
+        "withSupplier": 0.200311213,
+        "withoutSupplier": 0.207348238
+      },
+      {
+        "po": "4500318922",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-002",
+        "late": 1,
+        "withSupplier": 0.429149437,
+        "withoutSupplier": 0.284353194
+      },
+      {
+        "po": "4500318924",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.161503235,
+        "withoutSupplier": 0.25331907
+      },
+      {
+        "po": "4500318925",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.202462796,
+        "withoutSupplier": 0.237023538
+      },
+      {
+        "po": "4500318926",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 1,
+        "withSupplier": 0.186481335,
+        "withoutSupplier": 0.201979171
+      },
+      {
+        "po": "4500318923",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-010",
+        "late": 0,
+        "withSupplier": 0.207952047,
+        "withoutSupplier": 0.212573068
+      },
+      {
+        "po": "4500318926",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.184172558,
+        "withoutSupplier": 0.196074219
+      },
+      {
+        "po": "4500318927",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.238887038,
+        "withoutSupplier": 0.247702639
+      },
+      {
+        "po": "4500318928",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.242353023,
+        "withoutSupplier": 0.245263048
+      },
+      {
+        "po": "4500318929",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.176636352,
+        "withoutSupplier": 0.282576007
+      },
+      {
+        "po": "4500318930",
+        "line": 2,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.189839626,
+        "withoutSupplier": 0.220148059
+      },
+      {
+        "po": "4500318927",
+        "line": 2,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.185490399,
+        "withoutSupplier": 0.199403727
+      },
+      {
+        "po": "4500318927",
+        "line": 3,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-007",
+        "late": 0,
+        "withSupplier": 0.226775296,
+        "withoutSupplier": 0.255084302
+      },
+      {
+        "po": "4500318929",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.175190781,
+        "withoutSupplier": 0.277669303
+      },
+      {
+        "po": "4500318931",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.451846701,
+        "withoutSupplier": 0.307600644
+      },
+      {
+        "po": "4500318928",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-008",
+        "late": 1,
+        "withSupplier": 0.156636022,
+        "withoutSupplier": 0.161206407
+      },
+      {
+        "po": "4500318930",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.203837911,
+        "withoutSupplier": 0.240765105
+      },
+      {
+        "po": "4500318930",
+        "line": 3,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.191327531,
+        "withoutSupplier": 0.224026786
+      },
+      {
+        "po": "4500318931",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.453384551,
+        "withoutSupplier": 0.310912661
+      },
+      {
+        "po": "4500318929",
+        "line": 3,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.163087767,
+        "withoutSupplier": 0.258732781
+      },
+      {
+        "po": "4500318932",
+        "line": 1,
+        "supplier": "SUP-0019",
+        "part": "CMP-ECP-005",
+        "late": 0,
+        "withSupplier": 0.184934574,
+        "withoutSupplier": 0.198019148
+      },
+      {
+        "po": "4500318933",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.190674339,
+        "withoutSupplier": 0.222365581
+      },
+      {
+        "po": "4500318934",
+        "line": 3,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-002",
+        "late": 1,
+        "withSupplier": 0.427412341,
+        "withoutSupplier": 0.28091683
+      },
+      {
+        "po": "4500318935",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.163275845,
+        "withoutSupplier": 0.259162997
+      },
+      {
+        "po": "4500318934",
+        "line": 1,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.451765565,
+        "withoutSupplier": 0.307487087
+      },
+      {
+        "po": "4500318938",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.242838462,
+        "withoutSupplier": 0.246310542
+      },
+      {
+        "po": "4500318935",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.175528423,
+        "withoutSupplier": 0.278975089
+      },
+      {
+        "po": "4500318939",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 1,
+        "withSupplier": 0.203337507,
+        "withoutSupplier": 0.239601903
+      },
+      {
+        "po": "4500318939",
+        "line": 2,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.191446252,
+        "withoutSupplier": 0.224478904
+      },
+      {
+        "po": "4500318934",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.453539279,
+        "withoutSupplier": 0.311130429
+      },
+      {
+        "po": "4500318938",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-011",
+        "late": 0,
+        "withSupplier": 0.201466373,
+        "withoutSupplier": 0.210175079
+      },
+      {
+        "po": "4500318940",
+        "line": 1,
+        "supplier": "SUP-0018",
+        "part": "CMP-ECP-007",
+        "late": 0,
+        "withSupplier": 0.238615903,
+        "withoutSupplier": 0.255754348
+      },
+      {
+        "po": "4500318942",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.175424177,
+        "withoutSupplier": 0.278739242
+      },
+      {
+        "po": "4500318942",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.179626428,
+        "withoutSupplier": 0.288279952
+      },
+      {
+        "po": "4500318943",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.248435173,
+        "withoutSupplier": 0.255831314
+      },
+      {
+        "po": "4500318944",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-004",
+        "late": 0,
+        "withSupplier": 0.194117101,
+        "withoutSupplier": 0.227972469
+      },
+      {
+        "po": "4500318943",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-010",
+        "late": 0,
+        "withSupplier": 0.212395776,
+        "withoutSupplier": 0.219747587
+      },
+      {
+        "po": "4500318946",
+        "line": 2,
+        "supplier": "SUP-0010",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.458726805,
+        "withoutSupplier": 0.316742922
+      },
+      {
+        "po": "4500318948",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.165680806,
+        "withoutSupplier": 0.263381565
+      },
+      {
+        "po": "4500318949",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-008",
+        "late": 0,
+        "withSupplier": 0.160365076,
+        "withoutSupplier": 0.167472683
+      },
+      {
+        "po": "4500318950",
+        "line": 1,
+        "supplier": "SUP-0029",
+        "part": "CMP-ECP-003",
+        "late": 0,
+        "withSupplier": 0.20652301,
+        "withoutSupplier": 0.243973267
+      },
+      {
+        "po": "4500318952",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.178643379,
+        "withoutSupplier": 0.284950651
+      },
+      {
+        "po": "4500318954",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.248108691,
+        "withoutSupplier": 0.25503297
+      },
+      {
+        "po": "4500318958",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.178229055,
+        "withoutSupplier": 0.283465398
+      },
+      {
+        "po": "4500318958",
+        "line": 2,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 1,
+        "withSupplier": 0.179025797,
+        "withoutSupplier": 0.286366656
+      },
+      {
+        "po": "4500318958",
+        "line": 3,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.165499455,
+        "withoutSupplier": 0.262705667
+      },
+      {
+        "po": "4500318962",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-011",
+        "late": 0,
+        "withSupplier": 0.203518314,
+        "withoutSupplier": 0.211840437
+      },
+      {
+        "po": "4500318963",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-001",
+        "late": 0,
+        "withSupplier": 0.179157314,
+        "withoutSupplier": 0.286664326
+      },
+      {
+        "po": "4500318962",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-010",
+        "late": 1,
+        "withSupplier": 0.212151955,
+        "withoutSupplier": 0.219109792
+      },
+      {
+        "po": "4500318967",
+        "line": 1,
+        "supplier": "SUP-0011",
+        "part": "CMP-ECP-002",
+        "late": 0,
+        "withSupplier": 0.171744188,
+        "withoutSupplier": 0.27388589
+      },
+      {
+        "po": "4500318970",
+        "line": 2,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 1,
+        "withSupplier": 0.253141796,
+        "withoutSupplier": 0.25806794
+      },
+      {
+        "po": "4500318970",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-008",
+        "late": 1,
+        "withSupplier": 0.164113032,
+        "withoutSupplier": 0.170071792
+      },
+      {
+        "po": "4500318976",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-011",
+        "late": 0,
+        "withSupplier": 0.210779299,
+        "withoutSupplier": 0.220946881
+      },
+      {
+        "po": "4500318981",
+        "line": 1,
+        "supplier": "SUP-0028",
+        "part": "CMP-ECP-009",
+        "late": 0,
+        "withSupplier": 0.254714059,
+        "withoutSupplier": 0.260662942
+      }
+    ]
+  }
+}

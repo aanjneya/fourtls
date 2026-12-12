@@ -4,7 +4,7 @@ import { build } from 'vite'
 import { fileURLToPath } from 'node:url'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-const [path, step = '1', start = '0', end = '298'] = process.argv.slice(2)
+const [path, step = '1', start = '0', end = '174'] = process.argv.slice(2)
 const dir = resolve(path),
   stride = Number(step)
 const dst = join(dir, stride === 1 ? 'frames' : 'check')

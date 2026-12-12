@@ -4,7 +4,7 @@ I used [OpenAI’s Introducing GPT-6.3 Astra](https://www.youtube.com/watch?v=Dq
 
 The available source was 1,280 × 720, 24 fps. Its 3,106 video frames span 129.42 seconds. The [frame log](reference-frames.csv) measures every decoded frame, starting at frame zero. Visual review covered one-second samples across the film and finer samples at transitions. Audio review used the soundtrack. The measurements are exhaustive, while the shot descriptions summarize intervals.
 
-## Shot study
+## Original shot study
 
 | Source time | Observed choice | What Walter borrows |
 |---|---|---|
@@ -45,4 +45,14 @@ I compared six more references with the original Astra analysis. For each of the
 
 The viewer moves from bright working records to a black field for analysis. On that field, white carries the main observation. Muted grays keep context visible without competing for the eye. Green identifies the supported value or protected stock. Copper marks a question, constraint or assumption. The forecast also crosses a labeled zero line, so its meaning survives loss of color. The original interface retains its own blue controls. Footage and industrial materials retain natural colors. The camera, click and resulting data change replace full-screen chapter cards.
 
-All seven studies informed the edit. The finished film uses original motion, UI recordings, a separately generated voice, an original score and the [credited industrial footage](README.md#media-credits).
+All seven studies informed the edit. The previous edit paired illustrated stock inserts with the product.
+
+## Third edit · the receipt becomes the profile
+
+The other Walter session’s seven decoded frame logs cover 16,786 frames. An independent FFmpeg pass over every reference matched all seven frame counts. Correlations of successive-frame change between the two analyses, in the order of the user’s links, were 0.998, 0.898, 0.927, 0.997, 0.988, 0.999 and 1.000. The two programs use different thumbnail sizes. Visual review included the 22 contact sheets, ten transition grids and both prior Walter edits. The other edit’s original procedural industrial scenes supplied the truck, the port and the inspection station. Its unrelated supplier tour was cut.
+
+The 4:58 Walter master had 18 extended low-motion passages. Each lasted over 0.6 seconds with mean absolute successive-frame RGB change below 0.24 at 224 × 126. The 2:54 edit retains one such passage, the end mark. This test flags places to review. Motion alone cannot tell us whether a number stays readable.
+
+The main visual rule is to keep the evidence in view while its meaning changes. Follow the original date into the gap, the highlighted receipt into a ring of 32 records, and the same records into a comparison based on Acme’s date. Carry the rotating shape into the prediction study. The route joins both suppliers at one port. A stock line intersects zero and becomes a deadline. Use white for original records and black for the analysis. Jade and copper have text and position cues so the result survives without color.
+
+The [storyboard](STORYBOARD.md) and [credits](README.md#media-credits) describe the current edit.

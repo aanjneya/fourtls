@@ -365,9 +365,9 @@ function icon(c: Ctx, i: number, t: number, col: string) {
 function sources(c: Ctx, t: number) {
   const count = evidence.counts
   const rows: [string, string, number, number, string][] = [
-    ['Open-Meteo', evidence.weather.gustKmh + ' km/h gusts', 350, 192, blue],
+    ['Open-Meteo', evidence.weather.gustKmh + ' km/h · simulated', 350, 192, blue],
     ['Tracking', evidence.stale.lagHours + ' h update gap', 362, 738, mint],
-    ['Trade rules', count.regulations + ' signals', 1564, 203, lavender],
+    ['Trade rules', count.regulations + ' simulated signals', 1564, 203, lavender],
     ['News', count.news + ' alert', 1560, 758, amber],
   ]
   rows.forEach(([name, detail, x, y, col], i) => {

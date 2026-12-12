@@ -1,4 +1,4 @@
-"""Original 298-second Walter score. Synthesis only, no samples or network.
+"""Original 174-second Walter score. Synthesis only, no samples or network.
 
     python score.py [/tmp/waltercut/score.wav]
 
@@ -14,7 +14,7 @@ import numpy as np
 from scipy import signal
 from scipy.io.wavfile import write
 
-RATE, END = 48000, 298
+RATE, END = 48000, 174
 TAU = np.pi * 2
 rng = np.random.default_rng(20261212)
 N = RATE * END
@@ -256,195 +256,90 @@ def theme(at, notes, amount=1.):
 
 
 def compose():
-    # 00. An unfinished three-note question. The click supplies the downbeat.
+    # The receipt. Two clicks mark the promise and the requested date.
+    engine(.01, 5.1, .53, 780, 1790)
     theme(.04, [(0, 62), (.068, 69), (1.1, 76), (2.54, 73)], .82)
-    strings(-.38, (50, 57, 61, 64), 3., .43, .9, .56)
-    bass(.17, 38, 2.97, .44, .55)
-    sweep(3.76, .32, .94, .17, dark=True)
-    click(4, 1.06, -.06, 1350, .071)
-    click(4.066, .52, -.04, 825, .053)
-    sweep(4.30, 1.12, .19, 1.36, dark=True)
-    impact(4.30, 1.07, 35)
-    strings(4.3, CHORDS["Bm9"][1], 4.3, .97, .44)
-    bass(4.43, 35, 4.1, .77, .31)
-    for i, note in enumerate((50, 57, 64, 69)):
-        at = 4.67 + i * .51
-        piano(at, note, .84, -.36 + .23 * i, True, True)
-        click(at, .34 - i * .047, -.61 + .34 * i, 616 + 215 * i)
-    sweep(6.26, .52, .44, .62)
-    sweep(9, .77, 1.18, .77, -.6)
-    impact(9, .46, 31)
-
-    # 09. The physical supply chain. A restrained pulse becomes a conveyor.
-    phrase(9, "G D/F# Em As", .81, .38, [0, None, 2, 3, None, 1, None, 2])
-    theme(9, [(0, 71), (.76, 69), (1.49, 66), (3, 64), (4, 66), (6, 62)], .70)
-    engine(9.05, 3.8, .38, 880, 910)
-    harbor(9, 3.67, .81)
-    engine(12.45, 5.7, .72, 1310, 1930)
-    sweep(13, .57, .41, .56, dark=True)
-    for at in (14.33, 14.49, 16.15, 16.31):
-        click(at, .18, -.4, 509)
-    sweep(18, .61, .65, .56)
-    phrase(17, "Bm G6 D/F# As", .76, .49, [0, 2, 4, 1, 3, 4, 2, None], shimmer=True)
-    theme(17.99, [(0, 73), (.78, 71), (2, 69), (3.49, 66), (5.03, 64)], .67)
+    strings(-.38, (50, 57, 61, 64), 4.7, .52, .9, .56)
+    bass(.17, 38, 4.47, .44, .55)
+    sweep(5.2, .82, .74, .41, dark=True)
+    phrase(5.2, "Bm9 G6 Em As", .71, .1, meter=1.8)
+    for i, t in enumerate([5.48, 6.77, 8.53, 10.51]):
+        click(t, .5, -.43 + .26*i, 760+160*i)
+        piano(t, [66, 74, 69, 64][i], .75, .21, False, True)
+    for i in range(19):
+        click(8.81+.084*i, .105, .52-.053*i, 1210-24*i, .04)
+    sweep(12.4, .58, .92, .48)
+    strings(12.3, CHORDS['D'][1], 3.65, .71, .53, .42)
+    theme(12.4, [(0, 66), (.80, 69), (2, 64)], .66)
+    click(16.34, .94, -.43, 1230)
+    sweep(16.95, 1., .49, .85, dark=True)
+    impact(17., .95, 35)
+    phrase(16.5, "Bm G6 D/F# As Bm", .82, .39, [0,2,4,1,3,4,2,None], shimmer=True)
+    for i in range(3):
+        piano(17.16 + i*.47, [62, 69, 76][i], .68, -.3 + .3*i, False, True)
+    engine(21.3, 5.55, .4, 980, 2900)
+    theme(21.5, [(0, 73), (.78, 71), (2, 69), (3.49, 66), (4.93, 64)], .64)
     for i in range(7):
-        at = 18.4 + i * .47
-        click(at, .22, -.53 + .16 * i, 525 + i * 120, .12)
-        click(at + .047, .10, .45, 340, .076)
-    engine(18, 7., .44, 1340, 3130)
-    sweep(21.3, .58, .63, .67)
-    sweep(25, .79, .79, .4, dark=True)
-    impact(25, .65, 35)
-    # The moving line loses power and the rhythm drops away.
-    engine(24.6, 2., .77, 2230, 340)
-    for i in range(8):
-        click(25.15 + .057 * i + .014 * i * i, .48 - .04 * i, .13, 455, .083)
-    strings(25, (47, 54, 60, 64), 3.86, .64, .29, .66)
-    bass(25.08, 35, 3.43, .77)
-    for at, note in ((26.34, 72), (26.64, 71), (27.84, 72), (28.14, 71)):
-        t = time(.28)
-        p = TAU * hz(note) * t
-        put(at, (np.sin(p) + .21 * np.sin(2 * p)) * shape(t, .013, .17), .091, .04, .36, foley)
-
-    # 30. A quieter human scale, with paper and single keystrokes.
-    phrase(30, "Bm9 G", .51, meter=4.)
-    theme(30.05, [(0, 66), (1.45, 64), (3.95, 62), (5.22, 59), (6.7, 57)], .78)
-    for i, at in enumerate((30.12, 31.52, 33.26, 34.68)):
-        t = time(.50)
+        click(21.78 + i * .43, .22, -.53 + .16 * i, 525 + i * 120, .12)
+    # Paper, scan, then a short run of clicks tied to the buyer's actions.
+    sweep(27, .73, .63, .37)
+    phrase(27, "Bm9 G D/F# As", .62, .29, [0, None, 2, 3, None, 1, None, 2])
+    for i, at in enumerate((27,27.38,28.76,31.43)):
+        t = time(.45)
         x = breath(t, 770, 5600) * shape(t, .16, .24)
-        x *= .45 + .55 * np.sin(t * 61 + i) ** 6
-        put(at, x, .033, .46 * (-1) ** i, .08, foley)
-    for i, at in enumerate((32.32, 32.39, 32.57, 32.78, 33.04, 35., 35.10, 36.57, 36.69, 36.87)):
-        click(at, .19 if at != 35 else .52, rng.uniform(-.25, .25), rng.uniform(610, 1000), .085)
-    sweep(35, .50, .26, .42, -.62)
-    piano(35.05, 74, .41, .3, False, True)
-    sweep(39, .87, 1.59, .64)
-    impact(39, .62, 35)
-
-    # A paper trail becomes a network. Velocity increases as signals converge.
-    phrase(39, "Bm9 G D/F# As", .72, .44, [0,2,None,3,4,1,2,3], 2.25, True)
-    phrase(48, "Bm Em F#m G D/F# Em A", .70, .52, [1,None,3,4,0,1,None,3], 2, True)
-    phrase(62, "G D As Bm9", .63, .28, [0,2,4,None,1,3,2,4])
-    phrase(70, "Em G6 Bm A", .73, .57, [0,2,3,None,1,2,4,None])
-    phrase(78, "D/A G6 F#m Em", .78, .51, [2,3,4,None,1,2,3,4], 2.5, True)
-    for j, at in enumerate((39.5,43.6,48,52.4,57,61.3,69,73.4,78,83,88)):
+        put(at, x*(.45+.55*np.sin(t*61+i)**6), .038, .45*(-1)**i, .08, foley)
+    phrase(35, 'Em G6 As', .7, .23, meter=3.)
+    for at in (28.86,32.24,32.5,32.69,32.84,33.42,35.04,37.2,39.6,41.4):
+        click(at, .49, rng.uniform(-.3,.3), rng.uniform(830,1300))
+    # Each new supplier adds an octave to the receipt pattern.
+    phrase(44, 'Bm G D/F# As Em G6 Bm A D', .77, .46, [0,2,3,None,1,2,4,None],2,True)
+    theme(44, [(0, 66),(.8,69),(2,64),(5,62),(6,59),(8,61),(10,62),(11,64),(12,66),(13,69),(15,71),(17.2,69)], .66)
+    for at,n in ((44,32),(49.4,8),(55,34)):
+        for i in range(n):
+            click(at + i * (2.23/n), .097, math.sin(i), 630+i*52, .038)
+    phrase(62, "G D As", .61, .22)
+    phrase(68, "D/A G6 F#m Em Bm9 As", .76, .5, [2,3,4,None,1,2,3,4], 2.5, True)
+    strings(83, CHORDS['Em'][1], 3.84, .6)
+    piano(84, 64, .89, -.34, False, True)
+    phrase(87, "Bm Em F#m G D/F# Em A G6 Bm As", .7, .48, [1,None,3,4,0,1,None,3], 2, True)
+    for j, at in enumerate((21.46,31.4,37,44,49.6,55,62.2,68,73.5,79,87,91,95,101,107)):
         for i,note in enumerate(((59, 66, 73), (66, 62), (59, 62, 69), (66, 67, 71))[j%4]):
             k = at + i * .115
-            click(k, .21, -.54 + .47 * i, 1200 + i * 250)
-            piano(k, note + 12, .43, -.22 + .18 * i, False, i == 0)
-        sweep(at, .37, .4, .44, .6 * (-1) ** j)
-    theme(43, [(0, 66), (.80, 69), (2, 64), (5, 62), (6, 59), (8, 61),
-               (10, 62), (11, 64), (12, 66), (13, 69), (15, 71), (17.2, 69), (19.9, 66)], .59)
-    for i in range(13):
-        click(57.16 + i * .20, .12, math.sin(i), 980 + 114*i, .044)
-    theme(74,[(0, 71), (.5, 74), (1.5, 76), (3, 73), (4, 69), (7, 64), (9.5, 61), (10.4, 59)], .71)
-    # Rotor follow-up and the buyer's bilingual question.
-    phrase(88, "G6 D/F# Bm9 Em", .62, meter=4)
-    theme(88,[(0,66),(2,64),(4,61),(7,64),(8,62),(11,69),(13,67)],.58)
-    for at in (36, 39.41, 88.97, 91.14, 93.25, 99.3, 110.83, 116.9, 117.52,
-               121.26, 124.55, 140.2, 150.6, 152.93, 164.82, 181.15, 182.73,
-               186.93, 189.33, 217, 229.95, 231.7, 239.77):
-        click(at,.5, .15*math.sin(at), 1340, .076)
-    for i in range(24):
-        click(94.6+i*.083,.12,math.sin(i)*.27,600 + i%3*140,.04)
-    sweep(104,.75,.9,.51, dark=True)
-    impact(104,.6,36)
-    engine(104,4.2,.46,870,820)
-    harbor(104,3.8,.93)
-    phrase(104,"C Bm",.7)
-    # Port switch. Transfer the heartbeat to the graph and slow at the zero crossing.
-    phrase(108,"G D/F# As Bm Em G D/A A Bm",.69,.55,[1,None,2,4,1,0,2,3],shimmer=True)
-    theme(108,[(0,69),(1,74),(3,73),(5,69),(8,66),(8.5,61),(9,64),(11,69),(13,67),(15,64)],.74)
-    for at in (108,111,117,121.35,126,133.7,138.5,142,146,153,158,163,169,173,177,183,187,190):
-        sweep(at,.45,.59,.56,.63*math.sin(at))
-    impact(121.35,.49,35)
-    phrase(126,"Bm9 F#m G As", .72,.26, [0,2,4,1,3,4,2,None])
-    for i in range(22):
-        tick(126.47 + .33*i, .21 + i*.019, -.6 + .055*i, True)
-    bass(134,35,3.6,.6)
-    impact(134,.47,35)
-    theme(134,[(0,71),(1,66),(3,64),(5,59),(6.1,62)],.89)
-    strings(137,CHORDS["Em"][1],4.7,.74)
-    # Recover stock. The first phrase returns over the drawing check.
-    phrase(142, "G D/F# Bm Em", .69,.33,[0,None,1,4,2,3,4,1],meter=2.75)
-    phrase(153, "A D G6 As",.76,.31,[0,3,None,4,3,4,1,0],meter=2.5)
-    theme(153,[(0,62),(.13,66),(.25,69),(.46,74),(2,71),(4,66),(6,62)],.84)
-    phrase(163, "Bm G6 D/F# A Em",.68,.46,[1,3,2,None,4,3,2,None])
-    phrase(173, "Bm G Em F#m D/A As G",.69,.51,[1,0,4,1,2,None,3,4],1.5,True)
-    phrase(183.5,"D/A G6 As",.72,.44,[0,None,3,4,3,2,1,4],3.5)
-    theme(178,[(0,66),(.75,62),(3,67),(6,69),(6.35,71),(7,74),(9,71),(10,67),(12,64),(15,61)],.78)
-    sweep(194, .63, .73, .36)
-    phrase(194, "Bm9 Bm C As", .78, .29, [0, None, None, 1, 3, None, 2, None])
-    for s, n in ((194, 71), (197.8, 72)):
-        click(s, .46, 0, 899)
-        piano(s + .01, n, .94, .1, False, True)
-        piano(s + .24, n - 12, .54, -.1, False)
-    for i in range(6):
-        click(199.4 + .25 * i, .17 + i * .016, -.56 + i * .22, 670 + 155 * i)
-    sweep(202, .93, 1.24, 1.1, -.62, True)
-    impact(202, .85, 31)
-
-    # 202. Physical parts retract. A reversed piano bloom leads to the answer.
-    phrase(202, "G As", .80, meter=2.5)
-    theme(202.01, [(0, 66), (.97, 64), (2.49, 62), (3.27, 57)], .77)
-    sweep(207, .78, 1.04, .6)
-    phrase(207, "D/A A", .73, .35, [0, None, 2, 3, 4, 3, 2, 1], shimmer=True)
-    for i, note in enumerate((69, 64, 57, 50)):
-        s = 207.37 + .68 * i
-        click(s, .24, .38 - .22 * i, 1070 - 143 * i)
-        piano(s, note, .54, .38 - .22 * i)
-    for note in (50, 57, 62, 66):
-        x = keys(note, "felt")[::-1]
-        put(210.88 - len(x) / RATE, x, .045, rng.uniform(-.52, .52), .23)
-    sweep(210.87, .74, 1.21, .29, dark=True)
-    click(211, .64, 0, 975, .072)
-    impact(211.03, .49, 38)
-    phrase(211, "D G A", .71, meter=3.5)
-    theme(211.04, [(0, 66), (.76, 69), (1.54, 76), (3, 74), (4.02, 71), (6, 69), (7.5, 64)], .86)
-    for i, at in enumerate((212.1, 213.35, 214.53, 216.75)):
-        click(at, .17, .24, 870 + 95 * i)
-    piano(217, 81, .5, .27, False, True)
-
-    phrase(222, "G6 D/F# Em As G A Bm G", .69, .34, [0,None,2,3,None,1,2,None])
-    theme(222, [(0,71),(1.51,69),(3,66),(5,67),(5.75,71),(7,69),(8.5,74),(9.5,71),(10.7,73)], .65)
-    sweep(222,.55,.42,.52)
-    engine(222,4.25,.25,1600,1810)
-    sweep(227,.41,.38,.45)
-    phrase(238, "Em D/A Bm As G6", .69,.35,[0,3,4,1,2,None,1,3],2.6)
-    sweep(238,.59,.46,.74)
-    for i in range(12):
-        click(241.5+i*.14,.16,.03*i,710+83*i)
-    piano(245.37,69,.68)
-    sweep(251,.85,1.3,.89)
-    impact(251,.59,35)
-    phrase(251, "Bm G D As Bm G6 D A", .88,.62,[0,2,3,4,1,2,4,3],1.875,True)
-    theme(251, [(0,74),(.75,73),(1.5,71),(3,69),(4,66),(6,64),(8,66),(8.75,69),(9.5,74),(11,71),(12,69),(13.5,66)],.90)
-    for i,note in enumerate((74,71,69,76,74,71)):
-        strings(251+1.86*i,[note],1.7,.33,.72,1.05)
-    sweep(261,.63,.61,.95,dark=True)
-    engine(260.7,5.53,.74,1260,2180)
-    phrase(266,"Em G D/F# As Bm D/A G A",.73,.46,[0,None,3,4,1,2,None,3],2.25)
-    phrase(284,"G A",.82,.52,[0,2,4,2,1,3],2.5,True)
-    for k,n in ((266,71),(271,74),(277,76),(282,78)):
-        sweep(k,.46,.57,.53)
-        piano(k,n,.7,.29,False,True)
-    sweep(289, .75, .94, .77)
-    impact(289, .54, 35)
-    phrase(289, "Bm G As", .99, .76, [0, 2, 4, 3, 2, 3, 4, 1], shimmer=True)
-    theme(289.02, [(0, 74), (.74, 73), (1.51, 71), (2.5, 69), (3.52, 71), (4, 76)], .86)
-    for i in range(3):
-        sweep(290.33 + 1.41 * i, .39 + .082 * i, .35, .52, (-1) ** i * .7, True)
-    for n in (74, 81):
-        strings(292.7, [n], 1.51, .41, 1.11, .33)
-    # Purposeful half-beat of silence, then the original question resolved.
-    for bus in (music, room, foley):
-        bus[:, round(294.42 * RATE):] *= np.interp(
-            time(END - 294.42), [0, .18, .21], [1, .2, 0])
-    impact(295, .59, 38)
-    bass(295, 38, 1.72, .66)
-    strings(294.98, CHORDS["D"][1], 1.3, .62, .29, 1.34)
-    for i, note in enumerate([50, 57, 66, 69, 74]):
-        piano(295 + (.04, .065, .10, .25, .51)[i], note, .67, -.32 + .16 * i, True, i == 4)
+            click(k, .19, -.54 + .47 * i, 1200 + i * 250)
+            piano(k, note + 12, .39, -.22 + .18 * i, False, i == 0)
+        sweep(at, .47, .54, .42, .6 * (-1) ** j)
+    # One common port, then the day when the last impeller is used.
+    harbor(107, 5.17, 1.)
+    phrase(107, "D G6 Bm A Em G", .69, .34, [0,1,None,3,4,None,2,1])
+    for at in (114.13,117.65):
+        click(at,.71,.24)
+    phrase(119, "Bm9 Bm C As Em", .78, .35, [0, None, None, 1, 3, None, 2, None])
+    sweep(119.5, .82, .74, .65)
+    for j in range(14):
+        tick(120.09 + .425*j, .47, -.48+j*.07)
+    impact(124.58, .74, 35)
+    for at,n in [(129.56,71),(133.57,72)]:
+        click(at,.56,.27,915)
+        piano(at+.028,n,.86,.1,False,True)
+    phrase(129, "Bm9 G Em As", .69, .31, [0,1,None,3,4,None,3,2], 2.4)
+    sweep(137.99, .61, 1.21, .5, dark=True)
+    phrase(138.6, "D G D/F# As Bm9", .74, .43, [1,0,4,1,2,None,3,4],2,True)
+    for at in (140.02,142.1,143.64,144.1,144.41,145.21):
+        click(at, .42, -.14, rng.uniform(870,1280))
+    # Resolution. The motor returns to speed and the theme resolves in D.
+    engine(148.42, 5.45, .47, 710, 1630)
+    phrase(148.6,"G6 Em G A D/F# G D/A As D",.77,.5,[1,None,3,4,0,1,2,3],2.42,True)
+    theme(148.68,[(0,66),(1,62),(3,67),(6,69),(6.35,71),(7,74),(9,71),(10,67),(12,64),(15,61),(17,69),(19,74)],.76)
+    for at in (148.5,153.8,162.35,166.4):
+        sweep(at,.67,.67,.56,-.63)
+    engine(162.6,7.88,.43,2660,1320)
+    for bus in (music,room,foley):
+        bus[:, round(170.42*RATE):] *= np.interp(time(END-170.42),[0,.18,.21],[1,.2,0])
+    impact(171,.59,38)
+    bass(171,38,1.72,.66)
+    strings(170.98,CHORDS["D"][1],1.3,.62,.29,1.34)
+    for i,note in enumerate([50,57,66,69,74]):
+        piano(171+(.04,.065,.10,.25,.51)[i],note,.67,-.32+.16*i,True,i==4)
 
 
 def render(out):
@@ -459,14 +354,11 @@ def render(out):
             ir[int((delay + .005 * ch) * RATE)] += gain
         source = room[ch] * .72 + room[1 - ch] * .45
         reverb = signal.oaconvolve(source, ir.astype("f"))[:N]
-        reverb[round(294.48 * RATE):round(295.02 * RATE)] *= np.interp(
+        reverb[round(170.48 * RATE):round(171.02 * RATE)] *= np.interp(
             time(.54), [0, .28, .52, .54], [1, 0, 0, 1]) ** 2
-        # Dim the orchestra briefly to leave room for the opening signature.
         gain = np.interp(np.arange(N) / RATE,
-                         [0, 3.57, 3.87, 4.37, 5.6, 24.62, 25.02, 26.77, 200.67, 201.68, 202.74,
-                          210.13, 210.88, 211.19, 212.4, 289, 294, 295, 297.05, 298],
-                         [1, 1, .06, .35, 1, 1, .43, .93, .93, .15, .95,
-                          .95, .53, .53, 1, 1.03, 1, .83, .83, 0])
+                         [0, 16, 16.25, 16.53, 17.45, 83, 84, 87, 124.3, 124.6, 126, 170, 171, 173, 174],
+                         [1, 1, .24, .38, 1, 1, .65, 1, .96, .4, .93, 1, .83, .83, 0])
         x = music[ch] * gain + reverb * .89 + foley[ch]
         x = band(x, 31, 16600)
         # Gentle soft knee. Preserve the differences between room and impacts.

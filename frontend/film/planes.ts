@@ -26,7 +26,7 @@ function surface(image: HTMLImageElement | HTMLCanvasElement, w = 16, h = 9) {
   const m = new T.MeshBasicMaterial({ map, transparent: true, side: T.DoubleSide, depthWrite: false })
   return new T.Mesh(new T.PlaneGeometry(w, h), m)
 }
-function plate(index: number, port: HTMLImageElement) {
+function plate(index: number, port: HTMLCanvasElement) {
   const c = sheet()
   c.fillStyle = index === 1 ? '#101010' : '#161616'
   c.fillRect(0, 0, 1920, 1080)
@@ -83,7 +83,7 @@ export function createPlanes(
   renderer: T.WebGLRenderer,
   home: HTMLImageElement,
   decision: HTMLImageElement,
-  port: HTMLImageElement,
+  port: HTMLCanvasElement,
   pump: HTMLCanvasElement,
 ) {
   const world = new T.Scene(),

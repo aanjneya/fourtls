@@ -5,7 +5,7 @@ import { destroy, softboxes } from './studio'
 import { terminal } from './port'
 import { factory } from './line'
 
-export type PhysicalShot = 'port' | 'pump' | 'line' | 'return'
+export type PhysicalShot = 'port' | 'pump' | 'line' | 'return' | 'hero'
 export function createPhysical(renderer: T.WebGLRenderer) {
   const env = softboxes(renderer)
   const optics = lens(renderer)
@@ -31,7 +31,8 @@ export function createPhysical(renderer: T.WebGLRenderer) {
         renderer.autoClear = true
         renderer.toneMapping = T.ACESFilmicToneMapping
         const stage = shot === 'port' ? port : shot === 'line' ? line : pump
-        const frame = stage.set(T.MathUtils.clamp(progress, 0, 1), shot === 'return')
+        const t = T.MathUtils.clamp(progress, 0, 1)
+        const frame = shot === 'hero' ? pump.hero(t) : stage.set(t, shot === 'return')
         renderer.toneMappingExposure = frame.exposure
         optics.render(stage.world, stage.camera, frame.focus, frame.iris, frame.reveal)
       } finally {

@@ -15,7 +15,7 @@ from scipy.io.wavfile import read, write
 ROOT = Path(__file__).resolve().parents[1]
 LINES = json.loads(Path(__file__).with_name('lines.json').read_text())
 RATE = 48000
-END = 298
+END = 174
 
 
 def linear(db):
@@ -90,26 +90,19 @@ def voice(path, budget):
 
 
 # Waveform-relative boundaries, measured within the recorded take before fitting it.
-BREAKS = {
-    1: [(2.30, 'Would')], 3: [(1.37, 'One')], 4: [(2.95, 'is')], 6: [(2.31, 'just')],
-}
-# For the additional takes, look for a natural speech pause near each phrase break.
 PHRASES = {
-    7:'the supplier’s', 10:'the exact', 11:'and traces', 12:'Trade', 13:'These', 17:'Here,',
-    18:'on forty-two',19:'The tracker', 20:'Walter drafts', 21:'on Acme’s', 23:'Pick', 24:'Forty percent',
-    25:'We’re covered.',26:'We’re short',27:'every working',28:'the last',29:'Verify another',
-    30:'The shipping',31:'Check that',32:'usable cartons',33:'The rotors',34:'The letter|Our impeller',36:'Could',
-    37:'some of',38:'Every',39:'They’ve|but which',41:'from December',42:'The quote',
-    43:'to one',44:'Ask for',45:'and decides',46:'is a chance',47:'and show',48:'Walter keeps',
-    49:'on a hundred',50:'in this|Let’s',51:'a supplier’s',52:'Clearer|and suppliers',
-    53:'Suppliers',54:'manufacturing businesses',55:'Over twenty|with at least',
-    56:'per plant|starting with',57:'three hundred|euros a year',58:'Give',
+    0:'Delivered',5:'a day',7:'Walter flags',
+    10:'on twenty',11:'only',14:'three hundred|across all',15:'a hundred',
+    16:'We ran',17:'by four',19:'look at',20:'shipments',21:'feed a',
+    22:'The buyer',23:'Both suppliers',27:'Find another',
+    29:'so Walter',30:'Ask for',31:'once',
+    32:'the next',33:'to motor|four hundred',36:'that’s'
 }
 
 
 def phrase_breaks(i, text, line, speed):
     if i not in PHRASES:
-        return BREAKS.get(i, [])
+        return []
     # Search a 700ms window around the expected word boundary.
     chunk = RATE // 100
     n = len(line) // chunk
@@ -176,7 +169,6 @@ def timestamp(seconds):
 def save_captions(cues, dest):
     if ' '.join(text.replace('\n', ' ') for _, _, text in cues) != ' '.join(r[2] for r in LINES):
         raise ValueError("Captions must preserve every word")
-    cues += [(3.83, 4.84, '[Click, low boom]')]
     chunks, last = ['WEBVTT'], 0
     peak = 0
     for start, end, text in sorted(cues):
@@ -207,7 +199,7 @@ def limiter(mix):
 def main(work, dest):
     rate, score = read(work / 'score.wav')
     if rate != RATE or score.shape != (RATE * END, 2) or score.dtype != np.int16:
-        raise ValueError("Re-render the 298-second 48 kHz stereo score first")
+        raise ValueError("Re-render the 174-second 48 kHz stereo score first")
     score = score.astype('f') / 32768
     narration = np.zeros(len(score), np.float32)
     points, cues, last = [(0, 0)], [], 0
@@ -230,9 +222,8 @@ def main(work, dest):
     t = np.arange(len(narration))/RATE
     xs, ys = zip(*points)
     activity = np.interp(t, xs, ys)
-    # Lift the bass impact and title coda. The score already makes room for
-    # the interface click and a deliberate pause before the final logo.
-    ride = np.interp(t, [0, 3.4, 3.8, 4.6, 5.2, 8.6, 10, 288, 289, 294.5, 295, 296, 296.6, 298],
+    # Leave room for the truck, confirmation scan and final chord.
+    ride = np.interp(t, [0, 3.4, 3.8, 4.6, 5.2, 8.6, 10, 164, 165, 170.5, 171, 172, 172.6, 174],
                      [-1.4, -1.4, 1.2, 1.2, -1.6, -1.6, 0, 0, -.5, .8, .8, .8, 1.8, 1.8])
     for ch in range(2):
         tone = score[:, ch]

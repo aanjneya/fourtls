@@ -4,8 +4,8 @@ import { readFileSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 const file = (path) => fileURLToPath(new URL(path, import.meta.url))
-const master = file('../../launch/build/Walter-Launch-1080p.mp4')
-const output = file('../../launch/build/Walter-Captioned-1080p.mp4')
+const master = file('../../launch/build/Walter-V3-1080p.mp4')
+const output = file('../../launch/build/Walter-V3-Captioned-1080p.mp4')
 const track = readFileSync(file('../public/launch/Walter.vtt'), 'utf8')
 const font = readFileSync(
   file('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'),
@@ -33,7 +33,7 @@ const count = Number(
     master,
   ]),
 )
-if (count !== 7152) throw new Error('Expected the 4:58 master before applying captions.')
+if (count !== 4176) throw new Error('Expected the 2:54 master before applying captions.')
 const browser = await chromium.launch({ channel: 'chrome' })
 const frames = []
 try {
@@ -105,9 +105,9 @@ execFileSync(
     '-crf',
     '18',
     '-maxrate',
-    '2240k',
+    '4110k',
     '-bufsize',
-    '4000k',
+    '7200k',
     '-colorspace',
     'bt709',
     '-color_primaries',

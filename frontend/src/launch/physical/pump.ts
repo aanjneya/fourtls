@@ -85,6 +85,21 @@ export function mechanism(env: T.Texture) {
 
   return {
     ...rig,
+    // Continuous tracking move around the completed assembly. The shaft stays
+    // fixed in world space while the lens clears the intake and rises above it.
+    hero(t: number) {
+      pose(0, 0, 4.1 + t * 11.6, 1)
+      world.environmentRotation.y = 1.08 + 1.22 * t
+      const angle = -1.32 + t * 1.21
+      const radius = 6.58 + 6.1 * ease(t, 0.06, 0.87)
+      const focus = view(
+        [Math.sin(angle) * radius, 0.72 + 3.02 * t, Math.cos(angle) * radius],
+        [-1.12 * (1 - ease(t, 0.03, 0.6)), 0.08, 0],
+        31.7 - 2.8 * t,
+        -0.084 * (1 - t),
+      )
+      return { focus: focus - 1.13, iris: 0.023, reveal: 0, exposure: 0.85 }
+    },
     set(t: number, rebuild: boolean) {
       if (rebuild) {
         const push = 1 - ease(t, 0, 0.39),

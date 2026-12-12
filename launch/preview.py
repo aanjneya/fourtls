@@ -13,7 +13,7 @@ def main():
     dist = root / "frontend/dist"
     if not (dist / "launch/Walter.mp4").is_file() or not (dist / "index.html").is_file():
         raise SystemExit("Build the film player first with npm --prefix frontend run build")
-    master = root / "launch/build/Walter-Launch-1080p.mp4"
+    master = root / "launch/build/Walter-V3-1080p.mp4"
     track = root / "frontend/public/launch/Walter.vtt"
     static = StaticFiles(directory=dist, html=True)
     with TemporaryDirectory() as work:

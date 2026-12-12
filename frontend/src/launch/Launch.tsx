@@ -1,16 +1,152 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Film, Play, RotateCw, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Film,
+  Play,
+  RotateCw,
+  X,
+} from 'lucide-react'
 import { API_ROUTES, type LaunchProof } from '../../../API_CONTRACT'
 import { Mark } from '../Handoff'
 import { day, num } from '../data'
 import saved from './proof.json'
 import intelligence from './intelligence.json'
+import profiles from './profiles.json'
 import './launch.css'
 
 const snapshot: LaunchProof = { ...saved, mode: 'offline' }
-const views = ['Notice', 'Agent run', 'Signals', 'Compare', 'Decision'] as const
+const views = ['Notice', 'Agent run', 'Profiles', 'Signals', 'Compare', 'Decision'] as const
 type View = (typeof views)[number]
 const movie = '/launch/Walter.mp4'
+const deliveries = profiles.impellers.flatMap(({ lines }) => lines)
+const openingIndex = deliveries.findIndex((l) => l.po === '4500318907' && l.line === 1)
+
+function DeliveryHistory() {
+  const [basis, setBasis] = useState<'promised' | 'requested'>('promised')
+  const [index, setIndex] = useState(openingIndex)
+  const sample = deliveries[index]
+  const active = useRef<HTMLButtonElement>(null)
+  const offset = basis === 'promised' ? sample.daysVsPromise : sample.daysVsRequest
+  const deadline = basis === 'promised' ? 'promise' : 'request'
+  const step = (delta: number) => setIndex((i) => (i + delta + deliveries.length) % deliveries.length)
+  return (
+    <div className="wl-signals wl-history">
+      <h1>On time for whom?</h1>
+      <div className="wl-presets" role="group" aria-label="Delivery deadline">
+        {(['promised', 'requested'] as const).map((field) => (
+          <button key={field} aria-pressed={field === basis} onClick={() => setBasis(field)}>
+            {field === 'promised' ? 'Supplier promise' : 'Acme request'}
+          </button>
+        ))}
+      </div>
+      <div>
+        {profiles.impellers.map(({ id, city, lines }) => (
+          <div className="wl-series" key={id}>
+            <div className="wl-rule" aria-live="polite">
+              <span>{city}</span>
+              <strong>
+                {lines.filter((l) => l.actual <= l[basis]).length} of {lines.length} on time
+              </strong>
+            </div>
+            <div className="wl-receipts" role="group" aria-label={city + ' deliveries'}>
+              {lines.map((l) => (
+                <button
+                  key={l.po + '/' + l.line}
+                  ref={l === sample ? active : undefined}
+                  tabIndex={l === sample ? 0 : -1}
+                  aria-label={'PO ' + l.po + ' line ' + l.line}
+                  aria-pressed={l === sample}
+                  onClick={() => setIndex(deliveries.indexOf(l))}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+                    e.preventDefault()
+                    step(e.key === 'ArrowRight' ? 1 : -1)
+                    requestAnimationFrame(() => active.current?.focus())
+                  }}
+                >
+                  <i data-late={l.actual > l[basis]} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div className="wl-key">
+          <span>On time</span>
+          <span>Past deadline</span>
+        </div>
+        <div className="wl-log wl-detail">
+          <div aria-live="polite" aria-atomic="true">
+            <b>
+              PO {sample.po} / {sample.line} · {num(sample.received)} impellers
+            </b>
+            Received {day(sample.actual)} {sample.actual.slice(0, 4)}.{' '}
+            {offset === 0
+              ? basis === 'promised'
+                ? 'Exactly as promised.'
+                : 'Exactly as requested.'
+              : `${Math.abs(offset)} day${Math.abs(offset) === 1 ? '' : 's'} ${offset > 0 ? 'after' : 'before'} the ${day(sample[basis])} ${deadline}.`}
+            {sample.received < sample.qty && <span> {num(sample.qty - sample.received)} short.</span>}
+          </div>
+          <div className="wl-steps">
+            <button aria-label="Previous delivery" onClick={() => step(-1)}>
+              <ChevronLeft />
+            </button>
+            <button aria-label="Next delivery" onClick={() => step(1)}>
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PredictionStudy() {
+  const [partOnly, setPartOnly] = useState(false)
+  const { predictions, train } = profiles.study
+  const rows = partOnly ? predictions.filter((p) => p.part === snapshot.part.id) : predictions
+  // Both forecasts are scored against the same observed outcome on each later order line.
+  const error = (key: 'withSupplier' | 'withoutSupplier') =>
+    rows.reduce((sum, p) => sum + (p[key] - p.late) ** 2, 0) / rows.length
+  const before = error('withoutSupplier')
+  const after = error('withSupplier')
+  const change = (after / before - 1) * 100
+  return (
+    <div className="wl-stock wl-study">
+      <div className="wl-over">
+        Delay forecast <span>Local test</span>
+      </div>
+      <h2>Does supplier history help?</h2>
+      <p>We trained on {train} earlier lines to predict which deliveries would miss the promised date.</p>
+      <div className="wl-presets" role="group" aria-label="Prediction sample">
+        <button aria-pressed={!partOnly} onClick={() => setPartOnly(false)}>
+          All parts
+        </button>
+        <button aria-pressed={partOnly} onClick={() => setPartOnly(true)}>
+          Impellers only
+        </button>
+      </div>
+      <div className="wl-rule">
+        <span>Without supplier ID</span>
+        <strong>{before.toFixed(4)}</strong>
+      </div>
+      <div className="wl-rule">
+        <span>With supplier ID</span>
+        <strong className={change > 0 ? 'wl-short' : ''}>{after.toFixed(4)}</strong>
+      </div>
+      <div className="wl-log">
+        <b>
+          {Math.abs(change).toFixed(1)}% {change < 0 ? 'less' : 'more'} error on {rows.length} later lines
+        </b>
+        Brier score measures probability error. Lower is better.
+      </div>
+    </div>
+  )
+}
 
 function SupplierSignals() {
   const [includeMarkets, setIncludeMarkets] = useState(true)
@@ -42,7 +178,7 @@ function SupplierSignals() {
         </span>
       </div>
       <p>
-        Weather, shipment updates and trade rules count in both runs.{' '}
+        Both runs use shipment updates and simulated weather and trade rules.{' '}
         {includeMarkets ? 'This run includes' : 'This run excludes'} odds on export controls ({markets[0].yes}
         %) and rerouting ({markets[1].yes}%).
       </p>
@@ -234,7 +370,12 @@ export default function Launch() {
           <div className="wl-lead">
             <div className="wl-kicker">
               <i />
-              Acme &nbsp; / &nbsp; {view === 'Signals' ? 'Saved risk analysis' : part.id}
+              Acme &nbsp; / &nbsp;{' '}
+              {view === 'Signals'
+                ? 'Saved risk analysis'
+                : view === 'Profiles'
+                  ? 'Impeller deliveries'
+                  : part.id}
             </div>
             {view === 'Notice' ? (
               <>
@@ -247,7 +388,7 @@ export default function Launch() {
                   {suppliers[0].name} wants {letter.increase}% more for the impeller in {part.products.length}{' '}
                   pump models.
                 </p>
-                <button className="wl-action" onClick={() => void play(3.96)}>
+                <button className="wl-action" onClick={() => void play(0)}>
                   <Play fill="currentColor" />
                   Trace the decision
                 </button>
@@ -278,6 +419,8 @@ export default function Launch() {
                   {running ? 'Running agents…' : 'Run agents again'}
                 </button>
               </>
+            ) : view === 'Profiles' ? (
+              <DeliveryHistory />
             ) : view === 'Signals' ? (
               <SupplierSignals />
             ) : view === 'Compare' ? (
@@ -389,6 +532,8 @@ export default function Launch() {
                   </>
                 )}
               </>
+            ) : view === 'Profiles' ? (
+              <PredictionStudy />
             ) : view === 'Signals' ? (
               <StockScenario />
             ) : view === 'Compare' ? (
@@ -422,7 +567,7 @@ export default function Launch() {
                     <h2>{priority === 'Time' ? 'Limited stock cover' : 'Enough stock to negotiate'}</h2>
                     <p>
                       {priority === 'Time'
-                        ? 'Verify the next production slot and backup route. Both sources use ' +
+                        ? 'Check completed quantities against written confirmations. Verify a backup route. Both sources use ' +
                           portName +
                           '.'
                         : 'Request a cost breakdown and comparable delivered prices before changing allocation.'}
@@ -436,7 +581,7 @@ export default function Launch() {
                           <div className="wl-track">
                             <div style={{ width: s.onTime + '%' }} />
                           </div>
-                          {Math.round((s.matched * s.onTime) / 100)} of {s.matched} matched lines on time
+                          {Math.round((s.matched * s.onTime) / 100)} of {s.matched} matched lines on time and in full
                         </div>
                       ))
                     ) : (
@@ -519,11 +664,12 @@ export default function Launch() {
         )}
         <div className="wl-foot">
           <span>
-            {fresh && view !== 'Signals' ? 'Local run' : 'Saved run'} &nbsp; / &nbsp; External services off
+            {fresh && view !== 'Signals' && view !== 'Profiles' ? 'Local run' : 'Saved run'} &nbsp; / &nbsp;
+            External services off
           </span>
           <button onClick={() => void play(0)}>
             <Film />
-            Play full film &nbsp; 4:58
+            Play full film &nbsp; 2:54
           </button>
         </div>
       </div>
