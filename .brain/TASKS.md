@@ -6,7 +6,7 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter launch film, supplier decision replay and pitch research (launch/, frontend/src/launch/, frontend/src/main.tsx, frontend/public/launch/). Leave both guided demos and narration intact.
+- [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
@@ -22,6 +22,17 @@
 ## Done
 
 - [x] @aanjneya Added autonomous New Order end-to-end flow on `feat/new-order-flow` with top-nav tab, live header notifications, ECN/BOM grounding, custom supplier discovery, multi-round negotiation, and Walter-tagged PO recording (`walter/`, `backend/agents/order_agent.py`, `backend/app/orders.py`, `backend/tests/test_orders.py`, `API_CONTRACT.ts`).
+- [x] @shaurya Walter V6 · 3:58 with a quieter opening, one supplier exchange, a longer forecast and impeller-to-tyre transition (launch/v6/, frontend/film/v6/). [Playback notes](DEMO_SCRIPT.md) on shaurya. V5 preserved.
+
+- [x] @shaurya Walter V5 · 3:58 on supplier profiles, predictive risk and preapproved follow-ups (launch/v5/, frontend/film/v5/). [Screening notes](DEMO_SCRIPT.md) on shaurya. V3, V4 and cinema unchanged.
+
+- [x] @shaurya Walter V4 · 3:58 supplier decisions, shortage radar and financial scenarios (launch/v4/, frontend/film/v4/). [Playback notes](DEMO_SCRIPT.md) on shaurya. V3 unchanged.
+
+- [x] @shaurya Walter V3 · 2:54 supplier intelligence film, interactive Profiles and timing study (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). [Demo beats](DEMO_SCRIPT.md) and paired study on shaurya.
+
+- [x] @shaurya Walter 4:58 film and interactive risk replay on shaurya (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). Includes the a021ab7 Product and Network captures, next-day receipts and a separate 90-second stage cut. [Viewing notes](DEMO_SCRIPT.md)
+
+- [x] @shaurya Walter launch film, supplier decision replay and pitch research on shaurya (launch/, frontend/film/, frontend/src/launch/, backend/app/studio.py). See [presenter notes](DEMO_SCRIPT.md). Both prior guided demos remain available.
 
 - [x] @leo Connected Walter’s Product page to the indexed Product API, evidence downloads and reviewed drafts (`walter/`, `backend/app/`, `API_CONTRACT.ts`). Removed the parts rail and fixed viewport resizing on part selection.
 
@@ -46,3 +57,19 @@
 - [x] `@aanjneya` Initialize 4-person hackathon repo, `second-brain` skill, `AGENTS.md`, and symlinks
 - [x] `@aanjneya` Harden hackathon infra: 3-way `brain-push.sh`, `.githooks/pre-push`, `verify.sh`, `setup.sh`, `@AGENTS.md`, zero-intervention brain sync
 - [x] `@aanjneya` Port `titans-procurement-intel` backend into `fourtls` and adapt to Acme Corporation (`backend/`, `API_CONTRACT.ts`, `.env.example`)
+
+- [x] @leo Sourcing allocation comparison and one-click comparable RFQ (walter/, backend/app/rounds.py, backend/agents/rounds.py, API_CONTRACT.ts)
+
+- [x] @leo Show the source supplier, destination and annual volume in Walter switch scenarios (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Group backend-backed sourcing actions into supplier checks and cost checks with owners and evidence (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Show one backend-ranked supplier move per part in Walter and remove priority badges from the action checklist (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Persist supplier switch handoffs and resume blocked requests in the Chaser worker without a user retry (backend/app/rounds.py, backend/app/assignments.py, walter/src/SourcingReview.jsx)
+
+- [x] @leo Run Scout automatically on single-source opportunities and show sourced, unverified leads in Walter (backend/agents/backup_scout.py, backend/app/, walter/src/SourcingReview.jsx, API_CONTRACT.ts)
+
+- [x] @leo Reuse the Walter globe closing screen as the workspace landing page while retaining deep links (walter/src/main.jsx, walter/src/style.css)
+
+- [x] @leo Add page-shaped loading skeletons and explicit retry states to Walter (walter/src/)

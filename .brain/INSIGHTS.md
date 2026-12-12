@@ -7,19 +7,32 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **V6 jury questions** · The one-in-five estimate covers a single order in a historical replay with 321 settled order lines. Radar separately measures risk in points with simulated market inputs. “We can send half tomorrow” is an illustrative reply. No supplier committed to this. See `launch/v6/README.md` on shaurya.
+
+- [x] **V5 jury limits** · Acme uses control mode. Routine follow-ups can run automatically for clients who enable them. Negative benchmarks always require review and two eligible peers. The three-supplier example is separate from the two-source pilot. Forecasts are order probabilities. Radar uses points. The €12.94bn EU model assumes one €490/month plant per manufacturer. See `launch/v5/README.md` on shaurya.
+
+- [x] **Walter V4 · jury figures.** CNY 842,063.50 is the disputed 11 December letter exposure on 24 lines. On the later Hamburg book, CNY 106.47m across two suppliers × 1% gives CNY 1.06m potential gross savings at unchanged volume and mix. No gain has been realized. Do not add these figures to each other or the withdrawn 70% scenario. The draft asks about the smaller 60% tier. Peer timing covers Acme alone. See `launch/v4/README.md` on shaurya.
+
+- [x] **Walter V3 · date and prediction claims.** PO 4500318907/1 met the supplier promise 19 days after Acme wanted it. The price letter concerns other orders, including 4500319000/2. In a retrospective test, supplier identity lowered Brier error 4.6% over 122 later lines, but raised it 2.6% on 14 impeller lines. A simple per-supplier rate was slightly better overall. Use this to justify checking the common route, never promise a general gain. See `launch/PROFILING.md` on shaurya.
+
+- [x] **German market sizing**. [Destatis 2025, section C](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Unternehmensregister/Tabellen/unternehmen-beschaeftigtengroessenklassen-wz08.html?view=main%5BPrint%5D) gives 200,623 manufacturing legal units across Germany. Only 20,766 have 50+ employees. One paying plant per legal unit is an assumption.
+- [x] **Demo evidence**. The film uses frontend-integration a021ab7. Its connected map opens supplier records. The closure test runs in the standalone view. The 11 December shipment conflict and 12 December receipt and rotor release are successive states. Polymarket odds are simulated and distinct from the separate 122-line delay test.
+
 - [x] **Live buyer evidence**. Boise lists 390,000 MCB-48 units for January through April 2027, with 234,000 free and eight months missing. The proposed amendment waives prior claims. Review before December 15. Eleven revised SAP dates still need matching confirmations. Show the buyer actions under `/api/sourcing/advisor/{part_id}`. Finance and Quality keep settlement and release records outside the portal.
 
 - [x] **Negotiation and learning demo**. Run `backend/.venv/bin/python -m backend.examples.negotiation_demo --step` to ingest the held-out letter, follow the evidence and prepare a reviewed inquiry. The impeller has two sources, enough for a buyer comparison only. An anonymous supplier hint needs two other measured peers.
-- [ ] **Demo correction from the live portal and both email replies**. Guangzhou's 2027 quotation is for rev B. ECN-2026-118 mandates C on new orders from Dec 14. Guangzhou needs the drawing, formal change order and a proposed USD 18k insert with ~4 weeks extra. Dongguan confirms C but has yet to confirm price and capacity. Both quote FOB. Withdraw the old projected gain and show the buyer why the recommendation changed. No award or drawing sent. See [verification](../backend/LIVE.md).
+- [x] **Demo correction from the live portal and both email replies**. The V3 launch film shows the revision check and withdrawal at 2:09–2:18. Guangzhou's 2027 quotation is for rev B. ECN-2026-118 mandates C on new orders from Dec 14. Guangzhou needs the drawing, formal change order and a proposed USD 18k insert with ~4 weeks extra. Dongguan confirms C but has yet to confirm price and capacity. Both quote FOB. Withdraw the old projected gain and show the buyer why the recommendation changed. No award or drawing sent. See [verification](../backend/LIVE.md).
 
 - [x] Acme stays in control mode per ACME-08. Peer medians cover this workspace only. The supplied data has no linked email threads, so show delivery timing instead of claiming observed reply times.
 - [x] The held-out notice test in `backend/tests/test_acme_e2e.py` ingests the actual Dongguan PDF after the baseline. The brief flags the 6% proposal and leaves SAP prices unchanged. Both impeller suppliers share country exposure, so the alternative still needs review.
 
-- [ ] **Lio judging, slide 18 / brief p. 7**: The submitted pitch must show a real agent working on the supplied Acme data. Show a fresh file or a held-out Acme record driving an observable decision or action, and label scenario playback separately. The rubric lists business case, technical depth, taste and real product, with no numerical weights shown.
+- [x] **Lio judging, slide 18 / brief p. 7**. The recorded Acme run appears at 0:31 in V3. Repeat it with **Agent run → Run agents again** in the local launch player. The submitted pitch must show a real agent working on the supplied Acme data. Show a fresh file or a held-out Acme record driving an observable decision or action, and label scenario playback separately. The rubric lists business case, technical depth, taste and real product, with no numerical weights shown.
 
 <!-- Example:
 - [ ] **[Rubric Gap]** (`@aanjneya`'s agent, 14:10): Challenge rubric weights sponsor API usage at 30%, but current backend plan only mocks it. **Recommendation**: Wire real sponsor endpoint behind `MOCK_MODE=false` before Hour 12.
 -->
+
+- [ ] **Two film pipelines, one deadline (23:59 Sat)**. Codex is rendering Walter V3 in `launch/` + `frontend/film/`, while the circuit sequence (agent characters, supplier badges grey→colour) lives in `cinema/`. Decide by ~22:30 which master gets submitted, then splice the circuit into it instead of finishing two films. Keep the honesty labels (scenario, simulated, hypothesis) on every new shot.
 
 - _None yet — populate as soon as challenge briefs and architecture take shape._
 
@@ -35,7 +48,7 @@
 
 - _None yet — log high-ROI upgrades that boost our odds of winning CSEE Hack._
 
-- [ ] **Lio sponsor research**: Lio already markets line-by-line PO confirmation matching, supplier chasing, delivery tracking and goods receipts. Lead Walter’s demo with one Acme disruption and show affected pump output, the last useful time to act, buyer approval, and dated evidence that closes the case. Use the existing offline replay if live updates are unavailable. [Lio PO management](https://www.lio.ai/product/po-management-backup) · [Acme requirements](ACME_REQUIREMENTS.md)
+- [x] **Lio sponsor research**: Lio already markets line-by-line PO confirmation matching, supplier chasing, delivery tracking and goods receipts. Lead Walter’s demo with one Acme disruption and show affected pump output, the last useful time to act, buyer approval, and dated evidence that closes the case. Use the existing offline replay if live updates are unavailable. [Lio PO management](https://www.lio.ai/product/po-management-backup) · [Acme requirements](ACME_REQUIREMENTS.md)
 
 - [x] A shared shipping carton limits all three pumps in the initial book-stock scenario. Check the order confirmation and the missing posted receipt before requesting more cartons. Stock coverage excludes quality releases, inbound and actual line capacity. Keep the distinction on screen.
 

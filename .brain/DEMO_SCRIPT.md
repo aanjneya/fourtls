@@ -1,5 +1,51 @@
 # Walter launch film
 
+## Keep the line running · 3:58 · V6
+
+Play `launch/build/Walter-V6-Captioned-1080p.mp4` locally or `launch/v6/Walter-V6.mp4` from shaurya. Keep Acme within the team and authorized judging channel. See `launch/v6/README.md` for evidence. The browser player still uses V3.
+
+1. **0:00–0:38** · Why do 82,627 wheels run out on day 12? The three planes connect physical supply, intelligence and agents. Agents can handle preapproved follow-ups. A price increase needs review.
+2. **0:38–1:54** · Each light is one delivery. Dongguan kept 21 promises but met only 13 factory deadlines. Verify the missing boxes. Remember past replies and deals. An example supplier offers to ship half tomorrow.
+3. **1:54–2:58** · Follow one order of 32,000 wheels from its profile to a one-in-five delay estimate. Radar adds external signals. Seven shipments share Yantian. Simulate zero arrivals. Stock runs out on day 12.
+4. **2:58–3:30** · The cheaper quote uses the old drawing. Keep the order, request the current design at a lower volume and ask for another route. The buyer approves any switch. The impeller becomes a truck tyre.
+5. **3:30–3:58** · A hypothetical 1% improvement could save CNY 1.06m gross. At €490 per plant per month the year-three target of 200 plants would bring €1.176m annually.
+
+## Keep the line running · 3:58 · V5
+
+Play `launch/build/Walter-V5-Captioned-1080p.mp4` locally or `launch/v5/Walter-V5.mp4` from shaurya. Keep Acme within the team and authorized judging channel. See `launch/v5/README.md` for the evidence and sources. The browser player still uses V3.
+
+1. **0:00–0:38** · Two suppliers, 82,627 impellers. Why run out on day 12? The three planes are physical supply, intelligence and agents. Preapproved status checks can run automatically. The 6% price request needs review.
+2. **0:38–2:18** · Switch from promised dates to requested dates. Compare 41% and 71%. Verify the missing 200. Follow the first reply, five buyer reviews and an anonymous supplier comparison. The reviews and three qualifying suppliers are examples.
+3. **2:18–2:58** · A July replay estimates missed promises on two orders. Radar adds tracking, weather and simulated markets. Both sources use Yantian. Zero arrivals exhaust stock during day 12.
+4. **2:58–3:26** · A 70% Guangzhou scenario looks cheaper and faster but shares the same port. The obsolete B quote invalidates the estimate. Keep the order, request C at 60% and a backup route. The buyer decides.
+5. **3:26–3:58** · A hypothetical 1% improvement could yield CNY 1.06m gross. At €490 per plant per month the EU ceiling is €12.94bn. The German 10+ employee segment is €395.61m. The year-three target of 200 plants would bring €1.176m annually.
+
+## Keep the line running · 3:58 · V4
+
+Use `launch/build/Walter-V4-Captioned-1080p.mp4` on the editing Mac, or `launch/v4/Walter-V4.mp4` on shaurya for offline playback. See `launch/v4/README.md` for amounts, reproduction and sources. The existing browser player still runs V3. Keep the Acme recordings within the team and authorized judging channel.
+
+1. **0:00–0:37** · 43,500 impellers arrived on promise, 19 days after request. A recorded agent run challenges a 6% increase. The four-part exposure is conditional.
+2. **0:37–1:34** · Compare a 0.51-day delay with a 0.39-day median across five Acme peers. Reply times come from one thread each. Of 1,000 promised units, only 800 arrive. Verify the gap before updating the profile.
+3. **1:34–2:43** · Supplier identity cut error by 4.6% overall but raised it on impellers. With simulated market inputs, risk moves from 38.1 to 44. Despite a 19.2 AAA part rating, the common port closure exhausts stock on day 12.
+4. **2:43–3:33** · Sourcing Scout withdraws the 70% projection on a revision mismatch. Allow eight weeks and 24 hours of buyer time. Check the proposed $18k tool and four weeks. Seek a quote at 60% and a second route.
+5. **3:33–3:58** · A 1% price cut on the two suppliers’ Hamburg order book could save CNY 1.06m gross. German annual TAM, SAM and SOM are €122.1m, €9.51m and €176,400 at a proposed €490 per plant per month. Year three targets 30 paying plants.
+
+## On time for whom? · 2:54 · V3
+
+On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private player](http://127.0.0.1:5197/?launch=1) and select **Play full film**. On the editing Mac, use `launch/build/Walter-V3-Captioned-1080p.mp4` for judging. The selectable-caption master and 90-second fallback are beside it. The browser copy is under `frontend/public/launch/`. Keep Acme recordings within the team and authorized judging channel.
+
+1. **0:00** · Dongguan’s 43,500 impellers arrived on the promise date, 19 days after the request. Click the part to see the physical, intelligence and agent layers.
+2. **0:27** · The letter goes into a separate offline run. Walter challenges a 6% increase on an open order of 44,000. The CNY 6.46 price stands. Repeat under **Agent run → Run agents again**. Without the later portal file the local run stops at the original notice.
+3. **0:37** · Open supplier history. In **Profiles**, switch deadlines. Of 32 Dongguan impeller deliveries, 21 met the promise and 13 met the request. Guangzhou met 24 of 34 requests. These are date comparisons only. Click any mark to see its receipt.
+4. **1:02** · Train with 321 earlier settled lines. Test 122 later lines across parts. Supplier identity reduces probability error by 4.6% overall, but increases it by 2.6% on 14 impeller lines. See the limitations in `launch/PROFILING.md`.
+5. **1:27** · Toggle the simulated Polymarket inputs in **Signals**. Weather and trade rules are simulated too. This is a separate risk score. At **1:47** both routes meet at Yantian. Simulate no arrivals for 14 production days. Book stock runs out on day 12.
+6. **2:09** · Guangzhou quoted B. New orders need C from 14 December. Hold the switch. Seek matching terms and an alternate route. Nothing was sent or awarded.
+7. **2:28** · Verified receipts strengthen the record. Test €490 per motor plant per month, with suppliers replying free. Saving 20 minutes in each of 60 cases would return 20 hours a month. The price and time saving are pilot assumptions.
+
+See `launch/COVERAGE.md` for the agent inventory and `launch/STRATEGY.md` for the Lio rubric, interviews and market research. V2 remains available locally as a longer feature tour.
+
+## The logistics walkthrough
+
 Open [Play demo](http://127.0.0.1:5177/?demo=1) after starting `./scripts/walter.sh`. The top bar also has a Play demo button. The initial Acme data gives 14 chapters in about 82 seconds. Use Space to pause, arrows to change scene, Escape to return. The walkthrough cuts between animated 3D illustrations and the running app in a separate frame. It opens records and moves the simulation. It never clicks send, purchase, download, or review.
 
 ## The customer's question
