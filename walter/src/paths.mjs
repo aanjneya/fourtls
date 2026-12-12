@@ -1,4 +1,5 @@
 import { other, names, imp } from './logic.mjs'
+import { quoteAt } from './quotes.mjs'
 export function transition(
   data,
   events,
@@ -23,11 +24,14 @@ export function transition(
       e.payload.cause === 'Supplier' &&
       events.findLast((x) => x.payload.topic === e.payload.topic) === e,
   ).length
-  const blocked =
-    s.qualification !== 'qualified' ||
-    r.qualification !== 'qualified' ||
-    p.currency !== b.currency ||
-    b.samples.n < 5
+  const quote = b.quoteReview
+  const priceAtShare = quoteAt(quote, b.share + share)
+  const blocked = quote?.held
+    ? quote.reason
+    : s.qualification !== 'qualified' ||
+        r.qualification !== 'qualified' ||
+        p.currency !== b.currency ||
+        b.samples.n < 5
       ? 'Written qualification, compatible currencies and delivery history required.'
       : p.basis !== b.basis && freight == null
         ? 'Delivery terms differ. Enter the net freight and duty adjustment first.'
@@ -49,5 +53,25 @@ export function transition(
         : b.samples.rate < 0.8
           ? 'Historical delivery for this part is below 80%.'
           : 'Available capacity has not been verified.')
-  return { s, p, r, b, mid, share, units, blocked, reason, port, flags, risk, lead, oneOff, ongoing, gross, net }
+  return {
+    s,
+    p,
+    r,
+    b,
+    mid,
+    share,
+    units,
+    quote,
+    priceAtShare,
+    blocked,
+    reason,
+    port,
+    flags,
+    risk,
+    lead,
+    oneOff,
+    ongoing,
+    gross,
+    net,
+  }
 }

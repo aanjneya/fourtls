@@ -56,6 +56,7 @@ export function Lab({ data, s, mid, actor, setActor, choose, choice, setChoice, 
   const buyer = actor === 'Buyer'
   const needsBasis = c?.different && !c?.landed
   const invalidTarget = c && (!c.quantity || c.target < 0.01)
+  const review = c?.p.quoteReview || c?.b.quoteReview
   const hold = needsBasis || invalidTarget
   const products = data.suppliers.flatMap((x) => x.parts.filter((p) => p.annual).map((p) => ({ p, x })))
   const send = async () => {
@@ -63,6 +64,7 @@ export function Lab({ data, s, mid, actor, setActor, choose, choice, setChoice, 
     setSaving(true)
     try {
       const plan = packet(data, c, new Date().toISOString(), 'WT-' + Date.now().toString(36).toUpperCase())
+      if (review?.held) plan.quoteReview = review
       let text = buyer
         ? plan.request
         : `Proposal for review · ${fmt(c.quantity)} additional ${partName(mid).toLowerCase()} units at ${money(c.p.currency, c.price)}. Target ${plan.trial.required} of 20 on time over at least eight weeks, subject to written capacity and a rolling forecast. No commitment.`
@@ -201,6 +203,7 @@ export function Lab({ data, s, mid, actor, setActor, choose, choice, setChoice, 
                 {c.wins ? 'Competitive scenario' : 'Illustrative scenario'}
               </Badge>
             </div>
+            {review?.held && <small>Simulation only · {review.reason}</small>}
             <div className="offerNumber">
               <strong>
                 {c.p.currency}{' '}

@@ -10,7 +10,8 @@ cached={}
 guard=threading.Lock()
 def read_state():
     if not DB.exists() or os.environ.get('MOCK_MODE','').lower()=='true':
-        state=json.loads((ROOT/'src/recording.json').read_text())
+        snapshot='src/recording.json' if os.environ.get('MOCK_MODE','').lower()=='true' else 'src/current.json'
+        state=json.loads((ROOT/snapshot).read_text())
         state['archiveConnected']=False
         return json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()
     with guard,contextlib.closing(open_db()) as db:

@@ -1,4 +1,5 @@
 import { fmt, fmtDate, partName, names, money } from './logic.mjs'
+import { askForTerms } from './quotes.mjs'
 export function processPart({ suppliers, cases, mid, manifest, snapshot }, emit = () => {}) {
   const sellers = suppliers.filter((s) => s.parts.some((p) => p.mid === mid))
   const p = sellers[0].parts.find((p) => p.mid === mid)
@@ -74,6 +75,21 @@ export function processPart({ suppliers, cases, mid, manifest, snapshot }, emit 
     review.map((c) => c.source),
     review.length ? 10 : 3,
   )
+  const details = sellers.map((s) => s.parts.find((x) => x.mid === mid))
+  const quote = details.find((p) => p.quoteReview)?.quoteReview
+  const evidence = details.find((p) => p.evidence)?.evidence
+  if (quote?.held) {
+    history[1].line =
+      (review.length ? review.length + ' flagged · ' : '') +
+      (quote.reviewed ? 'Rev ' + quote.quoted + ' → ' + quote.required : 'Recheck quote')
+    history[1].detail = quote.reason + '\n' + history[1].detail
+    history[1].refs.push(quote.path, quote.change)
+  }
+  if (evidence) {
+    history[0].line = evidence.title
+    history[0].detail = evidence.detail + '\n' + history[0].detail
+    history[0].refs.push(evidence.source)
+  }
   const shared = sellers.length > 1 && sellers.every((s) => s.ports.CNYTN)
   const coverage = p.stock / p.daily
   step(
@@ -124,6 +140,16 @@ export function processPart({ suppliers, cases, mid, manifest, snapshot }, emit 
           (shipment ? 'We have reference ' + shipment.reference + '. ' : '') +
           'Please confirm actual quantity, dispatch date, carrier reference and dock ETA, or the earliest available slot.',
       })
+    const material = s.parts.find((x) => x.mid === mid)
+    if (material.quoteReview?.held) {
+      actions.push({
+        supplier: s.id,
+        topic: 'quote-' + mid,
+        title: 'Request corrected terms',
+        text: askForTerms(s, material),
+      })
+      continue
+    }
     actions.push({
       supplier: s.id,
       topic: 'quote-' + mid,
@@ -147,6 +173,8 @@ export function processPart({ suppliers, cases, mid, manifest, snapshot }, emit 
   return {
     mid,
     manifest,
+    quote,
+    evidence,
     snapshot,
     history,
     actions,

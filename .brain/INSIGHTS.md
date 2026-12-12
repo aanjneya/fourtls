@@ -37,3 +37,5 @@
 - [x] Test both sides of the price discussion. The letter cites aluminium and energy for a reinforced plastic impeller. Ask for a breakdown. Test the buyer’s alternative against shared ports, the drawing revision and combined volume. Treat overlapping requests for quotes as exploratory until someone proposes a binding split.
 
 - [x] In both revised impeller orders, Acme line 1 maps to supplier item 10. Match PO, material, quantity and revised date. The CNY 87,945 increase on five lines is proposed exposure. Only count actual recoveries after verification.
+
+- [x] Snapshot 3 pairs ProRotor’s 2027 volume quote with ECN-2026-118. The 60% price applies to rev B only. New orders from 14 Dec need rev C. Ask Lin for corrected terms and capacity, keep older orders intact and preserve both documents in the review.

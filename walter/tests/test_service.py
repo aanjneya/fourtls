@@ -52,4 +52,17 @@ class JournalTest(unittest.TestCase):
         self.assertIsNone(r['vendor'])
         match_schedule([r],[s])
         self.assertEqual(r['vendor'],'20')
+    def test_changed_pdf_cannot_reuse_old_terms(self):
+        from documents import attach_documents,REVIEWED,QUOTE
+        part={'mid':'CMP-ECP-003'}
+        suppliers=[{'id':'SUP-0029','parts':[part]}]
+        attach_documents(suppliers,{},REVIEWED,{'CMP-ECP-003':'C'},'2026-12-12')
+        self.assertTrue(part['quoteReview']['held'])
+        self.assertEqual(part['quoteReview']['tierPrice'],5.8)
+        attach_documents(suppliers,{},REVIEWED,{'CMP-ECP-003':'C'},'2027-02-01')
+        self.assertTrue(part['quoteReview']['expired'])
+        attach_documents(suppliers,{},{**REVIEWED,QUOTE:'updated'}, {'CMP-ECP-003':'C'},'2026-12-12')
+        self.assertFalse(part['quoteReview']['reviewed'])
+        self.assertNotIn('tierPrice',part['quoteReview'])
+
 if __name__=='__main__':unittest.main()

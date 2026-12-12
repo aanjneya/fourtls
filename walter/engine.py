@@ -1,6 +1,7 @@
 """Reproducible, read-only view over Walter's versioned Acme archive. No API credentials."""
 from collections import defaultdict, Counter
 from workflow import work
+from documents import attach_documents
 import math, sqlite3, os, json, statistics, re, io, zipfile, hashlib
 from pathlib import Path
 from datetime import date
@@ -168,6 +169,9 @@ def build(db):
         schedules[path.split('/')[1].split('_')[0]].append(r)
     rules=json.loads((ROOT/'terms.json').read_text())
     cases=work(supplier,pos,receipts,shipments,schedules,index,rules)
+    revisions={r['component_id']:r['drawing_rev'] for _,r in data('acme/master/components.csv')}
+    observed=one('select observed_at from snapshots where id=?',sid)[0][:10]
+    attach_documents(supplier,receipts,index,revisions,observed)
     contacts=[{k:r[k] for k in ('name','role','department')} for _,r in data('acme/context/contacts.csv') if r['name']]
     return dict(id=sid,root=root,index=index,changes=changes,cases=cases,contacts=contacts,archiveConnected=True,
         products=[dict(id=k,weekly=round(v*5),parts=[b['child_id'] for b in bom if b['parent_id']==k]) for k,v in products.items()],history=[dict(r) for r in db.execute('select * from snapshots order by id desc')],check=dict(one('select checked_at,status,source from checks order by id desc limit 1')),

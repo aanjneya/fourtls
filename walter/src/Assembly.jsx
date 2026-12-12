@@ -31,7 +31,11 @@ export function checkPart(data, events, mid) {
       c.lines.some((r) => r.mid === mid) &&
       events.findLast((e) => e.payload.topic === c.id)?.payload.type !== 'resolve',
   )
-  const late = issues.filter((c) => c.kind === 'schedule').flatMap((c) => c.lines)
+  // A closed conversation cannot change the supplier's delivery promise or release a part.
+  const scheduled = data.cases.filter((c) => c.kind === 'schedule' && c.lines[0].mid === mid)
+  const late = scheduled.flatMap((c) => c.lines)
+  const release = data.cases.some((c) => c.kind === 'approval' && c.lines[0].mid === mid)
+  const quote = sources.some((s) => s.parts.some((p) => p.mid === mid && p.quoteReview?.held))
   const contractual = issues.filter((c) => c.kind === 'contract')
   const action =
     issues.find((c) => c.kind === 'schedule') || issues.find((c) => c.kind === 'approval') || contractual[0]
@@ -41,12 +45,15 @@ export function checkPart(data, events, mid) {
     ? 'Under 7 days'
     : late.length
       ? '+' + Math.max(...late.map((x) => x.days)) + ' days'
-      : action?.kind === 'approval'
+      : release
         ? 'Release due'
-        : contractual.length
-          ? 'Check terms'
-          : 'On plan'
-  const tone = limit || late.some((r) => r.days >= 10) ? 'red' : action ? 'amber' : 'green'
+        : quote
+          ? 'Check revision'
+          : contractual.length
+            ? 'Check terms'
+            : 'On plan'
+  const tone =
+    limit || late.some((r) => r.days >= 10) ? 'red' : action || late.length || quote || release ? 'amber' : 'green'
   return { mid, part, cover, late, issues, action, status, tone, sources, contractual }
 }
 export function Assembly(props) {

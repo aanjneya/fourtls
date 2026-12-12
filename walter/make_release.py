@@ -7,7 +7,7 @@ outdir.mkdir(exist_ok=True,parents=True)
 HTML=(dist/'index.html').read_text()
 script=re.search(r'<script type="module" crossorigin src="([^"]+)"></script>',HTML)
 css=re.search(r'<link rel="stylesheet" crossorigin href="([^"]+)">',HTML)
-state=((dist/'state.json') if (dist/'state.json').exists() else root/'src/recording.json').read_text().replace('<',r'\u003c')
+state=(root/'src/current.json').read_text().replace('<',r'\u003c')
 js=(dist/script[1]).read_text().replace('</script',r'<\/script')
 styles=(dist/css[1]).read_text()
 body='<script>window.__WALTER__='+state+'</script><script type="module">'+js+'</script>'
@@ -23,7 +23,7 @@ with zipfile.ZipFile(outdir/'Walter-source.zip','w',zipfile.ZIP_DEFLATED) as z:
     for f in ('schema.sql','sync.py','test_sync.py'):z.write(root/'history'/f,'walter/history/'+f)
     for folder in ('src','public','tests'):
         for file in (root/folder).rglob('*'):
-            if file.is_file() and not file.name.startswith('.') and '__pycache__' not in file.parts: z.write(file,'walter/'+str(file.relative_to(root)))
-    for f in ('index.html','package.json','package-lock.json','workflow.py','terms.json','README.md','RESEARCH.md','vite.config.js','engine.py','server.py','make_release.py','.gitignore'):
+            if file.is_file() and file.name!='state.json' and not file.name.startswith('.') and '__pycache__' not in file.parts: z.write(file,'walter/'+str(file.relative_to(root)))
+    for f in ('index.html','package.json','package-lock.json','workflow.py','documents.py','terms.json','README.md','RESEARCH.md','vite.config.js','engine.py','server.py','make_release.py','.gitignore'):
         if (root/f).is_file():z.write(root/f,'walter/'+f)
 (outdir/'Walter-source.zip').chmod(0o600)

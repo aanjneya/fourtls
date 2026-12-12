@@ -17,7 +17,7 @@ import {
   Inbox,
   CheckCircle2,
 } from 'lucide-react'
-import { Modal, Badge, Mark } from './UI'
+import { Source, Modal, Badge, Mark } from './UI'
 import { fmt, names, imp, partName } from './logic.mjs'
 import { processPart } from './agents.mjs'
 import TaskWorker from './tasks.worker.mjs?worker&inline'
@@ -147,6 +147,11 @@ export function Activity({ data, events, choice, go, select, write, setActor, de
           </div>
           <ArrowUpRight size={15} />
         </button>
+        {run.quote?.held && !pending && (
+          <button className="textbtn" onClick={() => go('paths', mid)}>
+            Review blocked quote <ArrowRight size={14} />
+          </button>
+        )}
         {pending && (
           <button
             className="textbtn"
@@ -180,6 +185,14 @@ export function Activity({ data, events, choice, go, select, write, setActor, de
               <small>
                 Snapshot {data.id} · {mid}
               </small>
+              {detail === 'Orders' && run.evidence && (
+                <Source data={data} match={run.evidence.source} title="Open supporting document" />
+              )}
+              {detail === 'Contracts' && run.quote?.held && (
+                <button className="secondary" onClick={() => go('paths', mid)}>
+                  Review blocked quote <ArrowRight size={14} />
+                </button>
+              )}
               {detail === 'Continuity' ? (
                 <button className="primary" onClick={() => go('home', mid)}>
                   See supply routes <ArrowRight size={15} />

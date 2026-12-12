@@ -135,10 +135,17 @@ export function Bargain({ data, go, choose, setChoice, setActor, select, demo, v
             <p>
               {state === 'outage'
                 ? 'A second supplier cannot bypass a shared closure. Get a booking, transit reference, customs plan, ETA and final truck slot.'
-                : 'ProRotor’s last PO was ' +
-                  money(c.b.currency, c.b.price) +
-                  '. Verify spare capacity, revision, terms and delivery before trusting it as an alternative.'}
+                : c.b.quoteReview?.held
+                  ? c.b.quoteReview.reason + ' Fallback prices are hypothetical.'
+                  : 'ProRotor’s last PO was ' +
+                    money(c.b.currency, c.b.price) +
+                    '. Verify spare capacity, revision, terms and delivery before trusting it as an alternative.'}
             </p>
+            {c.b.quoteReview?.held && (
+              <button className="textbtn" onClick={() => go('paths', imp)}>
+                Review blocked quote <ArrowRight size={15} />
+              </button>
+            )}
             <button
               className="textbtn"
               onClick={() => {

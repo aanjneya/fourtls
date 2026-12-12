@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { ArrowRight, ArrowUpRight, Download, ChevronRight, Settings2, CheckCircle2 } from 'lucide-react'
-import { Badge, Mark, Title, Modal } from './UI'
+import { Source, Badge, Mark, Title, Modal } from './UI'
 import { fmt, pct, names, partName, dong, imp, money, short } from './logic.mjs'
 import { transition } from './paths.mjs'
 import { download } from './Evidence'
+import { askForTerms } from './quotes.mjs'
 export function Sourcing({ data, events, go, choose, select, view, write, setActor, remember }) {
-  const options = [...new Set(data.suppliers.flatMap((x) => x.parts.filter((p) => p.annual).map((p) => p.mid)))]
+  const options = [...new Set(data.suppliers.flatMap((x) => x.parts.map((p) => p.mid)))]
   const [mid, pick] = useState(options.includes(view) ? view : imp)
   const [params, change] = useState({ points: 10, cost: 0, hours: 0, rate: 0, monthly: 0, freight: null })
   const [editing, edit] = useState(false),
@@ -13,6 +14,53 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
   useEffect(() => remember(mid), [mid])
   const path = transition(data, events, mid, params)
   const { s, p, r, b, share, units, blocked, reason, port, flags, risk, lead, oneOff, ongoing, gross, net } = path
+  const [copy, setCopy] = useState(null)
+  const pickPart = (id) => {
+    pick(id)
+    setCopy(null)
+    change({ points: 10, cost: 0, hours: 0, rate: 0, monthly: 0, freight: null })
+  }
+  const selector = (
+    <select
+      className="routeSelect"
+      aria-label="Source part"
+      value={mid}
+      onChange={(e) => pickPart(e.target.value)}
+    >
+      {options.map((x) => (
+        <option key={x} value={x}>
+          {partName(x)}
+        </option>
+      ))}
+    </select>
+  )
+  if (!r)
+    return (
+      <>
+        <Title sub="Check supply before moving any orders.">Sourcing paths</Title>
+        <div className="panel section">
+          {selector}
+          <h2>{names[s.id]} is the only listed source</h2>
+          <p>No qualified comparison is available for this part. Keep the existing orders and check capacity.</p>
+          <div className="buttons wrap">
+            <button
+              className="primary"
+              onClick={() => {
+                select(s.id)
+                setActor('Buyer')
+                go('desk', 'quote-' + mid)
+              }}
+            >
+              Prepare quote request <ArrowRight size={15} />
+            </button>
+            <button className="secondary" onClick={() => go('home', mid)}>
+              See supply route
+            </button>
+          </div>
+        </div>
+      </>
+    )
+  const { quote, priceAtShare } = path
   const ccy = p.currency
   const update = (k, v) => change((o) => ({ ...o, [k]: v }))
   const offer = () => {
@@ -31,6 +79,8 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
       grossPriceDifference: blocked ? null : gross,
       retainedOpenUnits: p.qty + b.qty,
       approvalRequired: true,
+      quote,
+      priceAtShare,
     }
     download('Walter-path-' + mid + '.json', JSON.stringify(plan, null, 2))
   }
@@ -38,15 +88,19 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
     setActor('Buyer')
     choose(id, mid)
   }
+  const draft =
+    copy ??
+    (quote?.held
+      ? askForTerms(r, b, units)
+      : 'Hi ' +
+        r.person +
+        ', could you quote an additional ' +
+        fmt(units) +
+        ' ' +
+        partName(mid) +
+        ' units for the 2027 planning period? Please include weekly capacity, applicable revision, total cost delivered to Hamburg, lead time and an independent route. No award or order is authorized.')
   const request = async () => {
-    const draft =
-      'Hi ' +
-      r.person +
-      ', could you quote an additional ' +
-      fmt(units) +
-      ' ' +
-      partName(mid) +
-      ' units for the 2027 planning period? Please include weekly capacity, applicable revision, total cost delivered to Hamburg, lead time and an independent route. No award or order is authorized.'
+    if (!draft.trim()) return
     if (
       await write({
         type: 'change',
@@ -54,7 +108,8 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
         topic: 'quote-' + mid,
         mid,
         supplier: r.id,
-        text: draft,
+        text: draft.trim(),
+        reference: quote?.path,
         summary: 'Capacity & quote request',
       })
     ) {
@@ -82,28 +137,21 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
       </Title>
       <div className="pathPage panel section">
         <div className="between wrap">
-          <select
-            className="routeSelect"
-            aria-label="Source part"
-            value={mid}
-            onChange={(e) => {
-              pick(e.target.value)
-              change({ ...params, cost: 0, rate: 0, freight: null })
-            }}
-          >
-            {options.map((x) => (
-              <option key={x} value={x}>
-                {partName(x)}
-              </option>
-            ))}
-          </select>
+          {selector}
           <div className="seg mode">
             {[
               [0, 'Keep split'],
               [10, 'Move 10%'],
               [20, 'Move 20%'],
             ].map(([n, t]) => (
-              <button key={n} className={params.points === n ? 'active' : ''} onClick={() => update('points', n)}>
+              <button
+                key={n}
+                className={params.points === n ? 'active' : ''}
+                onClick={() => {
+                  setCopy(null)
+                  update('points', n)
+                }}
+              >
                 {t}
               </button>
             ))}
@@ -161,7 +209,7 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
                 {!params.points ? 'Existing plan' : blocked ? 'Check required' : 'Year one · estimate'}
               </span>
               <Badge tone={!params.points ? 'neutral' : risk === 'Moderate' ? '' : 'orange'}>
-                {!params.points ? 'Baseline' : risk + ' risk'}
+                {!params.points ? 'Baseline' : blocked ? 'On hold' : risk + ' risk'}
               </Badge>
             </div>
             <h2>
@@ -178,26 +226,64 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
                       ' units'
                     : 'Additional cost on ' + fmt(units) + ' units'}
             </p>
-            <div className="factRows">
-              <div>
-                <span>Lead time on moved volume</span>
-                <b>
-                  {params.points && !blocked
-                    ? lead === 0
-                      ? 'Same'
-                      : Math.abs(lead) + ' days ' + (lead > 0 ? 'faster' : 'slower')
-                    : '—'}
-                </b>
+            {quote?.held && (
+              <>
+                <div className="buttons wrap">
+                  <Source data={data} match={quote.path} title="2027 quote" />
+                  <Source data={data} match={quote.change} title="Engineering change" />
+                </div>
+                {quote.reviewed && (
+                  <div className="factRows">
+                    <div>
+                      <span>
+                        Rev {quote.quoted} · {pct(quote.currentShare, 0)} / {pct(quote.minimumShare, 0)}+
+                      </span>
+                      <b>
+                        {money(quote.currency, quote.currentPrice)} / {money(quote.currency, quote.tierPrice)}
+                      </b>
+                    </div>
+                    <div>
+                      <span>
+                        At {pct(b.share + share, 0)} · rev {quote.quoted}
+                      </span>
+                      <b>
+                        {quote.expired
+                          ? 'Expired'
+                          : priceAtShare == null
+                            ? 'No quoted tier'
+                            : money(quote.currency, priceAtShare)}
+                      </b>
+                    </div>
+                    <div>
+                      <span>New rev {quote.required} orders</span>
+                      <b>Needs a fresh quote</b>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+            {!quote?.held && (
+              <div className="factRows">
+                <div>
+                  <span>Lead time on moved volume</span>
+                  <b>
+                    {params.points && !blocked
+                      ? lead === 0
+                        ? 'Same'
+                        : Math.abs(lead) + ' days ' + (lead > 0 ? 'faster' : 'slower')
+                      : '—'}
+                  </b>
+                </div>
+                <div>
+                  <span>Switching overhead</span>
+                  <b>{params.points ? money(ccy, oneOff) : '—'}</b>
+                </div>
+                <div>
+                  <span>Admin time saved / year</span>
+                  <b>{params.points ? params.monthly * 12 - params.hours : 0} h</b>
+                </div>
               </div>
-              <div>
-                <span>Switching overhead</span>
-                <b>{params.points ? money(ccy, oneOff) : '—'}</b>
-              </div>
-              <div>
-                <span>Admin time saved / year</span>
-                <b>{params.points ? params.monthly * 12 - params.hours : 0} h</b>
-              </div>
-            </div>
+            )}
             <button className="textbtn" onClick={() => edit(true)}>
               <Settings2 size={15} /> Edit costs & assumptions
             </button>
@@ -238,11 +324,20 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
             </div>
             <div className="between wrap">
               <small>
-                {blocked ? 'No currency conversion or release.' : reason}{' '}
+                {quote?.held
+                  ? 'Keep existing orders. Both sources use Yantian.'
+                  : blocked
+                    ? 'No currency conversion or release.'
+                    : reason}{' '}
                 {oneOff === 0 && 'Setup costs default to zero.'}
               </small>
-              <button className="primary" onClick={() => (blocked ? edit(true) : show(true))}>
-                {blocked ? 'Review assumptions' : 'Review quote request'} <ArrowRight size={15} />
+              <button className="primary" onClick={() => (blocked && !quote?.held ? edit(true) : show(true))}>
+                {quote?.held
+                  ? 'Review correction request'
+                  : blocked
+                    ? 'Review assumptions'
+                    : 'Review quote request'}{' '}
+                <ArrowRight size={15} />
               </button>
             </div>
           </>
@@ -300,8 +395,15 @@ export function Sourcing({ data, events, go, choose, select, view, write, setAct
             Request a quote for {fmt(units)} additional units with written capacity, revision, landed cost, timing
             and an independent route.
           </p>
+          <textarea
+            aria-label="Quote request"
+            rows={7}
+            maxLength={1800}
+            value={draft}
+            onChange={(e) => setCopy(e.target.value)}
+          />
           <small>Local supplier view only. Nothing is emailed or purchased.</small>
-          <button className="primary" onClick={request}>
+          <button className="primary" disabled={!draft.trim()} onClick={request}>
             Pass to {names[r.id]} <ArrowRight size={15} />
           </button>
         </Modal>
