@@ -13,9 +13,11 @@ from fastapi.responses import FileResponse
 from sqlmodel import select
 
 from .. import system
+from ..agents.handoff import latest_watch, prepare
 from ..core.atlas import snapshot
 from ..core.config import get_settings
 from ..core.models import SourceVersion
+from ..core.intake import request_context
 from ..core.store import session
 from ..core.versions import vault
 
@@ -32,6 +34,25 @@ def response(data):
 def atlas():
     with system._lock:
         return response(snapshot())
+
+
+@router.post("/handoff")
+def handoff():
+    intake = request_context()
+    if not intake:
+        raise HTTPException(409, "No unique container in the logistics request.")
+    with system._lock:
+        plan = prepare(intake, latest_watch())
+        if not plan:
+            raise HTTPException(409, "Cannot verify a single order line and supplier confirmation for this reference.")
+        return response(plan)
+
+
+@router.get("/handoff")
+def current_handoff():
+    with system._lock:
+        watch = latest_watch()
+        return response(watch.get("plan") if watch.get("intake") else None)
 
 
 @router.get("/sources/{version_id}")

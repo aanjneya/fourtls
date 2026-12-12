@@ -30,6 +30,8 @@ class CustomerSetup:
     site: str = ""
     timezone: str = "UTC"
     currency: str = "EUR"
+    receiving_request: dict | None = None
+    interviews: dict | None = None
 
 
 def _setup_path() -> Path:
@@ -48,6 +50,8 @@ def _load(path: str) -> CustomerSetup:
     rules = tuple(sorted(rules, key=lambda r: float("inf") if r.below_eur is None else r.below_eur))
     autonomy = raw.get("autonomy", {})
     return CustomerSetup(
+        interviews=raw.get("interviews"),
+        receiving_request=raw.get("receiving_request"),
         demo_buyer=raw.get("demo_buyer", ""),
         customer=raw.get("customer", ""),
         site=raw.get("site", ""), timezone=raw.get("timezone", "UTC"), currency=raw.get("currency", "EUR"),

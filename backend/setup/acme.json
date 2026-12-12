@@ -1,5 +1,13 @@
 {
-  "product_name": "LineGuard",
+  "product_name": "Walter",
+  "receiving_request": {"author": "Raj Patel", "role": "Logistics Planner", "source": ".brain/ACME_INTERVIEWS.md", "text": "The container is NHSU4471921. Part IDs, shipment references and the planned versus revised ETAs are in SAP and my tracker, though I do not carry those numbers in my head between trucks.\nThe container had discharged, customs and terminal release had to be clear, and I needed a haulier with a truck plus an open plant slot. The terminal cut-off and the carrier's booking window matter first, then our receiving capacity. Those details sit in the carrier portal and terminal messages, which is exactly why I spend so much time hopping between screens.\nAfter booking I check the collection reference, truck ETA, plant slot and that receiving knows what is arriving. They still need the paperwork and the physical count when it reaches the dock. Receiving books the paper. If the paper is wrong, the stock is wrong until the next count.\nThe handoff breaks when my container reference never becomes a part and order reference for receiving. They get a truck at the gate and I get asked afterwards whether it was urgent. Coffee machine at gate 3 is broken again, which is less critical but feels comparable."},
+  "interviews": {
+    "Felix Brunner": "A late board confirmation is the usual time sink.",
+    "Raj Patel": "The handoff breaks when my container reference never becomes a part and order reference for receiving.",
+    "Clara Weiss": "For the record, a claim stalls when we cannot connect the failed part to a specific lot, drawing revision and inspection result.",
+    "Nils Berger": "For order status, SAP is the source, specifically the PO and GR extracts.",
+    "Dr. Maren Vogt": "a pilot earns its keep if one buyer sees teh risk early and gets a clear recommended action."
+  },
   "customer": "Acme Corporation GmbH",
   "source": "PP-07 Approval Policy v3.2 + Acme stakeholder interviews (11 Dec 2026)",
   "demo_buyer": "Felix Brunner",

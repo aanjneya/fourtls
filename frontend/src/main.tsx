@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Box, BriefcaseBusiness, CloudUpload, Database, RefreshCw, Search, Upload } from 'lucide-react'
+import { Play, Box, BriefcaseBusiness, CloudUpload, Database, RefreshCw, Search, Upload } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { Overview } from './Overview'
@@ -8,12 +8,18 @@ import { api, active, type Atlas, type OpenItem } from './data'
 import { Cases, DataHub, Drawer, readDrop } from './Workspace'
 import './styles.css'
 import './workspace.css'
+import './walter.css'
+import { Mark } from './Handoff'
+import { Demo } from './Demo'
+import type { Handoff } from '../../API_CONTRACT'
 const tabs = [
   { name: 'Overview', Icon: Box },
   { name: 'Recovery', Icon: BriefcaseBusiness },
   { name: 'Data hub', Icon: Database },
 ]
+const embedded = new URLSearchParams(location.search).has('guided') && window.top !== window
 function App() {
+  const [demo, setDemo] = useState(() => new URLSearchParams(location.search).get('demo') === '1')
   const [data, setData] = useState<Atlas>(),
     [error, setError] = useState(''),
     [page, setPage] = useState(0),
@@ -26,7 +32,12 @@ function App() {
     depth = useRef(0)
   async function reload() {
     try {
-      setData(await api<Atlas>('atlas'))
+      const atlas = await api<Atlas>('atlas')
+      setData(atlas)
+      if (atlas.counts.shipments) {
+        const handoff = await api<Handoff>('atlas/handoff', { method: 'POST' }).catch(() => null)
+        setData((current) => (current === atlas ? { ...atlas, handoff } : current))
+      }
       setError('')
     } catch (e) {
       version.current = ''
@@ -50,6 +61,7 @@ function App() {
       }
     }
     void poll()
+    if (embedded) return
     const id = setInterval(poll, 5000)
     return () => clearInterval(id)
   }, [])
@@ -61,6 +73,7 @@ function App() {
   const back = () => setStack((s) => s.slice(0, -1))
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
+      if (demo) return
       if (e.key === 'Escape') close()
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -69,7 +82,7 @@ function App() {
     }
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
-  }, [])
+  }, [demo])
   const pageTo = (i: number) => {
     setPage(i)
     close()
@@ -79,7 +92,7 @@ function App() {
     return (
       <main className="loading">
         <RefreshCw className="spin" />
-        {error || 'Connecting to LineGuard…'}
+        {error || 'Connecting to Walter…'}
         {error && (
           <button className="primary" onClick={() => void reload()}>
             Retry
@@ -120,14 +133,17 @@ function App() {
       <header>
         <div className="bar">
           <button className="brand" onClick={() => pageTo(0)}>
-            <svg width="35" height="33" viewBox="0 0 38 34" fill="currentColor">
-              <path d="M1 22 13 2h8L9 22zM10 31 27 2h8L18 31zm13 0 10-17 4 7-6 10z" />
-            </svg>
+            <Mark />
             {data.brand}
           </button>
           <nav>
             {tabs.map(({ name, Icon }, i) => (
-              <button className={page === i ? 'active' : ''} key={name} onClick={() => pageTo(i)}>
+              <button
+                className={page === i ? 'active' : ''}
+                key={name}
+                data-page={i}
+                onClick={() => pageTo(i)}
+              >
                 <Icon size={16} />
                 {name}
                 {i === 1 && <span className="count">{active(data).length}</span>}
@@ -143,7 +159,11 @@ function App() {
             >
               <Search size={19} />
             </button>
+            <button hidden={embedded} className="playDemo" onClick={() => setDemo(true)}>
+              <Play size={14} fill="currentColor" /> Play demo
+            </button>
             <button
+              aria-label="Import data"
               className="primary upload"
               onClick={() => {
                 setFiles([])
@@ -151,7 +171,7 @@ function App() {
               }}
             >
               <Upload size={15} />
-              Import data
+              <span>Import data</span>
             </button>
             <div className="avatar" title={data.buyer}>
               {data.buyer
@@ -185,6 +205,18 @@ function App() {
           </span>
         </footer>
       </main>
+      {demo && (
+        <Demo
+          data={data}
+          exit={(item?: OpenItem) => {
+            setDemo(false)
+            const url = new URL(location.href)
+            url.searchParams.delete('demo')
+            history.replaceState(null, '', url)
+            if (item) open(item)
+          }}
+        />
+      )}
       {stack.length > 0 && (
         <Drawer
           key={stack.length + JSON.stringify(stack.at(-1))}

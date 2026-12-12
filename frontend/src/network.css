@@ -1,0 +1,352 @@
+.viewport:has(.routeView) {
+  background: #f1f6f3;
+  container-type: inline-size;
+}
+.routeView {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding-top: 68px;
+}
+.networkModes,
+.backMap {
+  position: absolute;
+  top: 21px;
+  right: 75px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.networkModes button,
+.backMap {
+  background: #fff;
+  border: 1px solid #d5e0dc;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.mapArea {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, transparent 99%, #d1e1dc66 99%) center/52px 52px,
+    linear-gradient(0deg, transparent 99%, #d1e1dc66 99%) center/52px 52px;
+  box-shadow: inset 0 1px #dae4df;
+}
+.cartography,
+.mapNode,
+.mapNode > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cartography {
+  animation: mapIn 1.05s ease-out both;
+}
+.flight,
+.mapNode {
+  --accent: #007966;
+  transition: opacity 0.28s;
+}
+.flight.urgent,
+.mapNode.urgent {
+  --accent: #bc4026;
+}
+.flight path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.55;
+  vector-effect: non-scaling-stroke;
+}
+.flight .routeLine {
+  opacity: 0.55;
+}
+.flight .traveler {
+  stroke-dasharray: 1 450;
+  stroke-linecap: round;
+  stroke-width: 3.6;
+  animation: travel 5.2s linear infinite;
+}
+.flight ellipse {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+.mapNode {
+  animation: popMap 0.45s backwards;
+}
+.mapNode line {
+  stroke: var(--accent);
+  opacity: 0.73;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+.mapNode button,
+.plantPoint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: auto;
+  z-index: 1;
+}
+.mapNode button {
+  display: block;
+  text-align: left;
+  background: #fffffff5;
+  padding: 7px 10px;
+  border: 1px solid #c9d6d1;
+  border-radius: 9px;
+  box-shadow:
+    0 3px 8px #0639290a,
+    0 6px 12px -8px #1c594a24;
+  line-height: 1.2;
+}
+.mapNode button:hover,
+.mapNode button:focus-visible {
+  border-color: var(--accent);
+  z-index: 3;
+  box-shadow: 0 5px 17px #1449321c;
+}
+.mapNode b,
+.mapNode small {
+  display: block;
+}
+.mapNode b {
+  font-size: 12px;
+  font-weight: 595;
+}
+.mapNode small {
+  font-size: 10.5px;
+  margin-top: 3px;
+}
+.mapNode.urgent button {
+  border-color: #e4b7a8;
+}
+.mapNode.urgent b {
+  color: #ab3921;
+}
+.plantPoint {
+  background: #123d35;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 0 0 7px #007b6121;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.plantPoint span {
+  color: #14322e;
+  position: absolute;
+  top: 38px;
+  letter-spacing: -0.03em;
+  font-size: 13px;
+  font-weight: 660;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 7px #fff;
+}
+.plantPoint:hover {
+  color: #92f2cf;
+}
+.teamStrip {
+  background: #ffffffeb;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 2cqw, 26px);
+  padding: 13px 10px;
+}
+.teamStrip > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.teamStrip button {
+  font-size: 12px;
+  gap: 7px;
+}
+.monogram,
+.teamStrip .moreTeam {
+  font-size: 11px;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #dfefeb;
+  color: #216154;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-weight: 630;
+  letter-spacing: -0.035em;
+}
+.teamStrip button:nth-of-type(even) .monogram,
+.listing .monogram.company {
+  color: #3a5368;
+  background: #e6edf2;
+}
+.teamStrip .moreTeam {
+  border: 1px solid #d7e1dc;
+  color: var(--muted);
+  background: #fff;
+}
+.teamStrip button:hover .monogram,
+.teamStrip .moreTeam:hover {
+  box-shadow: 0 0 0 3px #00796121;
+}
+.directorySearch {
+  width: 100%;
+}
+.profileHero,
+.profileLocation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.profileHero .monogram {
+  width: 62px;
+  height: 62px;
+  font-size: 23px;
+}
+.drawerBody .profileHero h2 {
+  margin: 0;
+}
+.drawerBody .profileHero p {
+  margin: 4px 0 0;
+}
+.profileLocation,
+.profileEmail {
+  color: #526a64;
+  font-size: 13px;
+  gap: 6px;
+  margin: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+.profileEmail {
+  margin-top: 7px;
+}
+.profileQuote {
+  background: #eff6f2;
+  border-radius: 10px;
+  padding: 17px;
+  font-size: 16px;
+  font-weight: 530;
+  letter-spacing: -0.025em;
+  line-height: 1.48;
+  margin: 18px 0;
+}
+.profileQuote small {
+  display: block;
+  font-weight: 420;
+  letter-spacing: 0;
+  margin-top: 9px;
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: -451;
+  }
+}
+@keyframes mapIn {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes popMap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container (max-width:780px) {
+  .mapNode button {
+    padding: 6px;
+  }
+  .mapNode b {
+    font-size: 10.5px;
+  }
+  .mapNode small {
+    font-size: 9px;
+  }
+  .teamStrip button span + span {
+    display: none;
+  }
+}
+@container (max-width:610px) {
+  .networkModes button span {
+    display: none;
+  }
+  .networkModes {
+    right: 62px;
+    gap: 4px;
+  }
+  .networkModes button {
+    min-width: 30px;
+    padding: 0 5px;
+  }
+  .mapNode b {
+    font-size: 10px;
+    overflow-wrap: normal;
+    white-space: normal;
+  }
+  .mapNode button {
+    padding: 4px 6px;
+    max-width: 23%;
+    text-align: center;
+  }
+  .mapNode small {
+    display: none;
+  }
+  .plantPoint span {
+    font-size: 10px;
+  }
+  .plantPoint {
+    height: 24px;
+    width: 24px;
+  }
+  .routeView {
+    padding-top: 62px;
+  }
+  .teamStrip {
+    padding: 9px 5px;
+  }
+}
+@media (max-width: 740px) {
+  .networkModes {
+    top: 13px;
+    right: 45px;
+  }
+  .backMap {
+    top: 56px;
+    left: 8px;
+    right: auto;
+    min-height: 24px;
+    font-size: 10px;
+  }
+}
+@container (max-width:414px) {
+  .networkModes {
+    top: auto;
+    bottom: 55px;
+    left: 10px;
+    right: auto;
+  }
+  .mapNode b {
+    font-size: 9px;
+  }
+  .teamStrip {
+    gap: 8px;
+  }
+}

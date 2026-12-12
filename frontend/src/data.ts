@@ -1,7 +1,8 @@
 import type { Assembly, AssemblyPart, Atlas, Issue, SourceVersion } from '../../API_CONTRACT'
 export type { Assembly, AssemblyPart, Atlas, Issue, SourceVersion }
 export type OpenItem =
-  { kind: 'part' | 'case' | 'source' | 'order'; id: string } | { kind: 'import' | 'search' }
+  | { kind: 'part' | 'case' | 'vendor' | 'person' | 'source' | 'order'; id: string }
+  | { kind: 'import' | 'search' | 'handoff' | 'directory' }
 export type Open = (v: OpenItem) => void
 export const partView = (p: AssemblyPart): OpenItem => ({ kind: 'part', id: p.id })
 export const caseView = (i: Issue): OpenItem => ({ kind: 'case', id: String(i.id) })

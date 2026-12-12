@@ -12,7 +12,7 @@
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #9bb2dd;
+  stroke: #87aba2;
   stroke-width: 1.35px;
 }
 .network > svg path {
@@ -36,14 +36,14 @@
   text-overflow: ellipsis;
   border-radius: 7px;
   background: white;
-  border: 1px solid #d9e3f0;
+  border: 1px solid #d3dfdc;
   padding: 6px;
   box-shadow: 0 1px 3px #1f428810;
 }
 .network button:hover,
 .network .chosen {
   color: var(--blue);
-  border-color: #729bff;
+  border-color: #53958a;
 }
 .network button.hot {
   color: #99460c;
@@ -55,7 +55,7 @@
   justify-items: center;
   gap: 6px;
   color: white;
-  background: #2c59d8;
+  background: #006359;
   padding: 14px 0;
 }
 .network small {
@@ -126,7 +126,7 @@
   justify-content: flex-start;
   gap: 15px;
   min-width: 0;
-  border-bottom: 1px solid #e8edf4;
+  border-bottom: 1px solid #e4ecea;
   padding: 15px 23px;
   font-size: 13px;
 }
@@ -242,7 +242,7 @@ dialog::backdrop {
 .drawerBody p {
   margin: 8px 0 15px;
   line-height: 1.65;
-  color: #506078;
+  color: #465b56;
   font-size: 13.5px;
 }
 .drawerBody p.mono {
@@ -262,12 +262,12 @@ dialog::backdrop {
   min-height: 40px;
 }
 .drawerBody .listing:hover {
-  background: #f9fbfe;
+  background: #f7fbfa;
 }
 .drawerBody pre {
   white-space: pre-wrap;
   overflow: auto;
-  background: #f4f7fb;
+  background: #f4f7f6;
   padding: 14px;
   max-height: 286px;
   font: 12px/1.7 var(--mono);
@@ -311,13 +311,13 @@ dialog::backdrop {
 .decision {
   margin: 18px 0;
   padding: 18px 19px;
-  background: linear-gradient(145deg, #f6f9ff, #eef4ff);
-  border: 1px solid #d8e4fd;
+  background: linear-gradient(145deg, #f4f9f7, #e5f1ee);
+  border: 1px solid #c6dfd9;
   border-radius: 12px;
 }
 .decision .eyebrow,
 .decision button {
-  color: #204ed0;
+  color: #006d61;
 }
 .decision .row {
   font-size: 13px;
@@ -331,7 +331,7 @@ dialog::backdrop {
 }
 .decision .result {
   margin: 15px 0 8px;
-  border-top: 1px solid #dbe3f4;
+  border-top: 1px solid #d4e3df;
   padding-top: 12px;
 }
 .result strong {
@@ -355,13 +355,13 @@ textarea {
   line-height: 1.6;
   resize: vertical;
   border-radius: 9px;
-  border: 1px solid #d2dfef;
+  border: 1px solid #d1dedb;
   padding: 11px 14px;
   margin: 4px 0 8px;
 }
 .dropArea {
-  border: 1.5px dashed #85a4ea;
-  background: #f3f7ff;
+  border: 1.5px dashed #649d94;
+  background: #f0f7f4;
   color: var(--blue);
   border-radius: 12px;
   padding: 36px 10px;
@@ -372,7 +372,7 @@ textarea {
   gap: 12px;
 }
 .dropArea:hover {
-  background: #ecf2ff;
+  background: #e1efeb;
 }
 .submit {
   margin: 18px 0;

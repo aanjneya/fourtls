@@ -645,6 +645,7 @@ export interface SupplierLinkRespondRequest {
  */
 export const API_ROUTES = {
   ATLAS: '/api/atlas',
+  HANDOFF: '/api/atlas/handoff', // POST prepare + monitor, GET current watch
   IMPORT: '/api/atlas/import',
   SOURCE: '/api/atlas/sources/:id',
   HEALTH: '/api/health', // GET -> HealthCheckResponse
@@ -693,12 +694,12 @@ export interface SourceVersion {
 }
 export interface AssemblyPart {
   id: string; name: string; category: string; rev: string; source: string;
-  suppliers: {id:string; name:string; share:number|null; days:number|null; source:string; note:string}[];
+  suppliers: {id:string; name:string; share:number|null; days:number|null; source:string; note:string; notice:PriceNotice|null}[];
   lots: {batch:string; quantity:number|null; as_of:string; source:string}[];
-  orders: {number:string; line:number|null; supplier:string; quantity:number|null; date:string|null; status:string;
-    source:string; confirmations: {quantity:number|null; date:string|null; source:string}[];
-    receipts: {quantity:number|null; date:string|null; source:string}[]}[];
-  inbound: {id:string; supplier:string; eta:string|null; status:string; source:string; orders:string[]}[];
+  orders: {number:string; supplier_id:string; buyer:string; unit_price:number|null; currency:string; order_date:string|null; line:number|null; supplier:string; quantity:number|null; date:string|null; status:string;
+    source:string; confirmations: {id:string; supplier_id:string; note:string; quantity:number|null; date:string|null; source:string}[];
+    receipts: {id:string; supplier_id:string; quantity:number|null; date:string|null; source:string}[]}[];
+  inbound: {id:string; origin:string; reference:string; mode:string; note:string; supplier_id:string; supplier:string; eta:string|null; status:string; source:string; orders:string[]}[];
 }
 export interface Assembly {
   id:string; name:string; plan:number|null; source:string;
@@ -707,6 +708,8 @@ export interface Assembly {
     parts:{part:string;on_hand:number;daily_demand:number;days_of_cover:number}[]}});
 }
 export interface Atlas {
+  handoff?:Handoff|null;
+  employees:Employee[]; vendors:SupplierProfile[]; locations:Location[];
   customer:string; site:string; buyer:string; brand:string; offline:boolean;
   products:Assembly[]; parts:AssemblyPart[]; sources:SourceVersion[]; issues:Issue[];
   conflicts:{entity_id:string;field:string;value_a:string;value_b:string;source_a:string;source_b:string}[];
@@ -716,4 +719,31 @@ export interface Atlas {
 export interface ImportReport {
   added:number; changed:number; skipped:number; status:'completed'|'partial'|'unchanged';
   run_id?:string; review:string[]; failures?:ActionRun['failures'];
+}
+export interface PriceNotice {
+  previous:number; price:number; currency:string; from:string; source:string;
+}
+export interface DockPass {
+  part:string; name:string; shipment:string; reference:string; supplier:string; mode:string;
+  owner:string; order:string; line:number; alias:string; eta:string|null; slot:string;
+  observations:{status:string;source:string;note:string}[];
+  confirmation:string; ordered:number; confirmed:number; posted:number; remaining:number;
+  need:number; stock:number; gap:number; due:string|null;
+  evidence:string[]; action:string; missing_tracker:boolean;
+}
+export interface Handoff {
+  intake:{author:string; role:string; source:string; text:string; engine:string; checks:string[]; reference:string};
+  as_of:string; products:number; focus:DockPass;
+  priority:DockPass|null; late:string|null;
+  precedent:{order:string; line:number; quantity:number; steps:{date:string; id:string; quantity:number; remaining:number; source:string}[]}|null;
+}
+export interface Employee {
+  name:string; department:string; role:string; site:string; email:string; source:string; quote?:string|null;
+}
+export interface SupplierProfile {
+  id:string; name:string; legal:string; category:string; city:string; country:string; qualification:string;
+  terms:string; incoterm:string; contact:string; email:string; source:string;
+}
+export interface Location {
+  id:string; name:string; lat:number; lon:number; source:string
 }

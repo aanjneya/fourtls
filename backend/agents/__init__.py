@@ -1,5 +1,5 @@
 """All agents. Importing this package registers every agent class in base.REGISTRY."""
-from . import chaser, ingest, reconciler, risk, planner, watcher  # noqa: F401
+from . import chaser, ingest, reconciler, risk, planner, watcher, handoff  # noqa: F401
 from .base import REGISTRY, Agent, register  # noqa: F401
 
 from .planner_delivery import PlanningReplyIngest

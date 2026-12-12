@@ -17,6 +17,8 @@
 
 ## Done
 
+- [x] @shaurya Walter guided walkthrough, animated assembly warnings, supplier and employee profiles, on-device intake, receiving agent and tests (frontend/, backend/, scripts/, API_CONTRACT.ts)
+
 - [x] @shaurya Assembly explorer, versioned file drops and evidence links (frontend/, backend/app/atlas.py, backend/core/atlas.py, API_CONTRACT.ts)
 
 - [x] `@aanjneya` Initialize 4-person hackathon repo, `second-brain` skill, `AGENTS.md`, and symlinks

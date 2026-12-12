@@ -1,11 +1,17 @@
-# LineGuard launch film
+# Walter launch film
 
-**Opening, 0–10s** Show the pump coming apart. “A pump can pass every test and still miss its truck. This time, the missing part is the box.”
+Open [Play demo](http://127.0.0.1:5177/?demo=1) after starting `./scripts/walter.sh`. The top bar also has a Play demo button. Allow about 106 seconds. Use Space to pause, arrows to change scene, Escape to return. The walkthrough uses an isolated view of the same running app. It opens records and moves the simulation. It never clicks send, purchase, download, or review.
 
-**Proof, 10–30s** Switch to the supply network and isolate the carton supplier. Open the ECP-48 recovery plan. Show what the buyer told us about checking a supplier PDF against the actual order item. Click through to the confirmation, then point to the absence of a posted receipt.
+## The customer's question
 
-**Decision, 30–50s** Model the number of usable cartons needed across all three products. Keep the scenario label visible. Show the buyer's draft for the named shipment. Explain why checking a delivery first can avoid a duplicate rush order.
+Raj Patel, Logistics Planner, said “The handoff breaks when my container reference never becomes a part and order reference for receiving.” See [Raj’s interview](ACME_INTERVIEWS.md#raj-patel-1). The reference comes from his earlier reply. The names and quotes belong to the hackathon sandbox.
 
-**Update, 50–65s** If a genuine new export is available, import it, show the effect and open the new evidence. If it is unavailable, show the actual conflict between ERP and the logistics spreadsheet. Keep rehearsal corrections out of the submission.
+## What to watch
 
-**Close, 65–75s** “LineGuard gives factory buyers one place to verify what will actually arrive.” Proposed business model is a per-plant subscription for manufacturers whose supplier promises, inventory and receipts live in different systems. Show the brand and end on the assembly.
+1. **Find the truck.** Walter reads Raj’s words, matches the reference to the shipment export and spreadsheet, and preserves their disagreement. The supplier PDF identifies the rotor by a different code. The receipt is still missing.
+2. **Protect this week.** The exploded ECP-48 view marks risk by part. Check planned demand across the three products before ordering anything. The box is the limiting part. Close the gap in the scenario to see what the minimum usable delivery would change.
+3. **Give receiving a job.** View the missing truck and the two checklists. New postings reconcile order balances. A stock snapshot changes the forecast. Watch the separate historical split delivery to see why those checks are independent.
+4. **Give Felix a decision.** The buyer profile links the changed confirmation, both dates, the supplier record and a draft. Felix explicitly wants control over what the supplier receives.
+5. **Who pays.** Procurement teams at manufacturers would subscribe per plant for earlier shortage warnings and fewer duplicate rush orders. The pilot has no paid conversion or savings claim.
+
+The demonstration depends on the loaded Acme evidence. Changing the data can change the story. The pilot runs on the team’s machine. Keep customer material and recordings inside the team.

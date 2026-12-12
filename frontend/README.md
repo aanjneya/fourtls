@@ -1,10 +1,10 @@
-# LineGuard
+# Walter
 
-LineGuard helps a buyer answer three questions. Which material limits the next production week? Which delivery could cover it? Has receiving posted the goods?
+Walter helps a buyer answer three questions. Which material limits the next production week? Which delivery could cover it? Has receiving posted the goods?
 
 ## Run the private pilot
 
-From the repository root, run `./scripts/lineguard.sh`. Open **http://127.0.0.1:5177**. The first run installs the Python and npm dependencies, starts the API on loopback port 8017, and indexes the local folder. Allow extra time for scan transcription on macOS. Use Node 22.12+ and Python 3.12+ or uv. No model or supplier credentials are required.
+From the repository root, run `./scripts/walter.sh`. Open **http://127.0.0.1:5177**. The first run installs the Python and npm dependencies, starts the API on loopback port 8017, and indexes the local folder. Allow extra time for scan transcription on macOS. Use Node 22.12+ and Python 3.12+ or uv. No model or supplier credentials are required.
 
 The local runner uses `MOCK_MODE=true`, `CHASER_SEND=false` and an isolated SQLite file at `backend/data/workspace.db`. These switches disable cloud language models, mail and portal requests. Data, classification rules, reconciliation, projections and source history run locally. Draft edits stay in this browser. The app has no user authentication. Keep it on loopback and keep all Acme files, screenshots and video inside the team.
 
@@ -40,9 +40,21 @@ The five workday scenario divides each part's book stock by demand summed over a
 - [Rahm and Bernstein on schema matching](https://pubs.dbs.uni-leipzig.de/files/research/publications/2001-1/pdf/VLDBJ-Dec2001.pdf) informed the use of names, schema structure and value checks. A normalized header fingerprint reuses a known map while binding to the new spelling.
 - [W3C PROV](https://www.w3.org/TR/prov-primer/) separates a source version from the activity that processed it. Here the content digest, agent run ID, source path and field history support that distinction. This implementation does not claim PROV conformance.
 - [Palantir's object and link model](https://www.palantir.com/docs/foundry/object-backend/overview/index.html) and [SAP IBP case management](https://help.sap.com/docs/SAP_INTEGRATED_BUSINESS_PLANNING/6b0a6820ebf94ff4a15d68af6db7745b/8bf2e3546f42ee05e10000000a4450e5.html?locale=en-US&state=PRODUCTION&version=2605) informed the move from relationships to a concrete recovery action.
-- [Shneiderman's visual information seeking model](https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf) informed the overview, product filters and evidence drawer. [IBM's illustration guidance](https://www.ibm.com/design/language/illustration/tips-and-techniques/) and [WCAG 2.2](https://www.w3.org/TR/wcag/) informed the restrained blue and amber palette, text labels alongside status colors and reduced motion.
+- [Shneiderman's visual information seeking model](https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf) informed the overview, product filters and evidence drawer. [IBM's illustration guidance](https://www.ibm.com/design/language/illustration/tips-and-techniques/) and [WCAG 2.2](https://www.w3.org/TR/wcag/) informed the graphite and teal palette with amber and red warnings, text labels alongside status colors and reduced motion.
 - [Three.js metallic and roughness materials](https://threejs.org/docs/pages/MeshStandardMaterial.html) give machined metal, copper, plastic and rubber different responses to the same light. Geometry is generated locally. No remote model or image assets are needed.
 
 ## Verify
 
 From the root after setup, use `backend/.venv/bin/python -m pytest -q -rs backend/tests`, `npm --prefix frontend run test:ui` and `./scripts/verify.sh`. Browser tests use local Chrome, a disposable database and ports 5178 and 8019. The stock correction in the browser test is synthetic. It never writes to the customer's files or to the demo database.
+
+## Guided playback and receiving
+
+The [one-click walkthrough](http://127.0.0.1:5177/?demo=1) follows two customer interviews. The production components run in a same-origin frame with a guided cursor. Playback highlights, scrolls and activates a small allowlist of navigation and simulation controls. The receipt watcher is real. Only manual review downloads the receiving checklist. The review flag is stored locally against the exact plan so a change requires a fresh review.
+
+**Supply network** shows indicative connections from shipping origins to the plant. The dots use Acme port and site coordinates over [Natural Earth land outlines](https://github.com/topojson/world-atlas). Paths are schematic. They do not measure vehicle position, mileage or actual routing. Select a supplier for terms, contact, parts and buyers, or an employee for their interview and linked order lines. **Directory** includes all named staff and all suppliers, including those outside the selected assembly. Named procurement assignments come from purchase orders. Vacant positions are excluded.
+
+The Acme setup contains an excerpt from [the team's interviews](../.brain/ACME_INTERVIEWS.md). On supported Macs, [Apple Foundation Models](https://developer.apple.com/documentation/FoundationModels/generating-content-and-performing-tasks-with-foundation-models) reads the excerpt with a constrained output schema. Local extraction checks the ID against the text. An ambiguous ID blocks the handoff. Machines without the model use the local matching rules. The receiving view displays the engine and source note. No customer data leaves the pilot to perform this extraction.
+
+Opening the workspace requests `POST /api/atlas/handoff`. The Receiving agent keeps the latest matching plan in the local trace and rechecks on `truth.updated`. `GET /api/atlas/handoff` returns the last watch. The plan requires an unambiguous CSV shipment, order item, supplier and quantity-matched confirmation. It checks both the inbound ETA and supplier date against the shortage date, then replays a previous split delivery for the same supplier and material when available. It supports the configured interview and one active receiving plan per workspace. It does not book transport, release quality holds, post a receipt or contact a supplier.
+
+The distinction between movement, receipt and acceptance follows [GS1 EPCIS guidance](https://ref.gs1.org/guidelines/epcis-cbv/2.0.0/). [SAP scenario analysis](https://help.sap.com/docs/SAP_INTEGRATED_BUSINESS_PLANNING/819ab3bf1b26452381944db750013621/0f943dc67b324bd8a58466c28afe902f.html) and [Lio supplier management](https://www.lio.ai/product/supplier-relationship-management) informed the stock simulation and supplier review.

@@ -4,34 +4,37 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Focus, Layers, Minus, Plus, Rotate3D, Tags } from 'lucide-react'
 import { pump } from './pump'
-import type { AssemblyPart } from '../../API_CONTRACT'
+import { TriangleAlert } from 'lucide-react'
+import { signal, type Signal } from './signals'
+import { Carton } from './Carton'
+import type { AssemblyPart, Atlas } from '../../API_CONTRACT'
 
 const pins = [
   {
     key: 'housing',
     title: 'Pump housing',
     match: /pump housing/i,
-    x: 16,
+    x: 17,
     y: 24,
     idx: 0,
     p: [-0.21, 0.73, 0.6],
   },
-  { key: 'impeller', title: 'Impeller', match: /impeller/i, x: 37, y: 82, idx: 2, p: [-0.13, -0.65, 0.53] },
+  { key: 'impeller', title: 'Impeller', match: /impeller/i, x: 30, y: 80, idx: 2, p: [-0.13, -0.65, 0.53] },
   {
     key: 'rotor',
     title: 'Rotor assembly',
     match: /rotor assembly/i,
-    x: 54,
-    y: 17,
-    idx: 4,
-    p: [0, 0.72, 0.88],
+    x: 50,
+    y: 19,
+    idx: 3,
+    p: [0, 0.31, 0.26],
   },
   {
     key: 'board',
     title: 'Control board',
     match: /control board/i,
-    x: 74,
-    y: 77,
+    x: 59,
+    y: 79,
     idx: 5,
     p: [-0.04, -0.56, 0.66],
   },
@@ -39,7 +42,7 @@ const pins = [
 ]
 function scene(host: HTMLDivElement, onPick: (key: string) => void) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65))
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.98
   renderer.shadowMap.enabled = true
@@ -57,7 +60,8 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
   const key = new T.DirectionalLight('#fff8eb', 2.45)
   key.position.set(-5, 9, 3)
   key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.mapSize.set(1024, 1024)
+  renderer.shadowMap.autoUpdate = false
   Object.assign(key.shadow.camera, { left: -5, right: 5, bottom: -5, top: 5, near: 1, far: 22 })
   key.shadow.normalBias = 0.008
   key.shadow.bias = -0.00015
@@ -77,53 +81,99 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enablePan = false
   controls.enableZoom = false
-  controls.rotateSpeed = 0.55
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  controls.rotateSpeed = 0.48
+  controls.enableDamping = !reduce
+  controls.dampingFactor = 0.105
+  const rings = host.querySelectorAll<SVGCircleElement>('.pinRing')
   const lines = host.querySelectorAll<SVGPathElement>('path.leader')
   const dots = host.querySelectorAll<SVGCircleElement>('.pin')
-  const tags = host.querySelectorAll<HTMLButtonElement>('.tag')
+  const tags = host.querySelectorAll<HTMLButtonElement>('.tag.mechanical')
   let w = 0,
     h = 0,
-    expanded = 1,
+    expanded = reduce ? 1 : 0,
     frame = 0
+  let queued = 0,
+    targetZoom = 1,
+    intro = !reduce,
+    previous = 0
+  const screenPoint = new T.Vector3()
   function render() {
     renderer.render(scene, camera)
     pins.slice(0, 4).forEach(({ idx, p, x, y }, i) => {
-      const v = parts[idx].g.localToWorld(new T.Vector3(...p)).project(camera)
+      const v = parts[idx].g.localToWorld(screenPoint.set(p[0], p[1], p[2])).project(camera)
       const u = ((v.x + 1) * w) / 2,
         t = ((1 - v.y) * h) / 2
-      const endX = (x * w) / 100,
-        endY = (y * h) / 100
-      const bend = endY + (t - endY) * 0.38
+      const compact = w < 550
+      // Move the card and its leader in the same frame as the mesh. Keep labels in separate lanes.
+      const offsetX = T.MathUtils.clamp((u / w - [0.26, 0.39, 0.49, 0.7][i]) * 0.28, -0.04, 0.04)
+      const offsetY = T.MathUtils.clamp((t / h - [0.52, 0.68, 0.46, 0.54][i]) * 0.12, -0.025, 0.025)
+      const endX =
+          (compact
+            ? [0.23, 0.17, 0.72, 0.49][i] + offsetX * 0.22
+            : x / 100 + offsetX * (w < 730 ? 0.45 : 1)) * w,
+        endY = ((compact ? (i % 2 === 0 ? 0.235 : 0.76) : y / 100) + offsetY) * h
+      const bend = endY + (t - endY) * 0.41
       lines[i].setAttribute('d', `M${u},${t} L${endX},${bend} V${endY}`)
       dots[i].setAttribute('cx', String(u))
       dots[i].setAttribute('cy', String(t))
-      tags[i].style.left = x + '%'
-      tags[i].style.top = y + '%'
+      rings[i].setAttribute('cx', String(u))
+      rings[i].setAttribute('cy', String(t))
+      // Retain subpixel motion during orbit. Settle on the device pixel grid at rest.
+      const moving = frame !== 0 || queued !== 0
+      const tx = moving ? endX : Math.round(endX)
+      const ty = moving ? endY : Math.round(endY)
+      tags[i].style.transform = `translate3d(${tx}px,${ty}px,0) translate(-50%,-50%)`
     })
   }
+  function schedule() {
+    if (!queued) queued = requestAnimationFrame(tick)
+  }
+  function tick(time: number) {
+    const dt = Math.min(60, Math.max(1, time - previous))
+    previous = time
+    controls.dampingFactor = 1 - Math.exp(-dt / 115)
+    const drifting = controls.update()
+    const delta = targetZoom - camera.zoom
+    if (delta) {
+      camera.zoom =
+        reduce || Math.abs(delta) < 0.0008 ? targetZoom : camera.zoom + delta * (1 - Math.exp(-dt / 85))
+      camera.updateProjectionMatrix()
+    }
+    queued = 0
+    if (drifting || camera.zoom !== targetZoom) schedule()
+    if (!frame) render()
+  }
   function home() {
+    intro = false
     camera.position.set(-8, 5.3, 12.6)
-    camera.zoom = 1
+    targetZoom = camera.zoom = 1
     controls.target.set(-0.14, 0, 0)
     controls.update()
     camera.updateProjectionMatrix()
     render()
   }
   function zoom(amt: number) {
-    camera.zoom = T.MathUtils.clamp(camera.zoom * amt, 0.55, 2.4)
-    camera.updateProjectionMatrix()
-    render()
+    targetZoom = T.MathUtils.clamp(targetZoom * amt, 0.55, 2.4)
+    schedule()
   }
-  function explode(target: number) {
+  function explode(target: number, entry = false) {
     cancelAnimationFrame(frame)
     const start = performance.now(),
       from = expanded
     function step(time: number) {
-      const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min((time - start) / 550, 1)
-      expanded = from + (target - from) * (1 - (1 - t) ** 3)
+      const t = reduce ? 1 : T.MathUtils.clamp((time - start) / (entry ? 1670 : 720), 0, 1)
+      const u = t * t * t * (10 + t * (6 * t - 15))
+      if (intro && entry) {
+        const drift = (1 - t) ** 3
+        camera.position.set(-8 - 6 * drift, 5.3 + 2.4 * drift, 12.6 - 5.8 * drift)
+        controls.update()
+      }
+      expanded = from + (target - from) * u
       position(expanded)
+      renderer.shadowMap.needsUpdate = true
+      frame = t < 1 ? requestAnimationFrame(step) : 0
       render()
-      if (t < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
   }
@@ -140,12 +190,18 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
     camera.updateProjectionMatrix()
     render()
   }
-  position(1)
+  position(expanded)
   resize()
   home()
+  intro = !reduce
+  explode(1, true)
   const observer = new ResizeObserver(resize)
   observer.observe(host)
-  controls.addEventListener('change', render)
+  controls.addEventListener('change', schedule)
+  controls.addEventListener('start', () => {
+    intro = false
+    schedule()
+  })
   const caster = new T.Raycaster(),
     down = new T.Vector2()
   const canvas = renderer.domElement
@@ -163,7 +219,9 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
       camera,
     )
     const hit = caster.intersectObject(root, true)[0]
-    if (hit?.object.parent) onPick(hit.object.parent.name)
+    let target = hit?.object.parent
+    while (target && target.parent !== root) target = target.parent
+    if (target) onPick(target.name)
   }
   return {
     home,
@@ -171,6 +229,7 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
     explode,
     dispose() {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(queued)
       observer.disconnect()
       controls.dispose()
       root.traverse((obj) => {
@@ -187,15 +246,39 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
   }
 }
 
+function Tag({ name, warning }: { name: string; warning?: Signal }) {
+  return (
+    <span className="tagText">
+      <span>{name}</span>
+      {warning && (
+        <strong>
+          <TriangleAlert size={12} />
+          {warning.short}
+        </strong>
+      )}
+    </span>
+  )
+}
+
 export default function Model({
+  data,
+  productId,
   parts,
   select,
   fallback,
 }: {
+  data: Atlas
+  productId: string
   parts: AssemblyPart[]
   select: (p: AssemblyPart) => void
   fallback: () => void
 }) {
+  const tags = pins.slice(0, 4).map((pin) => {
+    const part = parts.find((p) => pin.match.test(p.name))
+    return { pin, part, warning: part ? signal(data, part, productId) : undefined }
+  })
+  const box = parts.find((p) => /carton/i.test(p.name))
+  const boxSignal = box && signal(data, box, productId)
   const host = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof scene> | null>(null)
   const [expanded, setExpanded] = useState(true),
@@ -221,24 +304,41 @@ export default function Model({
       <div className="viewer" ref={host}>
         <div className={'annotations ' + (labels && expanded ? '' : 'off')}>
           <svg width="100%" height="100%">
-            {pins.slice(0, 4).map((pin) => (
-              <g key={pin.key} visibility={parts.some((p) => pin.match.test(p.name)) ? 'visible' : 'hidden'}>
+            {tags.map(({ pin, part, warning }) => (
+              <g
+                className={'marker ' + (warning?.level || '')}
+                key={pin.key}
+                visibility={part ? 'visible' : 'hidden'}
+              >
                 <path className="leader" />
-                <circle className="pin" r="4.3" />
+                <circle className="pinRing" r="10" />
+                <circle className="pin" r="5" />
               </g>
             ))}
           </svg>
-          {pins.slice(0, 4).map((pin) => (
+          {tags.map(({ pin, part, warning }) => (
             <button
               type="button"
-              className="tag"
+              data-part={pin.key}
+              className={'tag mechanical ' + (warning?.level || '')}
               key={pin.key}
-              hidden={!parts.some((p) => pin.match.test(p.name))}
+              hidden={!part}
+              title={warning?.why}
               onClick={() => pick(pin.key)}
             >
-              {pin.title}
+              <Tag name={pin.title} warning={warning} />
             </button>
           ))}
+          {box && (
+            <button
+              className={'tag packing ' + (boxSignal?.level || '')}
+              title={boxSignal?.why}
+              onClick={() => select(box)}
+            >
+              <Carton />
+              <Tag name="Shipping carton" warning={boxSignal} />
+            </button>
+          )}
         </div>
       </div>
       <div className="viewTools">

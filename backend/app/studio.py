@@ -1,4 +1,4 @@
-"""Run LineGuard on a laptop with the local mirror and no external side effects."""
+"""Run Walter on a laptop with the local mirror and no external side effects."""
 import logging
 from threading import Event, Thread
 

@@ -52,6 +52,27 @@ def test_acme_full_ingestion_and_forecast(tmp_path, monkeypatch):
     assert "po_stuck_approval" in issue_types
     assert "forecast_exposure" in issue_types
 
+    # The logistics handoff must be reproducible without a local model or a network call.
+    from backend.agents.handoff import prepare, latest_watch
+    from backend.core import intake
+    from backend.core.atlas import snapshot
+    monkeypatch.setattr(intake, "BACKEND_ROOT", tmp_path)
+    intake.extract.cache_clear()
+    context = intake.request_context()
+    assert context["author"] == "Raj Patel" and context["engine"] == "Local rules"
+    plan = prepare(context)
+    assert plan["focus"]["reference"] == "NHSU4471921"
+    assert plan["focus"]["alias"] == "PR-RA-2207"
+    assert plan["priority"]["gap"] == 6873 and plan["priority"]["posted"] == 0
+    assert plan["priority"]["missing_tracker"]
+    assert plan["precedent"]["steps"][0]["remaining"] == 15300
+    assert latest_watch()["plan"] == plan
+    atlas = snapshot()
+    assert len(atlas["vendors"]) == 6
+    assert any(p["name"] == "Felix Brunner" and p["quote"] for p in atlas["employees"])
+    assert any(place["id"] == atlas["site"] for place in atlas["locations"])
+    intake.extract.cache_clear()
+
 
 def test_acme_api_endpoints(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient

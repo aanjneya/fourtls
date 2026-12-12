@@ -39,6 +39,9 @@ import {
   type Atlas,
   type Open,
 } from './data'
+import { RouteMap } from './Network'
+import { Brief } from './Handoff'
+import { signal } from './signals'
 const Model = lazy(() => import('./Model'))
 export function PartIcon({ part }: { part: AssemblyPart }) {
   const Icon = /board/i.test(part.name)
@@ -98,7 +101,12 @@ function NetworkView({
             key={v}
             title={v}
             className={focus === v ? 'chosen' : ''}
-            onClick={() => setFocus(focus === v ? '' : v)}
+            onMouseEnter={() => setFocus(v)}
+            onMouseLeave={() => setFocus('')}
+            onClick={() => {
+              const supplier = data.vendors.find((s) => s.name === v)
+              if (supplier) open({ kind: 'vendor', id: supplier.id })
+            }}
           >
             {v}
           </button>
@@ -138,6 +146,7 @@ function Viewport({
   open: Open
 }) {
   const supported = parts.some((p) => /pump housing/i.test(p.name))
+  const [links, setLinks] = useState(false)
   const [network, setNetwork] = useState(false),
     [full, setFull] = useState(false),
     [failed, setFailed] = useState(false)
@@ -154,12 +163,19 @@ function Viewport({
       <div className="topTools">
         <div className="segment">
           {supported && !failed && (
-            <button aria-pressed={!graph} onClick={() => setNetwork(false)}>
+            <button data-tour="assembly" aria-pressed={!graph} onClick={() => setNetwork(false)}>
               <Box size={15} />
               3D assembly
             </button>
           )}
-          <button aria-pressed={graph} onClick={() => setNetwork(true)}>
+          <button
+            aria-pressed={graph}
+            data-tour="network"
+            onClick={() => {
+              setLinks(false)
+              setNetwork(true)
+            }}
+          >
             <Network size={15} />
             Supply network
           </button>
@@ -173,10 +189,25 @@ function Viewport({
         </button>
       </div>
       {graph ? (
-        <NetworkView data={data} product={product} parts={parts} open={open} />
+        links ? (
+          <>
+            <button className="backMap" onClick={() => setLinks(false)}>
+              Map &amp; people
+            </button>
+            <NetworkView data={data} product={product} parts={parts} open={open} />
+          </>
+        ) : (
+          <RouteMap data={data} parts={parts} open={open} toggle={() => setLinks(true)} />
+        )
       ) : (
         <Suspense fallback={<div className="center">Loading assembly…</div>}>
-          <Model parts={parts} select={(p) => open(partView(p))} fallback={() => setFailed(true)} />
+          <Model
+            data={data}
+            productId={product.id}
+            parts={parts}
+            select={(p) => open(partView(p))}
+            fallback={() => setFailed(true)}
+          />
         </Suspense>
       )}
       {failed && <small className="fallback">WebGL unavailable · Showing linked records</small>}
@@ -263,7 +294,11 @@ function Outlook({ data, product, open }: { data: Atlas; product: Assembly; open
           <b>{gap ? day(f.details.first_shortage_date) : 'Beyond this week'}</b>
         </div>
       </div>
-      <button className="primary wide" onClick={() => open(issue ? caseView(issue) : partView(part))}>
+      <button
+        data-tour="plan"
+        className="primary wide"
+        onClick={() => open(issue ? caseView(issue) : partView(part))}
+      >
         {issue ? 'Review recovery plan' : 'Inspect part'}
         <ArrowRight size={16} />
       </button>
@@ -335,6 +370,7 @@ export function Overview({
         <Viewport data={data} parts={parts} product={product} open={open} />
         <Outlook data={data} product={product} open={open} />
       </div>
+      <Brief data={data} open={open} />
       <section className="panel components">
         <div className="tableHead">
           <h2>
@@ -368,6 +404,7 @@ export function Overview({
             </thead>
             <tbody>
               {list.map(({ part, stat, issues }) => {
+                const warning = signal(data, part, product.id)
                 const gap = (stat?.days_of_cover ?? 100) < 5,
                   review = issues.length > 0
                 return (
@@ -406,23 +443,30 @@ export function Overview({
                       )}
                     </td>
                     <td>
-                      <span className={'badge ' + (gap ? 'amber' : review ? 'blue' : stat ? 'green' : '')}>
-                        {gap ? (
+                      <span
+                        className={
+                          'badge ' +
+                          (warning?.level || (gap ? 'amber' : review ? 'blue' : stat ? 'green' : ''))
+                        }
+                      >
+                        {warning || gap ? (
                           <TriangleAlert size={13} />
                         ) : review ? (
                           <CircleHelp size={13} />
                         ) : stat ? (
                           <CircleCheck size={13} />
                         ) : null}
-                        {gap
-                          ? 'At risk'
-                          : review
-                            ? 'Review'
-                            : stat
-                              ? 'Covered'
-                              : part.suppliers.some((s) => s.note.includes('fitted'))
-                                ? 'Embedded'
-                                : 'Unverified'}
+                        {warning
+                          ? warning.short
+                          : gap
+                            ? 'At risk'
+                            : review
+                              ? 'Review'
+                              : stat
+                                ? 'Covered'
+                                : part.suppliers.some((s) => s.note.includes('fitted'))
+                                  ? 'Embedded'
+                                  : 'Unverified'}
                       </span>
                     </td>
                     <td>

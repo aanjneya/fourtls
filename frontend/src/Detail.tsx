@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, Copy, FileCheck2, Truck } from 'lucide-react'
 import {
+  caseView,
   active,
   clean,
   code,
@@ -17,6 +18,7 @@ import {
   type Assembly,
   type Issue,
 } from './data'
+import { signal } from './signals'
 import { Evidence, Finding } from './Workspace'
 type Props = { data: Atlas; open: Open; id: string }
 type Order = AssemblyPart['orders'][number]
@@ -35,10 +37,116 @@ function OpenOrder({ o, open }: { o: Order; open: Open }) {
     </button>
   )
 }
+function SupplierOptions({ p, data, open }: { p: AssemblyPart; data: Atlas; open: Open }) {
+  const [target, setTarget] = useState('')
+  const [copied, setCopied] = useState(false)
+  const pending = p.orders.find((o) => o.status === 'awaiting_approval')
+  const ask = pending?.quantity
+  return (
+    <>
+      <h3>{p.suppliers.length > 1 ? 'Compare suppliers' : 'Supplier terms'}</h3>
+      <p>
+        Prices come from order records and dated price lists. Confirm availability and a fresh quote before
+        buying.
+      </p>
+      {p.suppliers.map((s) => {
+        const orders = p.orders.filter((o) => o.supplier_id === s.id)
+        const latest = orders.find((o) => o.unit_price != null)
+        const held = orders.find((o) => o.status === 'awaiting_approval')
+        const price = s.notice
+        const request =
+          'Hello ' +
+          s.name +
+          ',\n\nPlease confirm current unit price, quote validity and earliest delivery to ' +
+          data.site +
+          ' for ' +
+          (ask ? num(ask) + ' units of ' : '') +
+          p.name +
+          ' (' +
+          p.id +
+          (p.rev ? ', revision ' + p.rev : '') +
+          '). ' +
+          (held ? 'Please reference PO ' + orderKey(held) + '. ' : '') +
+          'This is a request for information only.\n\nThank you,\n' +
+          data.buyer
+        return (
+          <section className="vendorCard" key={s.id}>
+            <div className="row pair">
+              <button onClick={() => open({ kind: 'vendor', id: s.id })}>
+                <b>{s.name}</b>
+                <ChevronRight size={14} />
+              </button>
+              <small>{s.days != null ? num(s.days) + ' days lead time' : 'Lead time unknown'}</small>
+            </div>
+            {latest && (
+              <div className="priceMove">
+                <small>Last order · {day(latest.order_date)}</small>
+                <b>
+                  {latest.currency} {latest.unit_price?.toFixed(2)}
+                </b>
+              </div>
+            )}
+            {price && (
+              <>
+                <div className="priceMove">
+                  <small>
+                    Price list · {day(price.from)} {price.from.slice(0, 4)}
+                  </small>
+                  <b className={price.price > price.previous ? 'up' : ''}>
+                    {price.currency} {price.previous.toFixed(2)} → {price.price.toFixed(2)}
+                  </b>
+                </div>
+                <details>
+                  <summary>Price evidence</summary>
+                  <Evidence data={data} open={open} path={price.source} />
+                </details>
+              </>
+            )}
+            {held && (
+              <>
+                <p>Awaiting approval · {data.buyer === held.buyer ? 'Your order' : held.buyer}</p>
+                <OpenOrder o={held} open={open} />
+              </>
+            )}
+            {s.note && <p>{s.note}</p>}
+            <button
+              className="subtle"
+              onClick={() => {
+                setTarget(target === s.id ? '' : s.id)
+                setCopied(false)
+              }}
+            >
+              {target === s.id ? 'Hide draft' : 'Review quote request'}
+              <ArrowRight size={14} />
+            </button>
+            {target === s.id && (
+              <>
+                <p>{request}</p>
+                <button
+                  className="subtle"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(request)
+                    setCopied(true)
+                  }}
+                >
+                  <Copy size={14} />
+                  {copied ? 'Copied' : 'Copy request'}
+                </button>{' '}
+                <small>Draft only · Unsent</small>
+              </>
+            )}
+          </section>
+        )
+      })}
+    </>
+  )
+}
 export function PartDetail({ data, open, id }: Props) {
   const [limit, setLimit] = useState(5)
   const p = getPart(data, id)!
   const products = data.products.filter((x) => x.bom.some((b) => b.part === id))
+  const warning = signal(data, p, [...products].sort((a, b) => (b.plan || 0) - (a.plan || 0))[0]?.id)
+  const pass = [data.handoff?.focus, data.handoff?.priority].find((x) => x?.part === id)
   const row = products.map((x) => stats(x, p)).find(Boolean)
   const issues = active(data).filter((x) => x.part_id === id)
   const sources = new Set([p.source, ...p.lots.map((l) => l.source), ...p.suppliers.map((s) => s.source)])
@@ -49,6 +157,32 @@ export function PartDetail({ data, open, id }: Props) {
       </div>
       <h2>{p.name}</h2>
       <p className="mono">{p.id}</p>
+      {warning && (
+        <section className={'decisionFocus ' + warning.level}>
+          <div className="eyebrow">{warning.level === 'red' ? 'Action needed' : 'Check before release'}</div>
+          <h3>{warning.headline}</h3>
+          <p>{warning.why}</p>
+          {pass && (
+            <p>
+              <b>
+                {pass.supplier} · {num(pass.confirmed)} confirmed
+              </b>
+              <br />
+              {pass.posted ? num(pass.posted) + ' posted' : 'No posted receipt'} · {pass.reference}
+            </p>
+          )}
+          {pass ? (
+            <button className="primary wide" onClick={() => open({ kind: 'handoff' })}>
+              Review receiving handoff <ArrowRight size={15} />
+            </button>
+          ) : warning.issue ? (
+            <button className="primary wide" onClick={() => open(caseView(warning.issue!))}>
+              {warning.next}
+              <ArrowRight size={15} />
+            </button>
+          ) : null}
+        </section>
+      )}
       {row && (
         <div className="miniStats">
           {[
@@ -63,6 +197,7 @@ export function PartDetail({ data, open, id }: Props) {
           ))}
         </div>
       )}
+      {!!p.suppliers.length && <SupplierOptions p={p} data={data} open={open} />}
       <h3>Used in</h3>
       {products.map((prod) => (
         <div className="row pair" key={prod.id}>
@@ -70,19 +205,6 @@ export function PartDetail({ data, open, id }: Props) {
           <span>
             {prod.bom.find((x) => x.part === id)?.quantity} per unit · {num(prod.plan)} planned
           </span>
-        </div>
-      ))}
-      <h3>Suppliers</h3>
-      {p.suppliers.map((s) => (
-        <div key={s.id}>
-          <div className="row pair">
-            <b>{s.name}</b>
-            <span>
-              {s.share == null ? '' : num(s.share * 100) + '% · '}
-              {num(s.days)} days
-            </span>
-          </div>
-          {s.note && <p>{s.note}</p>}
         </div>
       ))}
       {!!issues.length && (
@@ -254,7 +376,9 @@ function Scenario({
         />
         <div className="row">
           <small>0</small>
-          <button onClick={() => setExtra(need)}>Close gap · {num(need)}</button>
+          <button data-tour="simulate" onClick={() => setExtra(need)}>
+            Close gap · {num(need)}
+          </button>
         </div>
         <div className="row result">
           Projected coverage{' '}
@@ -315,19 +439,27 @@ function Draft({
   const first = part?.inbound
     .filter((s) => s.eta && s.eta >= (product?.forecast?.details.as_of || '') && s.status !== 'cancelled')
     .sort((a, b) => a.eta!.localeCompare(b.eta!))[0]
+  const po = part?.orders.find(
+    (o) =>
+      o.number === issue.po_number && o.supplier_id === issue.supplier_id && o.confirmations.length === 1,
+  )
   const contact =
+    data.vendors.find((s) => s.id === issue.supplier_id)?.contact ||
     part?.suppliers.find((s) => s.id === issue.supplier_id)?.name ||
     first?.supplier ||
     part?.suppliers[0]?.name
   const action =
     issue.type === 'forecast_exposure' && part
       ? `Please confirm the quantity and arrival time for ${label(part)} (${part.id})${first ? ' on ' + first.id : ''}. We need to verify availability before ${day(product?.forecast?.details.first_shortage_date)}. Please include the delivery reference and any change to the original schedule.`
-      : issue.suggested_actions[0]?.label || issue.summary
-  const key = 'lineguard:' + issue.fingerprint
+      : issue.type === 'po_confirmation_mismatch' && po && po.date && po.confirmations[0].date
+        ? `Our order ${orderKey(po)} for ${num(po.quantity)} units of ${part?.id} shows ${day(po.date)} ${po.date.slice(0, 4)}. Your confirmation ${po.confirmations[0].id} shows ${day(po.confirmations[0].date)} ${po.confirmations[0].date.slice(0, 4)}. Can you meet the original date, or confirm the earliest partial quantity and delivery date?`
+        : issue.suggested_actions[0]?.label || issue.summary
+  const key = 'walter:' + issue.fingerprint
   const [text, setText] = useState(
     () =>
       localStorage.getItem(key) ??
-      (saved?.body || `Hello ${contact || 'team'},\n\n${action}\n\nThank you,\n${data.buyer}`),
+      localStorage.getItem('lineguard:' + issue.fingerprint) ??
+      (saved?.body || `Hello ${contact || 'team'},\n\n${action}\n\nThank you,\n${po?.buyer || data.buyer}`),
   )
   const [copied, setCopied] = useState(false)
   return (
@@ -364,6 +496,13 @@ export function CaseDetail({ data, open, id }: Props) {
   const issue = data.issues.find((i) => i.id === Number(id))!
   const part = getPart(data, issue.part_id),
     product = data.products.find((p) => p.id === issue.product_id)
+  const discrepancy =
+    issue.type === 'po_confirmation_mismatch' &&
+    part?.orders.find(
+      (o) =>
+        o.number === issue.po_number && o.supplier_id === issue.supplier_id && o.confirmations.length === 1,
+    )
+  const supplier = data.vendors.find((v) => v.id === issue.supplier_id)
   const scenario =
     issue.type === 'forecast_exposure' &&
     issue.status !== 'resolved' &&
@@ -381,7 +520,27 @@ export function CaseDetail({ data, open, id }: Props) {
         </span>
       </div>
       <h2>{scenario ? label(part!) + ' shortage' : title(issue)}</h2>
-      {scenario ? (
+      {discrepancy ? (
+        <div className="promiseReview">
+          <p>
+            PO {orderKey(discrepancy)} · {discrepancy.buyer} · {num(discrepancy.quantity)} units
+          </p>
+          <Proof data={data} open={open} order={discrepancy} />
+          {supplier && (
+            <button
+              className="listing"
+              data-tour="supplier"
+              onClick={() => open({ kind: 'vendor', id: supplier.id })}
+            >
+              <span className="grow">
+                {supplier.contact}
+                <small>{supplier.name} · Supplier profile</small>
+              </span>
+              <ChevronRight size={15} />
+            </button>
+          )}
+        </div>
+      ) : scenario ? (
         <Scenario data={data} open={open} part={part!} product={product!} />
       ) : (
         <>

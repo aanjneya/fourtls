@@ -1,13 +1,13 @@
 :root {
   font-family: 'Inter Variable', sans-serif;
-  color: #142136;
-  background: #f6f8fb;
-  --bg: #f6f8fb;
-  --line: #e1e6ee;
-  --ink: #121e33;
-  --muted: #607088;
-  --blue: #2859ea;
-  --light: #eef3ff;
+  color: #182724;
+  background: #f6f7f5;
+  --bg: #f6f7f5;
+  --line: #dfe4e1;
+  --ink: #122521;
+  --muted: #61726f;
+  --blue: #006b62;
+  --light: #e3f2ef;
   --radius: 15px;
   --mono: 'IBM Plex Mono', monospace;
   font-size: 14px;
@@ -165,7 +165,7 @@ footer,
   letter-spacing: -0.06em;
   font-weight: 720;
   gap: 9px;
-  color: #0f1b30;
+  color: #122421;
 }
 .brand svg {
   color: var(--blue);
@@ -177,7 +177,7 @@ nav {
 nav button {
   position: relative;
   height: 100%;
-  color: #526076;
+  color: #56635f;
   font-size: 14px;
   font-weight: 535;
 }
@@ -205,13 +205,13 @@ nav button.active:after {
   line-height: 19px;
   border-radius: 6px;
   padding: 0 6px;
-  background: #eff2f7;
-  color: #52637c;
+  background: #eef1ef;
+  color: #4e6563;
   font-weight: 570;
   display: inline-block;
 }
 .icon {
-  color: #5d6b80;
+  color: #53645f;
   padding: 5px;
   border-radius: 7px;
 }
@@ -226,7 +226,7 @@ nav button.active:after {
 .picker,
 .search {
   border-radius: 8px;
-  border: 1px solid #dce2eb;
+  border: 1px solid #dce2df;
   box-shadow: 0 1px 2px #12253e09;
   background: #fff;
   display: inline-flex;
@@ -239,7 +239,7 @@ nav button.active:after {
   white-space: nowrap;
 }
 .primary {
-  border-color: #2151d9;
+  border-color: #00645d;
   background: var(--blue);
   color: white;
   box-shadow:
@@ -247,7 +247,7 @@ nav button.active:after {
     0 2px 3px #143ead1c;
 }
 .primary:hover {
-  background: #1749da;
+  background: #01594f;
   color: white;
 }
 .wide {
@@ -385,7 +385,7 @@ footer {
   stroke-width: 1.1;
 }
 .pin {
-  fill: #2b5fe9;
+  fill: #19766d;
   stroke: white;
   stroke-width: 1.8;
 }
@@ -402,7 +402,7 @@ footer {
   box-shadow: 0 2px 5px #21324a0b;
   border-radius: 7px;
   border: 1px solid #d2dbe7;
-  color: #33435b;
+  color: #324940;
 }
 .tag:hover {
   background: var(--blue);
@@ -430,7 +430,7 @@ footer {
 .segment,
 .zoom {
   background: #ffffffed;
-  border: 1px solid #dce3ed;
+  border: 1px solid #dce3df;
   border-radius: 9px;
   padding: 3px;
   box-shadow: 0 2px 3px #101e3506;
@@ -537,13 +537,13 @@ footer {
 .metric span {
   font-size: 19px;
   letter-spacing: -0.025em;
-  color: #75849a;
+  color: #758782;
 }
 .meter {
   height: 14px;
   border-radius: 4px;
   overflow: hidden;
-  background: #ffa363;
+  background: #d37952;
   margin: 19px 0 10px;
   mask-image: repeating-linear-gradient(90deg, black 0 5px, transparent 5px 7px);
 }
@@ -566,7 +566,7 @@ footer {
   background: var(--blue);
 }
 .legend span + span i {
-  background: #f5984f;
+  background: #ca693d;
 }
 .eyebrow {
   font-size: 11px;
@@ -710,13 +710,13 @@ th {
 }
 th {
   font-size: 12px;
-  background: #f8fafd;
-  color: #5f6f84;
+  background: #f5f8f6;
+  color: #5b6d67;
   font-weight: 520;
   padding-block: 11px;
 }
 td {
-  color: #3f5069;
+  color: #415751;
 }
 td:first-child {
   width: 27%;
@@ -732,7 +732,7 @@ tbody tr {
 }
 tbody tr:hover,
 .listing:hover {
-  background: #f7faff;
+  background: #f0f7f4;
 }
 .range {
   gap: 10px;
@@ -746,7 +746,7 @@ tbody tr:hover,
 }
 .range b {
   display: block;
-  background: #7c9fed;
+  background: #77a99c;
   height: 100%;
   border-radius: inherit;
 }

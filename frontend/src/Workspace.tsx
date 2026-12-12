@@ -36,6 +36,8 @@ import {
   type SourceVersion,
   type Issue,
 } from './data'
+import { Directory, Profile } from './Network'
+import { Receiving } from './Handoff'
 import { CaseDetail, PartDetail, OrderDetail } from './Detail'
 type Props = { data: Atlas; open: Open }
 function SearchBox({
@@ -122,7 +124,7 @@ function Subnav({ names, idx, set }: { names: string[]; idx: number; set: (i: nu
 }
 export function Finding({ issue, open }: { issue: Issue; open: Open }) {
   return (
-    <button className="listing finding" onClick={() => open(caseView(issue))}>
+    <button className="listing finding" data-issue={issue.id} onClick={() => open(caseView(issue))}>
       <span
         className={
           'badge ' + (issue.status === 'resolved' ? 'green' : issue.severity >= 4 ? 'amber' : 'blue')
@@ -242,7 +244,7 @@ export function DataHub({ data, open }: Props) {
         {tab === 2 &&
           (data.conflicts.length ? (
             data.conflicts.map((c, i) => (
-              <section className="conflict" key={i}>
+              <section className="conflict" key={i} data-conflict={c.entity_id}>
                 <h3>
                   {clean(c.field)} <span className="mono">{c.entity_id}</span>
                 </h3>
@@ -609,6 +611,16 @@ export function Drawer({
   const props = { data, open }
   let content: ReactNode
   switch (item.kind) {
+    case 'directory':
+      content = <Directory {...props} />
+      break
+    case 'person':
+    case 'vendor':
+      content = <Profile {...props} company={item.kind === 'vendor'} id={item.id} />
+      break
+    case 'handoff':
+      content = <Receiving {...props} />
+      break
     case 'case':
       content = <CaseDetail {...props} id={item.id} />
       break
@@ -629,12 +641,16 @@ export function Drawer({
       break
   }
   const heading = {
+    vendor: 'Supplier profile',
+    person: 'Employee profile',
+    directory: 'People & suppliers',
+    handoff: 'Receiving handoff',
     case: 'Recovery plan',
     part: 'Part details',
     source: 'Source evidence',
     order: 'Purchase order',
     import: 'Import data',
-    search: 'Search LineGuard',
+    search: 'Search Walter',
   }[item.kind]
   return (
     <dialog

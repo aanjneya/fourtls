@@ -92,17 +92,17 @@ function bake(g: T.Group) {
 }
 export function pump() {
   const root = new T.Group()
-  const cast = material('#acb9c9', 0.74, 0.39),
-    silver = material('#dce5f1', 0.84, 0.22),
+  const cast = material('#aeb9bd', 0.74, 0.39),
+    silver = material('#e1e9e9', 0.84, 0.22),
     nickel = material('#8493a3', 0.9, 0.26)
-  const steel = material('#495669', 0.78, 0.28),
+  const steel = material('#424e56', 0.78, 0.28),
     black = material('#111b2a', 0.26, 0.5),
     rubber = material('#101824', 0.02, 0.64)
-  const blue = material('#1756e5', 0.41, 0.22),
-    blue2 = material('#1238a2', 0.47, 0.28)
-  const copper = material('#de6829', 0.81, 0.27),
+  const blue = material('#007c83', 0.41, 0.22),
+    blue2 = material('#044e56', 0.47, 0.28)
+  const copper = material('#cb6130', 0.81, 0.27),
     brass = material('#ffba61', 0.72, 0.23),
-    pcb = material('#067063', 0.33, 0.4)
+    pcb = material('#115a48', 0.33, 0.4)
   const chip = material('#222d3b', 0.2, 0.46),
     white = material('#eef2ec', 0.12, 0.34)
   const parts: { g: T.Group; key: string; start: number; end: number }[] = []
