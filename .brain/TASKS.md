@@ -56,3 +56,5 @@
 - [x] `@aanjneya` Port `titans-procurement-intel` backend into `fourtls` and adapt to Acme Corporation (`backend/`, `API_CONTRACT.ts`, `.env.example`)
 
 - [x] @leo Sourcing allocation comparison and one-click comparable RFQ (walter/, backend/app/rounds.py, backend/agents/rounds.py, API_CONTRACT.ts)
+
+- [x] @leo Show the source supplier, destination and annual volume in Walter switch scenarios (walter/src/SourcingReview.jsx, walter/src/style.css)
