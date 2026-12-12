@@ -6,6 +6,8 @@
 
 ## Now (Active Sprint)
 
+- [~] @shaurya Walter V6 · simpler supplier story, extended intelligence sequence, quieter opening and impeller-to-tyre transition (launch/v6/, frontend/film/v6/). V5 untouched.
+
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
