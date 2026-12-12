@@ -1,5 +1,7 @@
 # Walter · CSEE Hack
 
+**On devansh** run `./scripts/walter-os.sh` and open [Walter OS](http://127.0.0.1:5194/#inbox). The [connected platform](walter/README.md) includes the buyer and supplier inbox, negotiation room, award lab, and a narrated replay.
+
 Start the local pilot with `./scripts/walter.sh` from the repository root, then open [Walter](http://127.0.0.1:5177). The [workspace guide](frontend/README.md) covers supported files, automatic refresh, the evidence model, forecast assumptions, research and tests.
 
 

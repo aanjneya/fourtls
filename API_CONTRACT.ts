@@ -773,3 +773,37 @@ export interface NegotiationCase {
     source: string; parts: string[];
   } | null;
 }
+
+// The devansh branch runs a separate, local Walter service on 5194.
+export interface WalterCase {
+  id: string;
+  supplier: string;
+  kind: 'schedule' | 'approval' | 'receipt' | 'contract';
+  title: string;
+  owner: string;
+  source: string;
+  lines: Array<{ po:string; line:string; vendor?:string | null; mid:string; qty:number; old?:string; new?:string; received?:number }>;
+  message: string;
+  draft: string;
+}
+export interface WalterHandoff {
+  payload: {
+    actor: 'Buyer' | 'Supplier';
+    supplier: string;
+    type: 'change' | 'response' | 'dispute' | 'route' | 'offer' | 'trial' | 'request' | 'reply' | 'resolve' | 'reopen' | 'strategy';
+    topic: string;
+    text: string;
+    created: string;
+    snapshot: number;
+    manifest: string;
+    [field:string]: unknown;
+  };
+  parent: string;
+  hash: string;
+}
+export interface WalterPlatform {
+  // GET /api/state returns the current archive model and its generated work queue.
+  state: {id:number; root:string; cases:WalterCase[]; suppliers:unknown[]; archiveConnected:boolean};
+  // GET /api/events returns the ordered log. POST appends a single WalterHandoff.
+  events: WalterHandoff[];
+}
