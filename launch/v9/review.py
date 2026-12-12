@@ -14,7 +14,7 @@ MASTER = CUT / "Walter-V9-1080p.mp4"
 BURNED = CUT / "Walter-V9-Captioned-1080p.mp4"
 SMALL = HERE / "Walter-V9.mp4"
 V8 = HERE.parent / "v8"
-SPOKEN = json.loads((V8 / "lines.json").read_text())
+SPOKEN = json.loads((HERE / "lines.json").read_text())
 END = 238
 
 
@@ -37,9 +37,22 @@ def captions():
     reference = list(cues((HERE / "Walter-V9.vtt").read_text()))
     assert " ".join(x[2] for x in reference) == " ".join(x[2] for x in SPOKEN)
     assert len(reference) == 96
-    assert (HERE / "Walter-V9.vtt").read_bytes() == (V8 / "Walter-V8.vtt").read_bytes()
-    assert len(SPOKEN) == len(list((V8 / "vo").glob("*.wav"))) == 53
-    assert all((V8 / "vo" / f"{i:02}.wav").is_file() for i in range(len(SPOKEN)))
+    original = json.loads((V8 / "lines.json").read_text())
+    assert len(SPOKEN) == len(original) == 53
+    changed = {i for i in range(len(SPOKEN)) if SPOKEN[i] != original[i]}
+    assert changed == {19, 20, 22}
+    for i in range(len(SPOKEN)):
+        folder = HERE if i in changed else V8
+        assert (folder / "vo" / f"{i:02}.wav").is_file()
+
+    def unchanged(track):
+        return [
+            cue
+            for cue in track
+            if cue[0] < 94120 or cue[0] >= 109160 or cue[0] == 102710
+        ]
+
+    assert unchanged(reference) == unchanged(cues((V8 / "Walter-V8.vtt").read_text()))
     previous = 0
     for a, b, text in reference:
         assert previous <= a < b <= END * 1000

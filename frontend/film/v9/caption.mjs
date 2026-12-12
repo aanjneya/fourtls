@@ -23,7 +23,8 @@ const cues = track
     return { start: time(a), end: time(b), text: lines.join(' ') }
   })
 const count = 238 * 24
-if (cues.length !== 96 || track !== readFileSync(file('../../../launch/v8/Walter-V8.vtt'), 'utf8'))
+const script = JSON.parse(readFileSync(file('../../../launch/v9/lines.json'), 'utf8'))
+if (cues.length !== 96 || cues.map((cue) => cue.text).join(' ') !== script.map((line) => line[2]).join(' '))
   throw new Error('Review V9 timings against the approved takes.')
 for (let i = 0; i < count; i++) {
   const path = join(work, 'frames', String(i).padStart(4, '0') + '.jpg')

@@ -1,5 +1,6 @@
 """Reproduce the V8 stem rides, then lower only the score by ten percent."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -14,6 +15,12 @@ from launch.v8.master import HERE as V8
 
 HERE = Path(__file__).parent
 MUSIC_GAIN = 0.9
+SCRIPT = json.loads((HERE / "lines.json").read_text())
+REPLACED = {19, 20, 22}
+assert len(SCRIPT) == len(LINES)
+assert {
+    i for i, pair in enumerate(zip(SCRIPT, LINES)) if pair[0] != pair[1]
+} == REPLACED
 
 
 def reference_gain(reference):
@@ -31,15 +38,30 @@ def reference_gain(reference):
     return gain * mix.linear(-envelope)[:, None]
 
 
+def room(voice):
+    # A center voice with just a hint of short room reflections, so it remains
+    # present in mono. The long tail and stereo movement belong to the score.
+    dialog = np.repeat(voice[:, None], 2, axis=1)
+    dry = signal.sosfilt(
+        signal.butter(2, [165, 4500], fs=RATE, btype="band", output="sos"), voice
+    )
+    for i, offset in enumerate([0.017, 0.026, 0.037, 0.049, 0.064, 0.083]):
+        n = round(offset * RATE)
+        dialog[n:, i % 2] += dry[:-n] * [0.065, 0.055, 0.042, 0.036, 0.027, 0.02][i]
+    return dialog
+
+
 def main(work):
     work = Path(work)
-    mix.LINES = LINES
+    mix.LINES = SCRIPT
     mix.END = END
-    mix.PHRASES = PHRASES
+    mix.PHRASES = {**PHRASES, 20: "Shipping sooner", 22: "helps Acme"}
+    del mix.PHRASES[19]
     rate, music = read(work / "score238.wav")
     assert rate == RATE and music.shape == (N, 2)
     music = music.astype("f") / 32768
     voice = np.zeros(N, np.float32)
+    final_voice = np.zeros_like(voice)
     cues = []
     prev = 0
     for i, (start, end, words) in enumerate(LINES):
@@ -49,6 +71,14 @@ def main(work):
         b = a + len(x)
         assert prev <= a < b <= round(end * RATE)
         voice[a:b] = x
+        start, end, words = SCRIPT[i]
+        if i in REPLACED:
+            x, speed, _ = mix.voice(HERE / "vo" / f"{i:02}.wav", end - start)
+            x, level, gain = equalize(x, i)
+            a = round(start * RATE)
+            b = a + len(x)
+        assert prev <= a < b <= round(end * RATE)
+        final_voice[a:b] = x
         prev = b
         # The narrator's timing drives the captions. Never borrow time from the next line.
         cues += list(mix.captions(i, start, end, words, speed, len(x) / RATE, x))
@@ -56,7 +86,7 @@ def main(work):
             f"{i:02} {start:.2f} to {b / RATE:.2f}, {speed:.2f}x, {level:.1f} dB presence, EQ {gain:+.1f}"
         )
     mix.save_captions(cues, HERE / "Walter-V9.vtt")
-    write(work / "narrator.wav", RATE, voice)
+    write(work / "narrator.wav", RATE, final_voice)
     # Derive a dialogue key with look-ahead and a longer release. Leave wide spaces
     # for the music between lines, but do not pump between neighboring syllables.
     peaks = np.sqrt((voice.reshape(-1, 480) ** 2).mean(axis=1))
@@ -129,15 +159,7 @@ def main(work):
             b, a = signal.iirpeak(hz, q, fs=RATE)
             x -= amount * key * signal.lfilter(b, a, x)
         x *= mix.linear(-5.3 - 5.2 * key + ride)
-    # A center voice with just a hint of short room reflections, so it remains
-    # present in mono. The long tail and stereo movement belong to the score.
-    dialog = np.repeat(voice[:, None], 2, axis=1)
-    dry = signal.sosfilt(
-        signal.butter(2, [165, 4500], fs=RATE, btype="band", output="sos"), voice
-    )
-    for i, offset in enumerate([0.017, 0.026, 0.037, 0.049, 0.064, 0.083]):
-        n = round(offset * RATE)
-        dialog[n:, i % 2] += dry[:-n] * [0.065, 0.055, 0.042, 0.036, 0.027, 0.02][i]
+    dialog = room(voice)
     print("Voice/music", round(mix.loudness(dialog), 2), round(mix.loudness(music), 2))
 
     atmos = effects(RATE, END)
@@ -150,18 +172,32 @@ def main(work):
         original = Path(sys.argv[2])
         pcm = np.round(reference * envelope * 32767).astype("<i2")
         assert np.array_equal(pcm, read(original / "master.wav")[1])
-        for file in ("narrator.wav", "score238.wav"):
-            assert (work / file).read_bytes() == (original / file).read_bytes()
-        print(
-            "V8 print reproduced sample for sample. Narrator and source score identical."
-        )
-    assert (HERE / "Walter-V9.vtt").read_bytes() == (V8 / "Walter-V8.vtt").read_bytes()
+        assert np.array_equal(voice, read(original / "narrator.wav")[1])
+        assert (work / "score238.wav").read_bytes() == (
+            original / "score238.wav"
+        ).read_bytes()
+        print("V8 reference mix reproduced sample for sample.")
     # Subtract only the music difference, preserving the prior summing order.
     score = music * envelope
     master = reference * envelope - (1 - MUSIC_GAIN) * score
     ratio = 1 - np.sum((reference * envelope - master) * score) / np.sum(score * score)
     assert abs(ratio - MUSIC_GAIN) < 1e-10
     print(f"Score ratio {ratio:.12f} ({mix.db(ratio):.6f} dB)")
+    # Freeze all prior rides, ducking and effects. Replace only the dialogue
+    # inside the two windows. The reply in between is the original take.
+    updated = room(final_voice)
+    for begin, end in [(94.12, 102.7), (105.34, 109.15)]:
+        region = slice(round(begin * RATE), round(end * RATE))
+        bed = master[region] - dialog[region] * envelope[region]
+        speech = updated[region] * envelope[region]
+        # Limit the new performance against the existing stereo mix.
+        # The score and sound effects keep their original sample values.
+        headroom = mix.linear(-1.95) - np.sign(speech) * bed
+        safe = np.clip((headroom / np.maximum(np.abs(speech), 1e-8)).min(axis=1), 0, 1)
+        lookahead = ndimage.minimum_filter1d(safe, size=1441, origin=306)
+        ride = ndimage.gaussian_filter1d(lookahead, sigma=102, truncate=4)
+        master[region] = bed + speech * ride[:, None]
+        print("Replacement peak", begin, mix.db(np.abs(master[region]).max()))
     assert np.isfinite(master).all() and np.abs(master).max() < 0.94
     write(work / "master.wav", RATE, np.round(master * 32767).astype("<i2"))
     print(

@@ -1,6 +1,6 @@
 # Walter · Keep the line running
 
-**3:58 · English · 24 fps** · [Portable film with subtitles](Walter-V9.mp4) · [English captions](Walter-V9.vtt) · [Timed narration](../v8/lines.json)
+**3:58 · English · 24 fps** · [Portable film with subtitles](Walter-V9.mp4) · [English captions](Walter-V9.vtt) · [Timed narration](lines.json)
 
 Screen `launch/build/Walter-V9-Captioned-1080p.mp4` from the editing Mac. It includes the subtitles in the picture. The portable copy also keeps the subtitles visible offline. For optional captions, use `launch/build/Walter-V9-1080p.mp4`. Keep the Acme footage within the team and the authorized judging channel.
 
@@ -13,7 +13,7 @@ A line with 82,627 wheels can stop on day twelve. The buyer has just received a 
 | 0:00–0:25 | One wheel comes out of the pump. The order, intelligence and agent layers separate. | One part links all three pump models to the same decision. |
 | 0:25–0:36 | Contract Guard highlights the 6% letter and PO 4500319000/2. The recorded run leaves the order at CNY 6.46 and drafts a reply. | **Real product.** The [agent run](../../frontend/src/launch/proof.json) processed 913 order lines. No reply was sent. |
 | 0:36–1:18 | A delivery met the promise but missed the factory’s need by 19 days. The two supplier profiles compare 13/32 with 24/34. The warehouse finds the missing 200. | **Technical depth.** [The archive](../PROFILING.md) distinguishes requested dates from promises. The warehouse illustration shows how a correction can clear a supplier. |
-| 1:18–1:49 | Three successful attempts light up the negotiator. The supplier sees a benchmark and replies. | [The learning test](../../backend/tests/test_learning.py) supplies five outcomes. In the product the agent prioritizes the same supplier and part. The reply is simulated. Negative comparisons need review and two eligible peers, beyond this two-source pilot. |
+| 1:18–1:49 | Three successful attempts light up the negotiator. Suppliers see how they compare. Shipping sooner can win them more orders. That indirect competition helps Acme get better deals. | [The learning test](../../backend/tests/test_learning.py) supplies five outcomes. In the product the agent prioritizes the same supplier and part. The reply is simulated. Negative comparisons need review and two eligible peers, beyond this two-source pilot. |
 | 1:49–2:30 | A 32,000-wheel order leads to a 20.6% historical delay estimate. Radar brings in tracking, weather, news and prediction markets. | [Radar](../INTELLIGENCE.md) assigns 44 points out of 100 to the supplier. The 68% Polymarket input is simulated. Each number answers a different question. |
 | 2:30–3:06 | Seven shipments converge on Yantian. The app checks available stock. A flight changes the stock curve before day twelve. | **Taste and clarity.** [The simulation](../v8/recovery.json) diverts 20,000 wheels from a 29,000-wheel booking, available by day eleven. At 7,300 per production day the balance reaches 427 on day fourteen. No flight was booked. |
 | 3:06–3:22 | The cheaper supplier shares the same port. The old drawing meets the new requirement. Walter holds the switch. | [The 70% scenario](../v4/SCOUT.md) suggests 4.2 days saved, with eight weeks to move production. The quote covers B, while new orders need C. The final crop shows the common revision rule and the need for a fresh quote. The app’s separate 60% price tier stays outside the shot. |
@@ -33,7 +33,7 @@ Use the [V7 prerequisites](../v7/README.md#rebuild-on-the-editing-mac) and a Pyt
 node "$root/launch/v9/capture.mjs" "$root/launch/build/v9-media" http://127.0.0.1:5623 "$studio/private/Walter.html"
 ```
 
-The [renderer](../../frontend/film/v9/render.mjs) binds the new screens only in this edition. The [mix](master.py) holds V8’s narration, effects, timing, limiter and gain curve fixed. It lowers the music amplitude to 0.90 after ducking. The two 1080p editions encode directly from the original frames and 48 kHz stereo mix.
+The [renderer](../../frontend/film/v9/render.mjs) binds the new screens only in this edition. The [mix](master.py) keeps V9’s music at 90% of the V8 level and preserves its effects, timing and gain curve. Only the supplier passage at 1:34–1:49 changes. The three replacement Ryan takes in `vo/` use seeds 6119, 6120 and 2324 with the [local generator](../v7/voice.py). The supplier’s reply and all other lines use V8 audio. The two 1080p editions encode directly from the original frames and 48 kHz stereo mix.
 
 ```sh
 python3 launch/v8/evidence.py
