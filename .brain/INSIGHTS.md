@@ -25,3 +25,5 @@
 
 - [x] Raj's pickup and the shortage are separate jobs. Match a reference to a single order line and written confirmation. Log partial receipts separately from usable stock. In the initial exports, the carton supplier already confirmed an order. Verify it before proposing additional spend.
 - [x] Felix wants to choose what he says to the supplier. Walter prepares the dates, order, named contact and editable draft for review. Price notices are list changes and never establish a negotiated offer.
+
+- [x] Test both sides of the price discussion. The letter cites aluminium and energy for a reinforced plastic impeller. Ask for a breakdown. Test the buyer’s alternative against shared ports, the drawing revision and combined volume. Treat overlapping requests for quotes as exploratory until someone proposes a binding split.

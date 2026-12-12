@@ -1,0 +1,2 @@
+- Issue · Acme’s PDF wraps the permission to use earlier stock and orders onto a second line. The original parser interpreted this as a blanket block.
+- Fix · Parse each notice row through the next row or Reason section. Recheck the engineering notice in older local indexes. Match the effective date against the date the order was placed, even for later deliveries. The negotiation case reads the full notice on every request.

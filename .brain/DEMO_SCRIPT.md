@@ -15,3 +15,14 @@ Raj Patel, Logistics Planner, said “The handoff breaks when my container refer
 5. **1:16 · Who pays.** Procurement teams at manufacturers would subscribe per plant for earlier shortage warnings and fewer duplicate rush orders. The pilot has no paid conversion or savings claim.
 
 The crane, vehicles and factory illustrate the records. Their movement conveys no live location, delivery or acceptance. The demonstration depends on the loaded Acme evidence. Changing the data can change the story. The pilot runs on the team’s machine. Keep customer material and recordings inside the team.
+
+## The negotiation film
+
+[Play the walk-away test](http://127.0.0.1:5177/?negotiation=play) or select **Test a negotiation** on Overview and use **Play demo** in the case. This separate 78-second cut follows [Maren’s interview](ACME_INTERVIEWS.md#L147) and the volume round. Both demos remain available.
+
+1. **0:00–0:20** · The letter asks for a uniform increase. Highlight the plastic impeller and question the energy cost. Test the buyer’s claim by removing that supplier. Trace the red parts on the pump.
+2. **0:20–0:39** · Simulate closing the common port. Compare two independent quote scenarios. Repair the allocation when the same units appear twice.
+3. **0:39–1:03** · Compare a vague reply to one that mentions the right drawing and annual volume. Ask for the missing route. Advance past the control-board deadline and reset the calendar.
+4. **1:03–1:18** · Read the three unsent inquiries. The buyer can compare quotes and seek an extension before any award. Close with the per-plant subscription.
+
+The product parses the indexed pilot documents. Scenario shares, outages, example replies and the future calendar are simulations. The potential increase is exposure. Confirm release, delivered costs, capacity and approval before any commitment. Playback sends and downloads nothing. The optional internal plan for review includes the exact working drafts.
