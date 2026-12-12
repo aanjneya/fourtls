@@ -6,6 +6,8 @@
 
 ## Now (Active Sprint)
 
+- [~] @shaurya Walter · Same as last time? Story film with W agent characters, two orders and Future Paths (frontend/film/same/, launch/same/, export shared truck geometry in frontend/film/v6/tyre.ts). Separate from V8.
+
 - [~] @shaurya Walter V8 · client pricing, negotiation memory and simulated backup delivery (frontend/film/v8/, launch/v8/). V7 preserved.
 
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
