@@ -4,9 +4,12 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import sqlite3
 import zipfile
+from contextlib import closing
 from pathlib import Path, PurePosixPath
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from fastapi import APIRouter, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -17,7 +20,7 @@ from ..agents.handoff import latest_watch, prepare
 from ..agents import negotiation
 from ..core.atlas import snapshot
 from ..core.config import get_settings
-from ..core.models import SourceVersion
+from ..core.models import AgentLog, DropRecord, SourceVersion
 from ..core.intake import request_context
 from ..core.store import session
 from ..core.versions import vault
@@ -27,14 +30,60 @@ SUPPORTED = {".csv", ".xlsx", ".pdf", ".docx", ".txt", ".md", ".jpg", ".jpeg", "
 MB = 1024 * 1024
 
 
+def demo_baseline():
+    cfg = get_settings()
+    configured = os.environ.get("ECP48_DEMO_BASELINE")
+    if not configured or not cfg.mock_mode or cfg.chaser_send or cfg.replay_db_path:
+        return None
+    path = Path(configured).resolve()
+    target = cfg.db_path.resolve()
+    if path.name == "baseline.db" and target.name == "demo.db" and path.parent == target.parent and path.is_file():
+        return path
+    return None
+
+
 def response(data):
     return {"ok": True, "data": data, "mocked": get_settings().mock_mode}
+
+
+def new_finding_ids(activity):
+    return sorted({row.data["issue_id"] for row in activity
+                   if row.action == "raise_issue" and row.data.get("issue_id")})
+
+
+def atlas_snapshot():
+    data = snapshot()
+    enabled = demo_baseline() is not None
+    data["ecp48_demo_reset"] = enabled
+    if enabled:
+        with session() as db:
+            imports = select(DropRecord.run_id).where(DropRecord.label == "File import")
+            data["ecp48_demo_finding_ids"] = new_finding_ids(db.exec(select(AgentLog).where(
+                AgentLog.run_id.in_(imports), AgentLog.action == "raise_issue"
+            )))
+    return data
 
 
 @router.get("")
 def atlas():
     with system._lock:
-        return response(snapshot())
+        return response(atlas_snapshot())
+
+
+@router.post("/demo/reset-ecp48")
+def reset_ecp48_demo():
+    baseline = demo_baseline()
+    if baseline is None:
+        raise HTTPException(404, "ECP-48 demo reset is unavailable.")
+    target = get_settings().db_path
+    with system._lock, NamedTemporaryFile(dir=target.parent, prefix="before-reset-", suffix=".db", delete=False) as backup:
+        backup_path = backup.name
+    with system._lock, closing(sqlite3.connect(target)) as active:
+        with closing(sqlite3.connect(backup_path)) as saved:
+            active.backup(saved)
+        with closing(sqlite3.connect(baseline.as_uri() + "?mode=ro", uri=True)) as source:
+            source.backup(active)
+        return response(atlas_snapshot())
 
 
 @router.get("/negotiation")
@@ -140,7 +189,17 @@ def ingest(files: list[UploadFile]):
         result = system.process_drop(added=added, changed=changed, label="File import", data_root=root)
         after = latest()
         review = [p for p in added + changed if p not in after or after[p].state in {"review", "failed"}]
-        return response(dict(**result, skipped=skipped, review=review))
+        with session() as db:
+            activity = list(db.exec(select(AgentLog).where(
+                AgentLog.run_id == result["run_id"],
+                AgentLog.action.in_(("raise_issue", "mock_send", "demo_email_sent", "dispatch_failed"))
+            )))
+        return response(dict(**result, skipped=skipped, review=review,
+                             new_finding_ids=new_finding_ids(activity),
+                             simulated_requests=sum(row.agent == "chaser" and row.action == "mock_send"
+                                                    for row in activity),
+                             demo_emails_sent=sum(row.action == "demo_email_sent" for row in activity),
+                             email_failures=sum(row.action == "dispatch_failed" for row in activity)))
 
 
 def sync_folder():

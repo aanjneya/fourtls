@@ -48,11 +48,16 @@ def progress(db, assignment):
         timeline.append(dict(at=log.ts, text=log.action.replace("_", " "), kind="agent_action", body=log.detail))
     simulated = {log.data.get("outbox_id") for log in db.exec(select(AgentLog).where(
         AgentLog.agent == "chaser", AgentLog.action == "mock_send"))}
+    demo_emails = {log.data.get("outbox_id") for log in logs if log.action == "demo_email_sent"}
     for entry in timeline:
-        if entry.get("outbox_id") in simulated and entry.get("outbox_id") is not None:
+        if entry.get("outbox_id") in demo_emails:
+            entry["text"] = "Test email sent to configured mailbox"
+        elif entry.get("outbox_id") in simulated and entry.get("outbox_id") is not None:
             entry["kind"] = "simulated"
             entry["text"] = "Supplier request simulated"
-    if messages and messages[-1].id in simulated and messages[-1].status == "sent":
+    if messages and messages[-1].id in demo_emails and messages[-1].status == "sent":
+        status = "Test email delivered to mail server"
+    elif messages and messages[-1].id in simulated and messages[-1].status == "sent":
         status = "Awaiting demo supplier reply"
     if issue.status == "resolved":
         status = "Resolved"
@@ -83,9 +88,10 @@ def prepare(issue_id: int):
             existing = db.exec(select(OutboxMessage).where(OutboxMessage.issue_id == issue_id,
                 OutboxMessage.status.in_(["draft", "approved", "sending", "sent", "failed", "escalated"]))).first()
         if existing is None:
-            result = _chaser().chase(issue_id=issue_id, supplier_id=issue.supplier_id,
-                ask="Investigate this finding, use the evidence and supplier history, and request the missing "
-                    "or corrected written details. If a prior reply is incomplete, address its gaps. " + issue.summary)
+            with trace.working("chaser", "investigate.finding"):
+                result = _chaser().chase(issue_id=issue_id, supplier_id=issue.supplier_id,
+                    ask="Investigate this finding, use the evidence and supplier history, and request the missing "
+                        "or corrected written details. If a prior reply is incomplete, address its gaps. " + issue.summary)
             system.bus().run_until_idle()
             with session() as db:
                 assignment = db.get(FindingAssignment, issue_id)
@@ -114,7 +120,7 @@ def work_assignments(stop):
                     draft = db.exec(select(OutboxMessage).where(OutboxMessage.issue_id == issue_id,
                         OutboxMessage.status.in_(["draft", "approved"]))).first()
                 if draft:
-                    with system._lock:
+                    with system._lock, trace.working("chaser", "dispatch.request"):
                         result = _chaser().dispatch_assigned_request(draft.id)
                     with session() as db:
                         assignment = db.get(FindingAssignment, issue_id)

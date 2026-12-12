@@ -15,6 +15,7 @@ exists in backend/fixtures/chaser/<SUP-ID>*.json it is replayed as the reply. No
 from __future__ import annotations
 
 import json
+import os
 from time import perf_counter
 from datetime import timedelta
 from pathlib import Path
@@ -33,6 +34,20 @@ from .base import Agent, register
 
 FIXTURE_DIR = BACKEND_ROOT / "fixtures" / "chaser"
 OPEN_STATUSES = ("draft", "approved", "sending", "sent", "failed")
+
+
+def demo_mail_for(issue: Issue | None) -> bool:
+    settings = get_settings()
+    baseline = os.environ.get("ECP48_DEMO_BASELINE")
+    if not baseline or os.environ.get("ECP48_DEMO_LIVE_MAIL", "").lower() != "true":
+        return False
+    path = Path(baseline).resolve()
+    target = settings.db_path.resolve()
+    return bool(settings.mock_mode and not settings.chaser_send and not settings.replay_db_path
+                and path.name == "baseline.db" and target.name == "demo.db" and path.parent == target.parent
+                and path.is_file() and issue and issue.type == "unconfirmed_po"
+                and issue.po_number == "4500319480" and issue.supplier_id == "SUP-0029"
+                and issue.part_id == "CMP-ECP-004")
 
 SYSTEM_PROMPT = """You are the Chaser, a procurement agent keeping manufacturing lines running without harming buyer-supplier relationships.
 You get ONE finding where information from a supplier or carrier is missing or unclear. Your job: prepare or send
@@ -237,10 +252,17 @@ class Chaser(Agent):
             return {"sent": False, "refused": f"no contact address for {supplier_id}"}
         # Final free-form wording must be reviewed even if an earlier decision was
         # signed. The tiered outreach service is the single live dispatch path.
-        simulated = get_settings().mock_mode and not offline_request.get()
+        demo_mail = demo_mail_for(ctx["issue"]) and not offline_request.get()
+        simulated = get_settings().mock_mode and not offline_request.get() and not demo_mail
+        if demo_mail:
+            subject = f"[Walter demo] {subject}"
+            body = "Test email for a fictional purchase order. No supplier action is expected.\n\n" + body
+            body_en = "Test email for a fictional purchase order. No supplier action is expected.\n\n" + body_en
         msg = OutboxMessage(supplier_id=supplier_id, issue_id=ctx["issue_id"], decision_id=ctx["decision_id"],
-                            to_email=contact["email"], language=contact.get("language", ""), subject=subject,
-                            body=body, body_en=body_en, status="draft", message_id=mailbox.new_message_id(),
+                            to_email=get_settings().mail_address if demo_mail else contact["email"],
+                            language=contact.get("language", ""), subject=subject,
+                            body=body, body_en=body_en, status="sending" if demo_mail else "draft",
+                            message_id=mailbox.new_message_id(),
                             run_id=trace.current_run_id())
         with session() as s:
             s.add(msg)
@@ -248,6 +270,19 @@ class Chaser(Agent):
             s.refresh(msg)
         ctx["outbox_id"] = msg.id
         evidence = [{"path": contact.get("source", ""), "locator": "contact", "quote": contact["email"]}]
+        if demo_mail:
+            try:
+                mailbox.send(msg.to_email, subject, body, message_id=msg.message_id)
+            except mailbox.MailError as exc:
+                self._set_outbox(msg.id, status="failed")
+                self.log("dispatch_failed", f"Demo email delivery failed: {exc}",
+                         data={"outbox_id": msg.id, "issue_id": ctx["issue_id"]})
+                return {"sent": False, "outbox_id": msg.id, "note": "Demo email delivery failed"}
+            self._set_outbox(msg.id, status="sent", sent_at=utcnow())
+            self._set_issue_status(ctx["issue_id"], "asked")
+            self.log("demo_email_sent", "Sent the demo purchase-order request to the configured mailbox",
+                     data={"outbox_id": msg.id, "issue_id": ctx["issue_id"]})
+            return {"sent": True, "outbox_id": msg.id, "note": "Demo email sent"}
         if simulated:
             # offline demo: delivery is simulated, so the Planner sees the decision as dispatched
             self._set_outbox(msg.id, status="sent", sent_at=utcnow())
@@ -403,6 +438,8 @@ class Chaser(Agent):
             (issue.po_number, issue.shipment_id, issue.part_id) if issue else ())
         refs = " / ".join(str(x) for x in parts if x)
         question = ctx["ask"] or (issue.summary if issue else "please confirm the open point")
+        if issue and issue.type == "unconfirmed_po" and not ctx["ask"]:
+            question = f"Could you confirm the quantity and planned delivery date in writing for PO {issue.po_number}?"
         contact = self.contact(ctx["supplier_id"])
         name = contact.get("contact_name") or "Sir or Madam"
         customer = policy.setup().customer or "Procurement"
@@ -415,7 +452,7 @@ class Chaser(Agent):
         out = {"status": "mailed" if result.get("outbox_id") else "skipped", **result, "mode": "fallback"}
         scope = _fixture_scope(issue, r, ctx["ask"], ctx["decision_id"])
         fixture = _fixture_for(ctx["supplier_id"], scope, subject, body)
-        if result.get("outbox_id") and fixture and not offline_request.get():
+        if result.get("outbox_id") and fixture and not offline_request.get() and not demo_mail_for(issue):
             self._deliver_reply(result["outbox_id"], ctx["supplier_id"], fixture.get("reply_body", ""),
                                 subject=fixture.get("reply_subject", ""), from_email=fixture.get("reply_from", ""),
                                 note=f"replayed recorded exchange {fixture['_path']}")
@@ -553,6 +590,9 @@ class Chaser(Agent):
             if len(rows) != 1:
                 return None
             row = rows[0]
+            from .order_agent import _ORDER_TAG_RE
+            if _ORDER_TAG_RE.search(row.subject or ""):
+                return None  # New Order owns replies to its own threads.
             if (not get_settings().mock_mode or s.get(OutboxReview, row.id)) and (
                     not row.sent_at or row.to_email.casefold() != m.from_email.strip().casefold()):
                 return None

@@ -1,0 +1,2 @@
+product_id,name,product_line,lifecycle,sop_date,plan_weekly_units,plants,assembly_line,std_cost_eur
+FG-ECP-48,"Electric Coolant Pump ECP-48 (48 V, 400 W)",ECP,series,2022-09-05,24000,PLT-HAM,L2-L3,26.4

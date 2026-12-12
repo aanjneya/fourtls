@@ -4,8 +4,10 @@ export async function productApi(path, { signal, body } = {}) {
     cache: 'no-store',
     ...(body === undefined ? {} : {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      ...(body instanceof FormData ? { body } : {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
     }),
   })
   const result = await response.json().catch(() => null)
@@ -19,13 +21,14 @@ export async function productApi(path, { signal, body } = {}) {
 export const openOrder = (order) => !['closed', 'delivered', 'cancelled', 'canceled', 'void', 'deleted']
   .includes(order.status.toLowerCase())
 
-export function productParts(atlas, product) {
+export function productParts(atlas, product, findingIds) {
   const parts = new Map(atlas.parts.map((part) => [part.id, part]))
   const forecast = new Map((product.forecast?.details.parts || []).map((row) => [row.part, row]))
   return product.bom.flatMap((line) => {
     const part = parts.get(line.part)
     if (!part || !part.suppliers.length) return []
-    const issues = atlas.issues.filter((issue) => issue.part_id === part.id && issue.status !== 'resolved')
+    const issues = atlas.issues.filter((issue) => issue.part_id === part.id && issue.status !== 'resolved'
+      && (!findingIds || findingIds.includes(issue.id)))
     const cover = forecast.get(part.id)?.days_of_cover
     const highest = issues.reduce((current, issue) => !current || issue.severity > current.severity ? issue : current, null)
     const low = cover != null && cover < 7

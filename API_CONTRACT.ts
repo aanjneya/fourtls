@@ -716,7 +716,8 @@ export const API_ROUTES = {
   DECISIONS: '/api/decisions', // GET ?status= or ?for_buyer=true (current decisions and follow-up records)
   DECISION_APPROVE: '/api/decisions/:id/approve', // POST DecideRequest
   DECISION_REJECT: '/api/decisions/:id/reject', // POST DecideRequest, an assigned signer can decline the recommendation
-  TRACE: '/api/trace', // GET ?limit=&agent=&run_id=&trace_id= -> AgentLogEntry[]. Defaults to the full selected run or 200 recent entries.
+  TRACE: '/api/trace', // GET ?limit=&agent=&run_id=&trace_id=&product_id= -> AgentLogEntry[].
+  ACTIVE_AGENTS: '/api/agents/active', // GET -> Array<{agent: string; task: string; run_id: string; started_at: string}>.
   BUYER_ACTIVITY: '/api/buyer-activity', // GET -> BuyerActivity[]; latest 400 steps without document payloads
   RISK: '/api/risk', // GET -> RiskScore[]; ?current=true selects the latest grade per entity before ranking
   RISK_REFRESH: '/api/risk/refresh', // POST -> ActionRun; recheck external signals against current orders
@@ -746,6 +747,7 @@ export const API_ROUTES = {
 // GET /api/atlas • the current material, evidence and issue graph.
 // GET /api/atlas/sources/{id} • download the exact bytes of a version.
 // POST /api/atlas/import • multipart "files", including relative folder paths.
+// POST /api/atlas/demo/reset-ecp48 • restores the configured isolated ECP-48 demo baseline.
 export interface SourceVersion {
   id: number; path: string; sha256: string; bytes: number; run_id: string; created_at: string;
   state: 'mapped' | 'indexed' | 'review' | 'failed'; note: string; tables: string[];
@@ -768,6 +770,8 @@ export interface Assembly {
 }
 export interface Atlas {
   handoff?:Handoff|null;
+  ecp48_demo_reset?:boolean;
+  ecp48_demo_finding_ids?:number[];
   employees:Employee[]; vendors:SupplierProfile[]; locations:Location[];
   customer:string; site:string; buyer:string; brand:string; offline:boolean;
   products:Assembly[]; parts:AssemblyPart[]; sources:SourceVersion[]; issues:Issue[];
@@ -778,6 +782,8 @@ export interface Atlas {
 export interface ImportReport {
   added:number; changed:number; skipped:number; status:'completed'|'partial'|'unchanged';
   run_id?:string; review:string[]; failures?:ActionRun['failures'];
+  new_finding_ids?:number[]; simulated_requests?:number;
+  demo_emails_sent?:number; email_failures?:number;
 }
 export interface PriceNotice {
   previous:number; price:number; currency:string; from:string; source:string;

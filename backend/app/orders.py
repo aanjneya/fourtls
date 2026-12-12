@@ -3,15 +3,21 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..agents import order_agent
 from ..core.mail import MailError
+from ..core.config import offline_request
 from ..core.store import init_db
 from . import ok
 
-router = APIRouter(prefix="/api/orders")
+def require_live_writes(request: Request):
+    if request.method == "POST" and offline_request.get():
+        raise HTTPException(409, "New Order actions are disabled in offline preview.")
+
+
+router = APIRouter(prefix="/api/orders", dependencies=[Depends(require_live_writes)])
 
 
 class CreateOrderBody(BaseModel):

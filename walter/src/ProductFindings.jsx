@@ -52,6 +52,7 @@ export function FindingCards({ findings, onSelect }) {
           {severityLabels[row.severity] || 'Unrated'}{severityLabels[row.severity] && ' · ' + row.severity + '/5'}
         </span>
         {row.reference && <small>{row.reference}</small>}
+      {row.newlyRaised && <span className="badge">New from import</span>}
       </span>
       <b>{row.title}</b>
       {row.supplier && <small>{row.supplier}</small>}
@@ -60,14 +61,14 @@ export function FindingCards({ findings, onSelect }) {
     </div>,
   )}</div>
 }
-export function ProductFindings({ list, select }) {
+export function ProductFindings({ list, select, newFindings = [], importScoped }) {
   const rows = list.flatMap((choice) => findingsFor(choice).map((row) => ({
-    ...row, id: choice.mid + '/' + row.id, mid: choice.mid,
+    ...row, id: choice.mid + '/' + row.id, mid: choice.mid, newlyRaised: newFindings.includes(row.issueId),
     title: choice.part.name + ' · ' + row.title,
-  }))).sort((a, b) => b.severity - a.severity)
-  return <div className="activity"><h2>Product findings</h2>
-    <p>{rows.length} findings across this product</p>
+  }))).sort((a, b) => Number(b.newlyRaised) - Number(a.newlyRaised) || b.severity - a.severity)
+  return <div className="activity"><h2>{importScoped ? 'Import findings' : 'Product findings'}</h2>
+    <p>{rows.length} supplier {rows.length === 1 ? 'finding' : 'findings'} {importScoped ? 'raised from imported evidence' : 'across this product'}</p>
     <FindingCards findings={rows} onSelect={(row) => select(row.mid)} />
-    {!rows.length && <p>No supplier follow-ups are needed for this product.</p>}
+    {!rows.length && <p>{importScoped ? 'This import did not raise a new supplier follow-up.' : 'No supplier follow-ups are needed for this product.'}</p>}
   </div>
 }

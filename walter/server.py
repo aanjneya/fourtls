@@ -66,14 +66,14 @@ def ledger(item=None):
         return json.dumps([dict(payload=json.loads(b),parent=p,hash=h) for b,p,h in db.execute('SELECT payload,parent,hash FROM events ORDER BY seq')],separators=(',',':'),ensure_ascii=False).encode()
 
 PRODUCT_READS = re.compile(
-    r'/api/(?:assignments|orders(?:/status|/[A-Z0-9-]+)?|atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
+    r'/api/(?:assignments|agents/active|trace|orders(?:/status|/[A-Z0-9-]+)?|atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
     r'profiles/(?:suppliers(?:/[A-Z0-9-]+)?|materials/[A-Z0-9-]+/activity)|risk|'
     r'contracts/amendments|negotiation/comparable-rfq/[A-Z0-9-]+|'
     r'sourcing/(?:capacity|opportunities|supplier-updates|(?:advisor|scout)/[A-Z0-9-]+))'
 )
 PRODUCT_WRITES = re.compile(
     r'/api/(?:assignments/[0-9]+/prepare|orders(?:/poll|/benchmark-nudge|/[A-Z0-9-]+/(?:proceed|push|approve|cancel|read))?|'
-    r'chaser/(?:outreach|drafts/[0-9]+/review)|negotiation/comparable-rfq/[A-Z0-9-]+)'
+    r'chaser/(?:outreach|drafts/[0-9]+/review)|negotiation/comparable-rfq/[A-Z0-9-]+|atlas/demo/reset-ecp48)'
 )
 
 
@@ -93,10 +93,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.command!='HEAD':self.wfile.write(b)
     def do_HEAD(self): self.do_GET()
 
-    def product_api(self, body=None):
-        conn = HTTPConnection('127.0.0.1', 8017, timeout=90)
+    def product_api(self, body=None, content_type='application/json'):
+        conn = HTTPConnection('127.0.0.1', int(os.environ.get('WALTER_PRODUCT_API_PORT', '8017')), timeout=90)
         try:
-            headers = {'Content-Type': 'application/json'} if body is not None else {}
+            headers = {'Content-Type': content_type} if body is not None else {}
             conn.request(self.command, self.path, body, headers)
             upstream = conn.getresponse()
             payload = upstream.read()
@@ -111,8 +111,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urlsplit(self.path).path
         product = PRODUCT_WRITES.fullmatch(path)
-        if not product and self.path!='/api/events':return self.send_error(404)
+        importing = path == '/api/atlas/import'
+        if not product and not importing and self.path!='/api/events':return self.send_error(404)
         if self.headers.get('Host','').split(':')[0] not in ('127.0.0.1','localhost') or self.headers.get('Origin')!='http://'+self.headers['Host']:return self.send_error(403)
+        if importing:
+            if self.headers.get_content_type() != 'multipart/form-data':
+                return self.send_error(415)
+            try:
+                size = int(self.headers.get('Content-Length', 0))
+            except ValueError:
+                return self.send_error(400)
+            if not 0 < size <= 81 * 1024 * 1024:
+                return self.send_error(413)
+            return self.product_api(self.rfile.read(size), self.headers['Content-Type'])
         if self.headers.get_content_type()!='application/json':return self.send_error(415)
         try:
             n=int(self.headers.get('Content-Length',0))

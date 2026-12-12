@@ -88,7 +88,7 @@ class Coordinator:
                     context["retry"] = dict(name=event.name, payload=event.payload, source=event.source, target=sub.agent)
                 token = trace.event_context.set(context)
                 try:
-                    with observability.span(sub.agent, event.name, event.payload):
+                    with trace.working(sub.agent, event.name), observability.span(sub.agent, event.name, event.payload):
                         sub.handler(event)
                 except Exception as exc:  # one agent failing must not stop the loop
                     trace.log(

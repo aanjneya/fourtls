@@ -26,6 +26,7 @@ POLL_INTERVAL_SECONDS = 15
 MAX_NEGOTIATION_ROUNDS = 4
 
 _poller_lock = threading.Lock()
+_reply_poll_lock = threading.Lock()
 _poller_started = False
 
 
@@ -1175,6 +1176,11 @@ def create_order(prompt: str, *, custom_email: Optional[str] = None, sync: bool 
 
 def poll_order_replies() -> dict[str, Any]:
     """Poll IMAP for real supplier replies to active autonomous orders and advance negotiations."""
+    with _reply_poll_lock:
+        return _poll_order_replies()
+
+
+def _poll_order_replies() -> dict[str, Any]:
     from .. import system
 
     s = get_settings()
@@ -1209,8 +1215,21 @@ def poll_order_replies() -> dict[str, Any]:
         stored_mids = {
             x for x in db.exec(select(m.InboxMessage.transport_message_id)).all() if x
         }
+        order_outboxes = db.exec(select(m.OutboxMessage).where(m.OutboxMessage.message_id.in_(mid_index))).all()
+        parents_by_id = {row.id: row.message_id for row in order_outboxes}
+        applied_inbox_ids = {message["inbox_id"] for order in active for message in order.messages
+                             if message.get("inbox_id") is not None}
+        previously_claimed = db.exec(select(m.InboxMessage).where(
+            m.InboxMessage.outbox_id.in_(parents_by_id), m.InboxMessage.id.not_in(applied_inbox_ids),
+            m.InboxMessage.transport_message_id.is_not(None),
+        ).order_by(m.InboxMessage.id)).all()
 
     incoming = mail.fetch_replies(list(mid_index.keys()), contacts, stored=stored_mids) if mid_index else []
+    incoming = [mail.IncomingMail(
+        uid="", message_id=row.transport_message_id, in_reply_to=parents_by_id[row.outbox_id],
+        references="", from_email=row.from_email, subject=row.subject, body=row.body,
+    ) for row in previously_claimed] + incoming
+    recovered_ids = {row.transport_message_id: row.id for row in previously_claimed}
     matched_count = 0
     updated_ids: set[str] = set()
     pending_events: list[dict[str, Any]] = []
@@ -1218,6 +1237,8 @@ def poll_order_replies() -> dict[str, Any]:
 
     with session() as db:
         for inc in incoming:
+            if not inc.message_id or inc.message_id in mid_index:
+                continue
             parents = (inc.in_reply_to.split() + inc.references.split())
             match = next((mid_index[p] for p in reversed(parents) if p in mid_index), None)
             if not match:
@@ -1237,6 +1258,8 @@ def poll_order_replies() -> dict[str, Any]:
             spec = dict(order.spec)
             threads = dict(spec.get("threads") or {})
             t = dict(threads.get(sup_id) or {})
+            if (t.get("email") or "").casefold() != inc.from_email.strip().casefold():
+                continue
             cand = next((c for c in order.candidates if c["supplier_id"] == sup_id), order.candidates[0])
             outbox_id = (t.get("outbox_ids") or [None])[-1]
 
@@ -1247,7 +1270,7 @@ def poll_order_replies() -> dict[str, Any]:
                 continue
 
             # Record real InboxMessage and commit BEFORE calling OpenAI so SQLite never locks
-            inbox_msg = m.InboxMessage(
+            inbox_msg = db.get(m.InboxMessage, recovered_ids[inc.message_id]) if inc.message_id in recovered_ids else m.InboxMessage(
                 supplier_id=sup_id,
                 outbox_id=outbox_id,
                 from_email=inc.from_email,
@@ -1255,7 +1278,6 @@ def poll_order_replies() -> dict[str, Any]:
                 body=inc.body,
                 body_en=inc.body,
                 language="EN",
-                source="order_agent",
                 transport_message_id=inc.message_id,
             )
             db.add(inbox_msg)
