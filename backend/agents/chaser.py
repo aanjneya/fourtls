@@ -553,6 +553,9 @@ class Chaser(Agent):
             if len(rows) != 1:
                 return None
             row = rows[0]
+            from .order_agent import _ORDER_TAG_RE
+            if _ORDER_TAG_RE.search(row.subject or ""):
+                return None  # New Order owns replies to its own threads.
             if (not get_settings().mock_mode or s.get(OutboxReview, row.id)) and (
                     not row.sent_at or row.to_email.casefold() != m.from_email.strip().casefold()):
                 return None
