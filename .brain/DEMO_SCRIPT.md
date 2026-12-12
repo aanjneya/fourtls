@@ -1,18 +1,18 @@
 # Walter launch film
 
-## Should we switch suppliers? · 4:58
+## On time for whom? · 2:54 · V3
 
-On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private player](http://127.0.0.1:5197/?launch=1) and select **Play full film**. The browser copy is under `frontend/public/launch/`. On the editing Mac, `launch/build/` holds the full master, the captioned judging copy and a 90-second technical backup. Keep Acme recordings within the team and authorized judging channel.
+On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private player](http://127.0.0.1:5197/?launch=1) and select **Play full film**. On the editing Mac, use `launch/build/Walter-V3-Captioned-1080p.mp4` for judging. The selectable-caption master and 90-second fallback are beside it. The browser copy is under `frontend/public/launch/`. Keep Acme recordings within the team and authorized judging channel.
 
-1. **0:04** · The product separates into physical supply, intelligence and agent actions. The purchasing interview explains why gathering the evidence matters.
-2. **0:35** · The recorded offline run adds the letter after 407 files. Walter challenges the increase on 44,000 impellers. CNY 17,160 is the exposure if applied. The order stays intact.
-3. **0:48** · A graph connects the letter to the order, receipts and five kinds of risk signals. The Polymarket inputs are simulated. The clearance draft follows a trade alert. No message goes out.
-4. **1:28** · Chaser gets the 42,000-rotor shipment conflict. Another 37,000 need internal approval. At **1:48** the connected map gives way to the separate saved closure simulation. The impellers run out during production day 12 under zero arrivals.
-5. **2:22** · Cartons limit this week’s output. Try 6,873 usable cartons before ordering more. The 12 December archive shows 20,000 cartons received and the 42,000 rotors released after inspection.
-6. **2:43** · Compare suppliers, fix the duplicated volume and test a reply. At **3:14** the later quote turns out to be B. New orders need C from December 14. Walter withdraws both estimates and returns the unsent draft to the buyer.
-7. **3:58** · Lower Brier scores are better. A local delay test on 122 later lines scored 0.188 vs 0.198 for a constant baseline. **4:21** starts the proposed motor plant pilot, pricing and German market. All commercial results are hypothetical.
+1. **0:00** · Dongguan’s 43,500 impellers arrived on the promise date, 19 days after the request. Click the part to see the physical, intelligence and agent layers.
+2. **0:27** · The letter goes into a separate offline run. Walter challenges a 6% increase on an open order of 44,000. The CNY 6.46 price stands. Repeat under **Agent run → Run agents again**. Without the later portal file the local run stops at the original notice.
+3. **0:37** · Open supplier history. In **Profiles**, switch deadlines. Of 32 Dongguan impeller deliveries, 21 met the promise and 13 met the request. Guangzhou met 24 of 34 requests. These are date comparisons only. Click any mark to see its receipt.
+4. **1:02** · Train with 321 earlier settled lines. Test 122 later lines across parts. Supplier identity reduces probability error by 4.6% overall, but increases it by 2.6% on 14 impeller lines. See the limitations in `launch/PROFILING.md`.
+5. **1:27** · Toggle the simulated Polymarket inputs in **Signals**. Weather and trade rules are simulated too. This is a separate risk score. At **1:47** both routes meet at Yantian. Simulate no arrivals for 14 production days. Book stock runs out on day 12.
+6. **2:09** · Guangzhou quoted B. New orders need C from 14 December. Hold the switch. Seek matching terms and an alternate route. Nothing was sent or awarded.
+7. **2:28** · Verified receipts strengthen the record. Test €490 per motor plant per month, with suppliers replying free. Saving 20 minutes in each of 60 cases would return 20 hours a month. The price and time saving are pilot assumptions.
 
-For questions choose **Agent run → Run agents again**. A fresh database isolates the run. Without the later portal PDF the run stops at the original notice. In **Signals**, toggle the simulated markets and compare 7, 14 and 21 days. See `launch/COVERAGE.md`, `launch/INTELLIGENCE.md` and `launch/STRATEGY.md` on shaurya.
+See `launch/COVERAGE.md` for the agent inventory and `launch/STRATEGY.md` for the Lio rubric, interviews and market research. V2 remains available locally as a longer feature tour.
 
 ## The logistics walkthrough
 
