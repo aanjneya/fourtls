@@ -25,6 +25,9 @@ class Capability(StrEnum):
     ROTOR = "rotor_assembly"
 
 
+NO_PUBLIC_LEADS = "No manufacturer with a usable inline citation was found. Check a supplier catalogue."
+
+
 # Suggestions are selected locally from material descriptions. Never insert a customer string
 # into the instructions or forward an identifier, a drawing, or even a volume or country.
 _SCOPES = {
@@ -130,5 +133,5 @@ def search(capability):
                                      phrase, None, (perf_counter() - started) * 1000, counts,
                                      error=response is None)
     if not leads:
-        return [], "No manufacturer with a usable inline citation was found. Check a supplier catalogue."
+        return [], NO_PUBLIC_LEADS
     return leads, "Public leads only. Open the linked manufacturer pages and verify each claim before contact."

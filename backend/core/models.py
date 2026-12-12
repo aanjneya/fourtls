@@ -412,6 +412,14 @@ class Conflict(SQLModel, table=True):
     resolved_at: Optional[datetime] = None
 
 
+class FindingAssignment(SQLModel, table=True):
+    __tablename__ = "finding_assignments"
+    issue_id: int = Field(primary_key=True)
+    agent: str = "Chaser"
+    created_at: datetime = Field(default_factory=utcnow)
+    blocker: str = ""
+
+
 class Issue(SQLModel, table=True):
     __tablename__ = "issues"
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -794,3 +802,30 @@ class NegotiationOutcome(SQLModel, table=True):
     evidence: str = ""
     created_at: datetime = Field(default_factory=utcnow)
     mock: bool = True
+
+
+class AutonomousOrder(SQLModel, table=True):
+    """End-to-end autonomous order sourcing, negotiation, and buyer approval record."""
+    __tablename__ = "autonomous_orders"
+    id: str = Field(primary_key=True)
+    prompt: str
+    mode: str = "auto"  # auto | manual_supplier | live_email
+    stage: str = "spec"  # spec | selecting | negotiating | awaiting_approval | approved | cancelled
+    status_message: str = ""
+    unread: bool = True
+    is_custom_item: bool = False
+    part_id: str = Field(default="", index=True)
+    part_name: str = ""
+    spec: dict = _json(dict)
+    candidates: list = _json()
+    selected_supplier_id: str = ""
+    selected_supplier_name: str = ""
+    messages: list = _json()
+    proposal: dict = _json(dict)
+    notifications: list = _json()
+    buyer: str = ""
+    po_number: str = ""
+    outbox_id: Optional[int] = None
+    mock: bool = True
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)

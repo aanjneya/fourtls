@@ -211,6 +211,66 @@ def test_repeated_case_learns_from_verified_counter_without_extra_feedback(clien
     assert "1/1" in _post(client, _open(client) + "/advice", supplier_id=S2)["playbook"][0]
 
 
+def test_comparable_rfq_prepares_once_and_keeps_threads_private(client, monkeypatch):
+    from datetime import date
+    from backend.core.config import REPO_ROOT
+
+    monkeypatch.setattr(bids, "today", lambda: date(2026, 12, 12))
+    assert not system.run_full(data_root=REPO_ROOT / "challenge/acme-data")["failures"]
+    path = "/api/negotiation/comparable-rfq/CMP-ECP-003"
+    assert client.get(path).json()["data"]["case_id"] is None
+    first = _post(client, path)
+    assert first["delivery"] == "offline" and first["assigned"]
+    assert any(row["status"] == "draft" for row in first["suppliers"]), first
+    assert first == _post(client, path) == client.get(path).json()["data"]
+    case = client.get(ROOT + "/" + first["case_id"]).json()["data"]
+    assert len(case["supplier_ids"]) == 2 and case["additional_quantities"]
+    assert [event["action"] for event in case["timeline"][:2]] == ["opened", "chaser_assigned"]
+    assert {event["supplier_id"] for event in case["timeline"][2:]} == set(case["supplier_ids"])
+    assert len(case["timeline"]) == 4
+    for event in case["timeline"][2:]:
+        if event["action"] == "invite_blocked":
+            status = next(row for row in first["suppliers"] if row["supplier_id"] == event["supplier_id"])
+            assert status["status"] is None and status["next"]
+            continue
+        assert event["action"] == "invite"
+        with store.session() as db:
+            row = db.get(m.OutboxMessage, event["outbox_id"])
+            assert row.sent_at is None
+            assert all(sid not in row.body for sid in case["supplier_ids"])
+
+
+def test_agent_resumes_only_assigned_requests_after_existing_thread_clears(client):
+    from backend.app.rounds import resume_comparable_requests
+
+    url = _open(client)
+    path = "/api/negotiation/comparable-rfq/X"
+    existing, = store.add_all([m.OutboxMessage(supplier_id=S2, status="sent", subject="Existing request")])
+
+    resume_comparable_requests()
+    assert not client.get(path).json()["data"]["assigned"]
+    assert len(store.all_rows(m.OutboxMessage)) == 1
+
+    handoff = _post(client, path)
+    assert handoff["assigned"]
+    assert [row["status"] for row in handoff["suppliers"]] == ["draft", None]
+    assert "waiting on the existing supplier conversation" in handoff["suppliers"][1]["next"]
+    resume_comparable_requests()
+    assert len(store.all_rows(m.OutboxMessage)) == 2
+
+    with store.session() as db:
+        db.get(m.OutboxMessage, existing.id).status = "replied"
+        db.commit()
+    resume_comparable_requests()
+    resume_comparable_requests()
+
+    status = client.get(path).json()["data"]
+    assert status["case_id"] == handoff["case_id"]
+    assert [row["status"] for row in status["suppliers"]] == ["draft", "draft"]
+    case = client.get(url).json()["data"]
+    assert [event["supplier_id"] for event in case["timeline"] if event["action"] == "invite"] == [S1, S2]
+
+
 def test_unpriced_reply_creates_review_steps_without_acceptance(client):
     url = _open(client)
     draft = _send(client, url, S1)

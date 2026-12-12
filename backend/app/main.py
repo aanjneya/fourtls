@@ -25,7 +25,7 @@ from ..core import events, observability, policy, trace
 from ..core.replay import ReplayUnavailable
 from ..core.config import get_settings, offline_request
 from ..core.models import (
-    AgentLog, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage, RiskScore,
+    AgentLog, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage, OutboxReview, RiskScore,
     utcnow,
 )
 from ..core.store import query, session
@@ -82,6 +82,10 @@ async def lifespan(_: FastAPI):
         trace.new_run_id()
         system.bus().run_until_idle()  # resume committed decisions after every agent has subscribed
     stop = threading.Event()
+    from .assignments import work_assignments
+    threading.Thread(target=work_assignments, args=(stop,), daemon=True, name="supplier-assignments").start()
+    from ..agents.backup_scout import work as work_backup_scout
+    threading.Thread(target=work_backup_scout, args=(stop,), daemon=True, name="backup-scout").start()
     s = get_settings()
     if s.watch_interval_min > 0 and not s.mock_mode:
         threading.Thread(target=_watch_loop, args=(stop,), daemon=True, name="watcher").start()
@@ -89,6 +93,8 @@ async def lifespan(_: FastAPI):
         threading.Thread(target=_risk_loop, args=(stop,), daemon=True, name="risk-refresh").start()
     if s.chaser_poll_min > 0 and s.chaser_send and not s.mock_mode:
         threading.Thread(target=_chaser_poll_loop, args=(stop,), daemon=True, name="chaser-poll").start()
+    from ..agents import order_agent as _order_agent
+    _order_agent.ensure_poller_running()
     strategy = None
     if s.strategy_refresh_interval_min > 0 and not s.mock_mode:
         strategy = threading.Thread(target=_strategy_loop, args=(stop,), daemon=True, name="strategy-refresh")
@@ -523,7 +529,14 @@ def risk_liquidity_swap(req: LiquiditySwapRequest) -> dict:
 
 
 @app.get("/api/outbox")
-def outbox() -> dict:
+def outbox(part_id: str | None = None) -> dict:
+    if part_id is not None:
+        with session() as db:
+            rows = db.exec(select(OutboxMessage).join(OutboxReview, OutboxReview.outbox_id == OutboxMessage.id)
+                           .where(OutboxReview.history[0]["part_id"].as_string() == part_id,
+                                  OutboxReview.history[0]["mock"].as_boolean() == get_settings().mock_mode)
+                           .order_by(OutboxMessage.id.desc()).limit(100))
+            return ok(rows.all())
     return ok(_rows(OutboxMessage, order=OutboxMessage.id.desc()))
 
 
@@ -535,8 +548,9 @@ def changes(table: Optional[str] = None, limit: int = 500) -> dict:
 
 
 @app.get("/api/inbox")
-def inbox(with_forecast: bool = False) -> dict:
-    rows = _rows(InboxMessage, order=InboxMessage.id.desc())
+def inbox(with_forecast: bool = False, outbox_id: int | None = None) -> dict:
+    where = InboxMessage.outbox_id == outbox_id if outbox_id is not None else None
+    rows = _rows(InboxMessage, order=InboxMessage.id.desc(), where=where)
     if with_forecast:
         from ..agents.planner_outcomes import confirmation_forecasts
 
@@ -742,6 +756,10 @@ def truth_rows(table: str, limit: int = 1000, q: Optional[str] = None) -> dict:
 from .atlas import router as atlas_router
 
 app.include_router(atlas_router)
+from .assignments import router as assignments_router
+app.include_router(assignments_router)
+from .orders import router as orders_router
+app.include_router(orders_router)
 
 
 @app.get("/api/observability/scores")

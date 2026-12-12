@@ -90,6 +90,22 @@ def test_sensitive_templates_require_attributable_review(category, live, transpo
     assert trace.recent(agent="observability")[0].detail == "procurement-draft-feedback"
 
 
+def test_product_outreach_reserves_a_reviewable_draft_even_with_auto_send(live, transport):
+    row = live.post(OUTREACH, json={"supplier_id": "S", "category": "routine_status",
+                                   "po_number": "P", "part_id": "M", "draft_only": True}).json()["data"]
+    assert row["status"] == "draft"
+    transport.assert_not_called()
+    assert [message["id"] for message in live.get("/api/outbox?part_id=M").json()["data"]] == [row["id"]]
+    assert live.get("/api/outbox?part_id=OTHER").json()["data"] == []
+    review = REVIEW.format(row["id"])
+    edited = live.post(review, json={"buyer": "Felix", "action": "edit", "body": "Please review PO P."})
+    assert edited.json()["data"]["body"] == "Please review PO P."
+    transport.assert_not_called()
+    approved = live.post(review, json={"buyer": "Felix", "action": "approve"})
+    assert approved.json()["data"]["status"] == "sent"
+    transport.assert_called_once()
+
+
 def test_control_and_mock_modes_never_dispatch(monkeypatch, transport):
     client = TestClient(app)
     request = {"supplier_id": "S", "category": "routine_status"}

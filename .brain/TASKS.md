@@ -21,6 +21,7 @@
 
 ## Done
 
+- [x] @aanjneya Added autonomous New Order end-to-end flow on `feat/new-order-flow` with top-nav tab, live header notifications, ECN/BOM grounding, custom supplier discovery, multi-round negotiation, and Walter-tagged PO recording (`walter/`, `backend/agents/order_agent.py`, `backend/app/orders.py`, `backend/tests/test_orders.py`, `API_CONTRACT.ts`).
 - [x] @shaurya Walter V6 · 3:58 with a quieter opening, one supplier exchange, a longer forecast and impeller-to-tyre transition (launch/v6/, frontend/film/v6/). [Playback notes](DEMO_SCRIPT.md) on shaurya. V5 preserved.
 
 - [x] @shaurya Walter V5 · 3:58 on supplier profiles, predictive risk and preapproved follow-ups (launch/v5/, frontend/film/v5/). [Screening notes](DEMO_SCRIPT.md) on shaurya. V3, V4 and cinema unchanged.
