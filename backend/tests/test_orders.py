@@ -394,3 +394,62 @@ def test_supplier_clarification_question_gets_answered_not_countered(live_env, m
     assert "clarification" in mid["status_message"].lower()
     assert len(sent) == 2
     assert "thank you for your quote" not in sent[-1]["body"].lower()
+
+
+def test_ignores_tooling_cost_and_picks_rev_c_compliant_supplier(live_env, monkeypatch):
+    client, sent = live_env
+    order = client.post(
+        "/api/orders",
+        json={"prompt": "50,000 impellers by Feb 20 2027 under CNY 6.00", "sync": True},
+    ).json()["data"]
+    dg_mail = next(e for e in sent if "dg-precision" in e["to"])
+    pr_mail = next(e for e in sent if "prorotor" in e["to"])
+
+    monkeypatch.setattr(
+        mail,
+        "fetch_replies",
+        lambda mids, contacts, stored=None: [
+            IncomingMail(
+                "401", "<dg-real@s>", dg_mail["message_id"], dg_mail["message_id"], dg_mail["to"], "Re: RFQ",
+                "For 50,000 pcs CMP-ECP-003 to drawing Rev. C, our quotation is CNY 6.46 per piece, with a production lead time of 70 days.",
+            ),
+            IncomingMail(
+                "402", "<pr-real@s>", pr_mail["message_id"], pr_mail["message_id"], pr_mail["to"], "Re: RFQ",
+                "We currently manufacture PR-IM-0312 to Acme drawing rev. B and have not received a rev. C drawing. "
+                "Please send the rev. C drawing. The tool insert cost is USD 18,000 and would normally be chargeable to Acme.",
+            ),
+        ],
+    )
+    client.post("/api/orders/poll")
+    # ProRotor asked for rev. C drawing (no unit price) -> Dongguan is the only rev. C priced quote; proceed picks Dongguan!
+    proceeded = client.post(f"/api/orders/{order['id']}/proceed").json()["data"]
+    assert proceeded["selected_supplier_id"] == "SUP-0019"
+    assert proceeded["messages"][-1]["currency"] == "CNY"
+    assert proceeded["messages"][-1]["proposed_price"] < 6.46
+
+
+def test_bimonthly_benchmark_nudge_targets_slower_suppliers_and_enforces_cooldown(live_env):
+    client, sent = live_env
+    with store.session() as db:
+        for sid, bench in [("SUP-0019", "slower"), ("SUP-0010", "slower"), ("SUP-0011", "faster")]:
+            prof = db.get(SupplierProfile, sid)
+            if prof:
+                prof.benchmark = bench
+                db.add(prof)
+        db.commit()
+
+    # Dry run previews without sending
+    preview = client.post("/api/orders/benchmark-nudge?cadence_days=60&dry_run=true").json()["data"]
+    assert {x["supplier_id"] for x in preview["sent"]} == {"SUP-0019", "SUP-0010"}
+    assert len(sent) == 0
+
+    # Live run sends once to slower suppliers only
+    first = client.post("/api/orders/benchmark-nudge?cadence_days=60").json()["data"]
+    assert {x["supplier_id"] for x in first["sent"]} == {"SUP-0019", "SUP-0010"}
+    assert len(sent) == 2
+
+    # Second run within 60 days skips both due to cooldown
+    second = client.post("/api/orders/benchmark-nudge?cadence_days=60").json()["data"]
+    assert second["sent"] == []
+    assert {x["supplier_id"] for x in second["skipped"]} == {"SUP-0019", "SUP-0010"}
+    assert len(sent) == 2
