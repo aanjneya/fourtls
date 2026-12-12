@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter extended product film and risk replay (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). Capture frontend-integration separately.
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Walter 4:58 film and interactive risk replay on shaurya (launch/, frontend/film/, frontend/src/launch/, frontend/public/launch/, frontend/tests/launch.spec.ts). Includes the a021ab7 Product and Network captures, next-day receipts and a separate 90-second stage cut. [Viewing notes](DEMO_SCRIPT.md)
 
 - [x] @shaurya Walter launch film, supplier decision replay and pitch research on shaurya (launch/, frontend/film/, frontend/src/launch/, backend/app/studio.py). See [presenter notes](DEMO_SCRIPT.md). Both prior guided demos remain available.
 

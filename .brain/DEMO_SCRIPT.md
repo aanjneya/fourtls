@@ -1,15 +1,18 @@
 # Walter launch film
 
-## Should we switch suppliers? · 2:30
+## Should we switch suppliers? · 4:58
 
-On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private preview](http://127.0.0.1:5197/?launch=1) and select **Play full film**. The compact MP4 is under `frontend/public/launch/`. The master and a version with visible captions stay on the editing laptop in `launch/build/`. Keep Acme recordings within the team and authorized judging channel.
+On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private player](http://127.0.0.1:5197/?launch=1) and select **Play full film**. The browser copy is under `frontend/public/launch/`. On the editing Mac, `launch/build/` holds the full master, the captioned judging copy and a 90-second technical backup. Keep Acme recordings within the team and authorized judging channel.
 
-1. **0:04** · The click opens three planes. Two suppliers share Yantian. One impeller is used in three pumps. The factory stop is hypothetical.
-2. **0:35** · A recorded offline run adds the withheld notice after 407 files. Walter challenges the proposed increase. Applying it to 44,000 units would add CNY 17,160. The order stays unchanged.
-3. **1:14** · The later portal quote is B. New orders require C from Dec 14. Walter withdraws both cost and timing suggestions. The buyer reviews the unsent draft.
-4. **1:45** · The supplier can fix the quote. Peer figures stay private. The network, subscription price and year-three target are hypotheses.
+1. **0:04** · The product separates into physical supply, intelligence and agent actions. The purchasing interview explains why gathering the evidence matters.
+2. **0:35** · The recorded offline run adds the letter after 407 files. Walter challenges the increase on 44,000 impellers. CNY 17,160 is the exposure if applied. The order stays intact.
+3. **0:48** · A graph connects the letter to the order, receipts and five kinds of risk signals. The Polymarket inputs are simulated. The clearance draft follows a trade alert. No message goes out.
+4. **1:28** · Chaser gets the 42,000-rotor shipment conflict. Another 37,000 need internal approval. At **1:48** the connected map gives way to the separate saved closure simulation. The impellers run out during production day 12 under zero arrivals.
+5. **2:22** · Cartons limit this week’s output. Try 6,873 usable cartons before ordering more. The 12 December archive shows 20,000 cartons received and the 42,000 rotors released after inspection.
+6. **2:43** · Compare suppliers, fix the duplicated volume and test a reply. At **3:14** the later quote turns out to be B. New orders need C from December 14. Walter withdraws both estimates and returns the unsent draft to the buyer.
+7. **3:58** · Lower Brier scores are better. A local delay test on 122 later lines scored 0.188 vs 0.198 for a constant baseline. **4:21** starts the proposed motor plant pilot, pricing and German market. All commercial results are hypothetical.
 
-**For questions** · Choose **Agent run → Run agents again**. A fresh run creates a private temporary database. Without the later portal file the run stops at the original notice. The film always includes the recorded second drop. See `launch/README.md`, `launch/EVIDENCE.md` and `launch/STRATEGY.md` on shaurya for details.
+For questions choose **Agent run → Run agents again**. A fresh database isolates the run. Without the later portal PDF the run stops at the original notice. In **Signals**, toggle the simulated markets and compare 7, 14 and 21 days. See `launch/COVERAGE.md`, `launch/INTELLIGENCE.md` and `launch/STRATEGY.md` on shaurya.
 
 ## The logistics walkthrough
 
