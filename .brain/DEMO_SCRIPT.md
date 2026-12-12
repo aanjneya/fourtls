@@ -1,5 +1,15 @@
 # Walter launch film
 
+## Keep the line running · 3:58 · V6
+
+Play `launch/build/Walter-V6-Captioned-1080p.mp4` locally or `launch/v6/Walter-V6.mp4` from shaurya. Keep Acme within the team and authorized judging channel. See `launch/v6/README.md` for evidence. The browser player still uses V3.
+
+1. **0:00–0:38** · Why do 82,627 wheels run out on day 12? The three planes connect physical supply, intelligence and agents. Agents can handle preapproved follow-ups. A price increase needs review.
+2. **0:38–1:54** · Each light is one delivery. Dongguan kept 21 promises but met only 13 factory deadlines. Verify the missing boxes. Remember past replies and deals. An example supplier offers to ship half tomorrow.
+3. **1:54–2:58** · Follow one order of 32,000 wheels from its profile to a one-in-five delay estimate. Radar adds external signals. Seven shipments share Yantian. Simulate zero arrivals. Stock runs out on day 12.
+4. **2:58–3:30** · The cheaper quote uses the old drawing. Keep the order, request the current design at a lower volume and ask for another route. The buyer approves any switch. The impeller becomes a truck tyre.
+5. **3:30–3:58** · A hypothetical 1% improvement could save CNY 1.06m gross. At €490 per plant per month the year-three target of 200 plants would bring €1.176m annually.
+
 ## Keep the line running · 3:58 · V5
 
 Play `launch/build/Walter-V5-Captioned-1080p.mp4` locally or `launch/v5/Walter-V5.mp4` from shaurya. Keep Acme within the team and authorized judging channel. See `launch/v5/README.md` for the evidence and sources. The browser player still uses V3.
