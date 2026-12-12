@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **Langfuse bonus** · The pooled check scored 85.7%. After separating the unsigned draft, both checks scored 100%. Independent local runs give 6/7 then 6/6 and 1/1. Different denominators rule out a model accuracy claim. Show the buyer’s waiver warning, four malformed drafts caught and 15 original prices preserved. The 50-order approval test is a separate synthetic replay.
+
 - [x] **V9 judging** · Use €490 per client per month across sites. The 200-client target implies €1.176m a year. Older tours still price by plant. The 70% supplier scenario loses its estimate when revision C is required. The 20,000-wheel flight is a simulation against an existing order. No booking or savings were confirmed. See `launch/v9/README.md` on shaurya.
 
 - [x] **V7 evidence for judging** · Use the recorded run for the price letter. The one-in-five delay estimate is for one historical order, 68% is a simulated Red Sea market reading and 44/100 is a supplier risk score. The port outage is a separate stress test. On shaurya, `python3 launch/v7/evidence.py` checks the numbers offline.

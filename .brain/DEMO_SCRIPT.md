@@ -1,5 +1,7 @@
 # Walter launch film
 
+**Langfuse bonus · 1:00** · Play `../LangfuseBonus/Walter-Langfuse/Walter-Langfuse.mp4` on the editing Mac. At **0:08** trace the pooled evidence check, at **0:30** show the unsigned waiver, then look for the two separate scores, four faulty drafts and editable reply. The compact copy is `Walter-Share.mp4` beside it.
+
 ## Same as last time? · 4:00 · Story film
 
 Play `launch/build/Walter-Same-as-last-time-Captioned-1080p.mp4` on the editing Mac. The 1080p master and `launch/same/Walter.mp4` have selectable captions. See `launch/same/README.md` for evidence. Keep Acme material in the team and authorized judging channel.

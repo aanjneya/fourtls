@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Langfuse bonus film and evaluation evidence (../LangfuseBonus/Walter-Langfuse/, outside the app)
-
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
@@ -22,6 +20,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Langfuse bonus · The Seventh Document. The one-minute film, judge brief, redacted trace evidence and 50-order offline replay are on the editing Mac in `../LangfuseBonus/Walter-Langfuse.zip`. For authorized judges only.
 
 - [x] @shaurya Walter · Same as last time? Four-minute story film with ten W agents, two orders and Future Paths (frontend/film/same/, launch/same/). [Screening notes](DEMO_SCRIPT.md) for the local cut. V7 and V9 preserved.
 - [x] @shaurya Walter V8 and V9 · 3:58 with final Walter OS captures, supplier memory, simulated backup flight, client pricing and subtitles (frontend/film/v9/, launch/v9/). [Screening notes](DEMO_SCRIPT.md) for the final supplier narration at ebfb851 on shaurya. Matching copies on main and devansh. V7 and V8 preserved.
