@@ -24,7 +24,10 @@ _run = ContextVar("observed_run", default="")
 
 @lru_cache(maxsize=1)
 def _client(host, public_key, secret_key):
-    from langfuse import Langfuse
+    try:
+        from langfuse import Langfuse
+    except ImportError:
+        return None
 
     # Route OTLP through real-time ingestion for the Cloud v2 observations API.
     return Langfuse(base_url=host, public_key=public_key, secret_key=secret_key, timeout=3,
@@ -33,9 +36,18 @@ def _client(host, public_key, secret_key):
 
 def _remote():
     s = get_settings()
-    if s.mock_mode or not (s.langfuse_enabled and s.langfuse_public_key and s.langfuse_secret_key):
+    pub = (s.langfuse_public_key or "").strip()
+    sec = (s.langfuse_secret_key or "").strip()
+    if (
+        s.mock_mode
+        or not s.langfuse_enabled
+        or not pub
+        or not sec
+        or pub.startswith(("pk-lf-...", "your_", "<"))
+        or sec.startswith(("sk-lf-...", "your_", "<"))
+    ):
         return None
-    return _client(s.langfuse_host, s.langfuse_public_key, s.langfuse_secret_key)
+    return _client(s.langfuse_host, pub, sec)
 
 
 def _trace_id(run_id: str) -> str:
