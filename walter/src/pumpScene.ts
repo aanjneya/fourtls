@@ -73,12 +73,12 @@ export function scene(host: HTMLDivElement, onPick: (key: string) => void) {
   rim.position.set(1, 4, -4)
   scene.add(key, rim, new T.HemisphereLight('#f1f7ff', '#b3c2d7', 0.73))
   const { root, position, parts } = pump()
-  const paints: { mat: T.MeshStandardMaterial; name: string }[] = []
+  const paints: { mat: T.MeshStandardMaterial; name: string; base: T.Color }[] = []
   parts.forEach(({ g, key }) =>
     g.traverse((obj) => {
       if (obj instanceof T.Mesh && obj.material instanceof T.MeshStandardMaterial) {
         obj.material = obj.material.clone()
-        paints.push({ mat: obj.material, name: key })
+        paints.push({ mat: obj.material, name: key, base: obj.material.color.clone() })
       }
     }),
   )
@@ -217,29 +217,38 @@ export function scene(host: HTMLDivElement, onPick: (key: string) => void) {
   const caster = new T.Raycaster(),
     down = new T.Vector2()
   const canvas = renderer.domElement
+  function hitPart(e: PointerEvent) {
+    const rect = canvas.getBoundingClientRect()
+    caster.setFromCamera(new T.Vector2(
+      (2 * (e.clientX - rect.left)) / rect.width - 1,
+      1 - (2 * (e.clientY - rect.top)) / rect.height,
+    ), camera)
+    let target = caster.intersectObject(root, true)[0]?.object
+    while (target && target.parent !== root) target = target.parent
+    return target
+  }
+  canvas.onpointermove = (e) => {
+    canvas.style.cursor = e.buttons ? 'grabbing' : hitPart(e) ? 'pointer' : 'grab'
+  }
+  canvas.onpointerleave = () => { canvas.style.cursor = '' }
   canvas.onpointerdown = (e) => {
     down.set(e.clientX, e.clientY)
+    canvas.style.cursor = 'grabbing'
   }
   canvas.onpointerup = (e) => {
     if (down.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 5) return
-    const rect = canvas.getBoundingClientRect()
-    caster.setFromCamera(
-      new T.Vector2(
-        (2 * (e.clientX - rect.left)) / rect.width - 1,
-        1 - (2 * (e.clientY - rect.top)) / rect.height,
-      ),
-      camera,
-    )
-    const hit = caster.intersectObject(root, true)[0]
-    let target = hit?.object.parent
-    while (target && target.parent !== root) target = target.parent
+    const target = hitPart(e)
+    canvas.style.cursor = target ? 'pointer' : 'grab'
     if (target) onPick(target.name)
   }
   return {
     highlight(name: string, color: string) {
-      for (const { mat, name: k } of paints) {
-        mat.emissive.set(k === name ? color : '#000000')
-        mat.emissiveIntensity = k === name ? 0.23 : 0
+      for (const { mat, name: k, base } of paints) {
+        const selected = k === name
+        mat.color.copy(base)
+        if (selected) mat.color.lerp(new T.Color(color), 0.65)
+        mat.emissive.set(selected ? color : '#000000')
+        mat.emissiveIntensity = selected ? 0.65 : 0
       }
       schedule()
     },

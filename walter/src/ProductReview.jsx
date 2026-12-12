@@ -4,7 +4,6 @@ import { Modal } from './UI'
 import { download } from './Evidence'
 import { fmt, fmtDate, money } from './logic.mjs'
 import { noticeExposure, openOrder, productApi, revisedOrders } from './product-data.mjs'
-import { ProductDrafts } from './ProductDrafts'
 
 function EvidenceLinks({ atlas, records = [] }) {
   const links = new Map()
@@ -137,17 +136,16 @@ export function ProductReview({ atlas, choice, product, refresh, refreshError, g
       productApi('contracts/audits', options),
       productApi('sourcing/advisor/' + partId, options),
       productApi('profiles/materials/' + partId + '/activity', options),
-      productApi('outbox?part_id=' + partId, options),
-    ]).then(([changes, updates, audits, advisor, activity, drafts]) => {
+    ]).then(([changes, updates, audits, advisor, activity]) => {
       if (request.signal.aborted) return
       setChecks({
         changes: changes.value || [], updates: updates.value || [],
         audits: (audits.value || []).filter((row) => row.part_id === mid),
-        advisor: advisor.value, activity: activity.value, drafts: drafts.value || [],
+        advisor: advisor.value, activity: activity.value,
         errors: {
           orders: changes.reason?.message || updates.reason?.message,
           contracts: audits.reason?.message || advisor.reason?.message,
-          follow: activity.reason?.message || drafts.reason?.message,
+          follow: activity.reason?.message,
         },
       })
     })
@@ -164,7 +162,7 @@ export function ProductReview({ atlas, choice, product, refresh, refreshError, g
     ['Contracts', checks?.errors.contracts ? 'Partial contract data' : hasRevisionCheck
       ? 'Review quote revision' : (checks?.audits.length || 0) + ' contract audit records'],
     ['Continuity', forecast?.days_of_cover == null ? 'Coverage unavailable' : forecast.days_of_cover + ' days of book cover'],
-    ['Follow-up', checks?.errors.follow ? 'Partial follow-up data' : (checks?.drafts.length || 0) + ' backend outbox records'],
+    ['Follow-up', checks?.errors.follow ? 'Partial follow-up data' : (checks?.advisor?.next_actions.length || 0) + ' recommended actions'],
   ]
   return <div className="activity">
     <div className="between">
@@ -185,11 +183,10 @@ export function ProductReview({ atlas, choice, product, refresh, refreshError, g
         <ChevronRight size={16} />
       </button>
       {hasRevisionCheck && <button className="textbtn" onClick={() => show('Contracts')}>Review blocked quote <ArrowRight size={14} /></button>}
-      <button className="primary full" onClick={() => show('Drafts')}>Review drafts <ArrowRight size={16} /></button>
     </>}
     {detail && checks && <Modal close={() => show('')} wide>
       <div className="eyebrow">{mid} · {part.name}</div>
-      <h2>{detail === 'Drafts' ? 'Review supplier drafts' : detail}</h2>
+      <h2>{detail}</h2>
       {detail === 'Orders' && <Orders atlas={atlas} part={part} checks={checks} revisions={revisions} />}
       {detail === 'Contracts' && <Contracts atlas={atlas} audits={checks.audits} advisor={checks.advisor} error={checks.errors.contracts} />}
       {detail === 'Continuity' && <Continuity atlas={atlas} choice={choice} product={product} advisor={checks.advisor} go={go} />}
@@ -206,10 +203,7 @@ export function ProductReview({ atlas, choice, product, refresh, refreshError, g
               <> <a href={entry.href} download>Source</a></>}
           </p>)}
         </details>}
-        <button className="secondary" onClick={() => show('Drafts')}>Review drafts</button>
       </>}
-      {detail === 'Drafts' && <ProductDrafts atlas={atlas} part={part} initial={checks.drafts}
-        onChange={(drafts) => setChecks((current) => ({ ...current, drafts }))} />}
       {detail === 'Impact' && <>
         {exposure.map(([ccy, value]) => <p key={ccy}>{money(ccy, value)} proposed exposure from indexed open-order audits.</p>)}
         {!exposure.length && <p>No supported price exposure is available for this part.</p>}

@@ -150,7 +150,7 @@ function AssemblyScene(props) {
     }
   }, [])
   useEffect(() => {
-    renderer.current?.highlight(key, color[tone])
+    renderer.current?.highlight(key, '#5068ff')
   }, [key, tone, product])
   const Icon = tone === 'green' ? CheckCircle2 : tone === 'red' ? TriangleAlert : CircleAlert
   return (
@@ -204,6 +204,8 @@ function AssemblyScene(props) {
                 key={k}
                 onClick={() => x && pick(x.mid)}
                 className={'partPin ' + x?.tone + (k === key ? ' selected' : '')}
+                aria-pressed={k === key}
+                disabled={!x}
                 aria-label={'Inspect ' + label[k]}
               >
                 <b>{label[k]}</b>
