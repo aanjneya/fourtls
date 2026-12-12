@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import sqlite3,os,datetime
 import json,mimetypes,sys,contextlib,re,threading,hashlib
 from urllib.parse import urlsplit
+from http.client import HTTPConnection, HTTPException
 from engine import build,open_db,ROOT,DB
 
 cached={}
@@ -64,9 +65,16 @@ def ledger(item=None):
             db.execute('INSERT INTO events(payload,parent,hash) values(?,?,?)',(json.dumps(payload,separators=(',',':'),ensure_ascii=False),parent,item['hash']))
         return json.dumps([dict(payload=json.loads(b),parent=p,hash=h) for b,p,h in db.execute('SELECT payload,parent,hash FROM events ORDER BY seq')],separators=(',',':'),ensure_ascii=False).encode()
 
+PRODUCT_READS = re.compile(
+    r'/api/(?:atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
+    r'profiles/materials/[A-Z0-9-]+/activity|sourcing/(?:supplier-updates|advisor/[A-Z0-9-]+))'
+)
+PRODUCT_WRITES = re.compile(r'/api/chaser/(?:outreach|drafts/[0-9]+/review)')
+
+
 class Handler(BaseHTTPRequestHandler):
-    def send(self,b,mime,attachment=None):
-        self.send_response(200)
+    def send(self,b,mime,attachment=None,*,status=200,disposition=None):
+        self.send_response(status)
         self.send_header('Content-Type',mime)
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Cache-Control','private, no-store')
@@ -74,18 +82,42 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('Cross-Origin-Resource-Policy','same-origin')
         self.send_header('X-Frame-Options','DENY')
-        if attachment:self.send_header('Content-Disposition','attachment; filename="'+attachment+'"')
+        if disposition:self.send_header('Content-Disposition',disposition)
+        elif attachment:self.send_header('Content-Disposition','attachment; filename="'+attachment+'"')
         self.end_headers()
         if self.command!='HEAD':self.wfile.write(b)
     def do_HEAD(self): self.do_GET()
+
+    def product_api(self, body=None):
+        conn = HTTPConnection('127.0.0.1', 8017, timeout=30)
+        try:
+            headers = {'Content-Type': 'application/json'} if body is not None else {}
+            conn.request(self.command, self.path, body, headers)
+            upstream = conn.getresponse()
+            payload = upstream.read()
+        except (OSError, HTTPException):
+            return self.send(b'{"detail":"The Product API is unavailable. Retry after it starts."}',
+                             'application/json', status=503)
+        finally:
+            conn.close()
+        return self.send(payload, upstream.headers.get('Content-Type', 'application/octet-stream'),
+                         status=upstream.status, disposition=upstream.headers.get('Content-Disposition'))
+
     def do_POST(self):
-        if self.path!='/api/events':return self.send_error(404)
+        path = urlsplit(self.path).path
+        product = PRODUCT_WRITES.fullmatch(path)
+        if not product and self.path!='/api/events':return self.send_error(404)
         if self.headers.get('Host','').split(':')[0] not in ('127.0.0.1','localhost') or self.headers.get('Origin')!='http://'+self.headers['Host']:return self.send_error(403)
         if self.headers.get_content_type()!='application/json':return self.send_error(415)
         try:
             n=int(self.headers.get('Content-Length',0))
             if n>48000 or n<=0:return self.send_error(413)
             data=json.loads(self.rfile.read(n))
+            if product:
+                if not isinstance(data, dict): return self.send_error(400)
+                if path == '/api/chaser/outreach':
+                    data['draft_only'] = True
+                return self.product_api(json.dumps(data).encode('utf-8'))
             return self.send(ledger(data),'application/json')
         except (ValueError,TypeError):
             return self.send_error(409,'Record changed. Refresh.')
@@ -99,6 +131,8 @@ class Handler(BaseHTTPRequestHandler):
             try:return self.send(read_state(),'application/json; charset=utf-8')
             except Exception:
                 return self.send_error(503,'History unavailable')
+        if PRODUCT_READS.fullmatch(path):
+            return self.product_api()
         if re.fullmatch('/source/[a-f0-9]{64}',path):
             if not DB.exists():return self.send_error(404)
             with contextlib.closing(open_db()) as db:

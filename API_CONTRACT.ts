@@ -722,7 +722,7 @@ export const API_ROUTES = {
   RISK_LIQUIDITY_SWAP: '/api/risk/liquidity-swap', // POST LiquiditySwapRequest -> offers 48h early payment in exchange for waiving rush fees
   SUPPLIER_LINK: '/api/supplier-link/:outbox_id', // GET -> SupplierLinkContext (zero-login native-language magic link)
   SUPPLIER_LINK_RESPOND: '/api/supplier-link/:outbox_id/respond', // POST SupplierLinkRespondRequest -> structured DeliveryAdvice/SupplierQuote directly to inbox
-  OUTBOX: '/api/outbox', // GET -> OutboxMessage[]
+  OUTBOX: '/api/outbox', // GET ?part_id= -> OutboxMessage[]
   PART_JOURNEY: '/api/part-journey', // GET ?material_id= -> rows of the part_journey view
   SETUP: '/api/setup', // GET -> CustomerSetup (approval matrix + autonomy switch)
   CHANGES: '/api/changes', // GET ?table= -> FieldChange[] (change log of the source of truth)
@@ -890,7 +890,7 @@ export interface NegotiationBrief {
 export interface OutreachRequest {
   supplier_id: string; category: 'routine_status' | 'quote_request' | 'positive_benchmark'
     | 'commercial_dispute' | 'price_pushback' | 'slower_benchmark' | 'escalation';
-  po_number?: string; part_id?: string;
+  po_number?: string; part_id?: string; draft_only?: boolean;
 }
 export interface ReviewDraft { action: 'approve' | 'edit' | 'reject'; buyer: string; body?: string }
 

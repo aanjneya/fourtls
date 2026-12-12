@@ -25,7 +25,7 @@ from ..core import events, observability, policy, trace
 from ..core.replay import ReplayUnavailable
 from ..core.config import get_settings, offline_request
 from ..core.models import (
-    AgentLog, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage, RiskScore,
+    AgentLog, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage, OutboxReview, RiskScore,
     utcnow,
 )
 from ..core.store import query, session
@@ -523,7 +523,14 @@ def risk_liquidity_swap(req: LiquiditySwapRequest) -> dict:
 
 
 @app.get("/api/outbox")
-def outbox() -> dict:
+def outbox(part_id: str | None = None) -> dict:
+    if part_id is not None:
+        with session() as db:
+            rows = db.exec(select(OutboxMessage).join(OutboxReview, OutboxReview.outbox_id == OutboxMessage.id)
+                           .where(OutboxReview.history[0]["part_id"].as_string() == part_id,
+                                  OutboxReview.history[0]["mock"].as_boolean() == get_settings().mock_mode)
+                           .order_by(OutboxMessage.id.desc()).limit(100))
+            return ok(rows.all())
     return ok(_rows(OutboxMessage, order=OutboxMessage.id.desc()))
 
 
@@ -535,8 +542,9 @@ def changes(table: Optional[str] = None, limit: int = 500) -> dict:
 
 
 @app.get("/api/inbox")
-def inbox(with_forecast: bool = False) -> dict:
-    rows = _rows(InboxMessage, order=InboxMessage.id.desc())
+def inbox(with_forecast: bool = False, outbox_id: int | None = None) -> dict:
+    where = InboxMessage.outbox_id == outbox_id if outbox_id is not None else None
+    rows = _rows(InboxMessage, order=InboxMessage.id.desc(), where=where)
     if with_forecast:
         from ..agents.planner_outcomes import confirmation_forecasts
 

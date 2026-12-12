@@ -1,8 +1,10 @@
 # Walter OS
 
-Run `./scripts/walter.sh` from the repository root with Node 22.12+ and Python 3.11+. Open [Walter](http://127.0.0.1:5177/). From this directory use `npm ci && npm run build && python3 server.py 5177`.
+Run `./scripts/walter.sh` from the repository root with Node 22.12+ and Python 3.12. Open [Walter](http://127.0.0.1:5177/). The launcher starts the Product API and indexes local Acme files if an API is not already listening on port 8017. Its default backend runs with `MOCK_MODE=true` and `CHASER_SEND=false`.
 
-This branch has its own React application and Python API. The manufacturing archive is read-only. Actions persist in a separate local SQLite journal. The app binds to loopback. Buyer and supplier views share one workstation and are not authenticated company accounts. Do not expose this service publicly. No real email, purchase, or ERP write is made by the app.
+The manufacturing archive is read-only. The pilot journal records actions from the shared buyer and supplier views. The app binds to loopback and those views share one workstation. Do not expose this service publicly.
+
+The Product page uses the indexed FastAPI workspace for the BOM, order lines, contract audit, continuity checks, evidence downloads and supplier drafts. Product draft approval follows the API's dispatch settings. With the default local launcher it records approval without sending mail. The narrated demo and the `?mock=1` view keep their frozen data.
 
 On a clean checkout the backend uses a frozen pilot snapshot, with a writable journal. Set WALTER_HISTORY to an existing Acme history database to follow updates. The app also detects the existing local WalterHistory installation and history/acme.sqlite3. For an independent local archive, run python3 history/sync.py seed and optionally python3 history/sync.py sync with PORTAL_API_TOKEN set privately. Use one collector. Never commit secrets, raw messages, downloads or journal files.
 

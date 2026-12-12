@@ -27,6 +27,7 @@ class OutreachRequest(BaseModel):
     category: Category
     po_number: Identifier | None = None
     part_id: Identifier | None = None
+    draft_only: bool = False
 
 
 class ReviewDraft(BaseModel):
@@ -154,7 +155,7 @@ class ChaserAutonomyService:
                 subject, text = "Supplier performance", _benchmark(db, req)
             subject += f" — {ref}" if ref else ""
             body = f"{ref}\n\n{text}" if ref else text
-            auto = policy.may_auto_send(req.category) and _transport_enabled()
+            auto = not req.draft_only and policy.may_auto_send(req.category) and _transport_enabled()
             row = OutboxMessage(supplier_id=req.supplier_id, to_email=recipient, body=body, body_en=body,
                                 language="en", subject=subject, message_id=mail.new_message_id(),
                                 run_id=trace.current_run_id(), status="sending" if auto else "draft")

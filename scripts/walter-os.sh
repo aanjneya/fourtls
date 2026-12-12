@@ -1,9 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../walter"
-if [ ! -f node_modules/.bin/vite ]; then npm ci; fi
-npm run build
+cd "$(dirname "$0")/.."
 case "${OSTYPE:-}" in
-  msys*|cygwin*) exec python server.py "${1:-5177}" ;;
-  *) exec python3 server.py "${1:-5177}" ;;
+  msys*|cygwin*) python_command=(py -3.12); backend_python=backend/.venv/Scripts/python.exe ;;
+  *) python_command=(python3); backend_python=backend/.venv/bin/python ;;
 esac
+
+if [ ! -f walter/node_modules/.bin/vite ]; then npm ci --prefix walter; fi
+npm run build --prefix walter
+
+if ! curl --max-time 2 -fs http://127.0.0.1:8017/api/health >/dev/null; then
+  if [ ! -x "$backend_python" ]; then "${python_command[@]}" -m venv backend/.venv; fi
+  if ! "$backend_python" -c 'from backend.app.studio import app' >/dev/null 2>&1; then
+    "$backend_python" -m pip install -r backend/requirements.txt
+  fi
+  MOCK_MODE=true CHASER_SEND=false REPLAY_DB_PATH='' DB_PATH=backend/data/workspace.db \
+    "$backend_python" -m backend.app.studio &
+  api_pid=$!
+  trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+  until curl --max-time 2 -fs http://127.0.0.1:8017/api/health >/dev/null; do
+    kill -0 "$api_pid" || exit 1
+    sleep 1
+  done
+fi
+
+"${python_command[@]}" walter/server.py "${1:-5177}"

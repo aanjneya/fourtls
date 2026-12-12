@@ -5,20 +5,17 @@ import {
   Minus,
   Focus,
   Layers,
-  Boxes,
   Rotate3D,
-  ChevronRight,
-  ChevronDown,
   TriangleAlert,
   CheckCircle2,
   CircleAlert,
-  ArrowUpRight,
-  MousePointer2,
 } from 'lucide-react'
 import { Activity } from './Activity'
 import { scene } from './pumpScene'
-import { Title, Mark, Source, Badge, Tile } from './UI'
-import { fmt, imp, names, partName, fmtDate } from './logic.mjs'
+import { Title } from './UI'
+import { fmt, imp, partName } from './logic.mjs'
+import { ProductReview } from './ProductReview'
+import { productApi, productParts } from './product-data.mjs'
 const map = { housing: ['005', '007'], impeller: ['003'], rotor: ['004'], board: ['001', '002'], bracket: ['006'] }
 const label = { housing: 'Housing', impeller: 'Impeller', rotor: 'Rotor', board: 'Board', bracket: 'Bracket' }
 const color = { red: '#c54a37', amber: '#c67a20', green: '#12856b' }
@@ -57,11 +54,51 @@ export function checkPart(data, events, mid) {
   return { mid, part, cover, late, issues, action, status, tone, sources, contractual }
 }
 export function Assembly(props) {
-  const { data, events, go, select, choose, demo } = props
+  if (props.demo || props.data.offline) return <AssemblyScene {...props} />
+  return <ConnectedAssembly {...props} />
+}
+
+function ConnectedAssembly(props) {
+  const [atlas, setAtlas] = useState(null)
+  const [error, setError] = useState('')
+  const [version, reload] = useState(0)
+  useEffect(() => {
+    const request = new AbortController()
+    productApi('atlas', { signal: request.signal }).then((result) => {
+      const products = result.products.filter((product) => productParts(result, product).length)
+      if (!products.length) throw new Error('No indexed product BOMs with supplier mappings are available.')
+      setAtlas({ ...result, products })
+      setError('')
+    }).catch((failure) => {
+      if (!request.signal.aborted) setError(failure.message)
+    })
+    return () => request.abort()
+  }, [version])
+  const refresh = () => {
+    setError('')
+    reload((value) => value + 1)
+  }
+  if (!atlas) return (
+    <section className="panel section" aria-live="polite">
+      <h2>{error ? 'Product data unavailable' : 'Loading indexed product data…'}</h2>
+      {error && <><p>{error}</p><button className="secondary" onClick={refresh}>Retry</button></>}
+    </section>
+  )
+  return <AssemblyScene {...props} atlas={atlas} refresh={refresh} refreshError={error} />
+}
+
+function AssemblyScene(props) {
+  const { data, events, demo, atlas } = props
+  const products = atlas ? atlas.products.map((product) => ({
+    ...product,
+    parts: productParts(atlas, product).map(({ mid }) => mid),
+    weekly: product.plan,
+    assembly: atlas.locations.find((location) => location.id === atlas.site)?.name || atlas.site,
+  })) : data.products
   const start = props.view?.startsWith('CMP-') ? props.view : imp
   const [product, pickProduct] = useState(
-      data.products.find((p) => p.id === 'FG-ECP-48' && p.parts.includes(start))?.id ||
-        data.products.find((p) => p.parts.includes(start))?.id ||
+      products.find((p) => p.id === 'FG-ECP-48' && p.parts.includes(start))?.id ||
+        products.find((p) => p.parts.includes(start))?.id ||
         'FG-ECP-48',
     ),
     [chosen, pick] = useState(start),
@@ -70,16 +107,16 @@ export function Assembly(props) {
   const host = useRef(),
     renderer = useRef(),
     items = useRef({})
-  const sku = data.products.find((p) => p.id === product) || data.products[0]
-  const list = sku.parts.map((mid) => checkPart(data, events, mid)).filter(Boolean)
+  const sku = products.find((p) => p.id === product) || products[0]
+  const list = atlas ? productParts(atlas, sku) : sku.parts.map((mid) => checkPart(data, events, mid)).filter(Boolean)
   const mapped = Object.entries(map).map(([key, ids]) => [key, list.find((x) => ids.includes(x.mid.slice(-3)))])
   items.current = Object.fromEntries(mapped)
   const choice = list.find((x) => x.mid === chosen) || list[0],
-    { part, mid, late, sources, status, tone, action, cover, contractual, issues } = choice
+    { mid, sources, status, tone, action } = choice
   const key = mapped.find(([, p]) => p?.mid === mid)?.[0]
-  const partner = sources.find((s) => s.id === action?.supplier) || sources[0]
+  const partner = sources?.find((s) => s.id === action?.supplier) || sources?.[0]
   useEffect(() => props.remember(mid), [mid, demo])
-  const queued = events.findLast(
+  const queued = !atlas && events.findLast(
     ({ payload: q }) =>
       q.type === 'handoff' &&
       q.mid !== mid &&
@@ -92,12 +129,6 @@ export function Assembly(props) {
       if (!sku.parts.includes(queued.mid)) pickProduct(product.id)
       pick(queued.mid)
     }
-  }
-  const r = late[0]
-  const open = () => {
-    select(partner.id)
-    if (action) go('inbox', action.id)
-    else go('profiles')
   }
   const change = (id) => {
     pickProduct(id)
@@ -133,7 +164,7 @@ export function Assembly(props) {
         }
         side={
           <div className="seg mode">
-            {data.products.map((p) => (
+            {products.map((p) => (
               <button className={p.id === sku.id ? 'active' : ''} key={p.id} onClick={() => change(p.id)}>
                 {p.id.slice(3)}
               </button>
@@ -151,7 +182,7 @@ export function Assembly(props) {
       <div className="networkLayout assemblyGrid">
         <div className="machine" data-tour="pump">
           <div className="machineTop between">
-            <div className="eyebrow">{sku.id.slice(3)} / Coolant pump</div>
+            <div className="eyebrow">{sku.id.slice(3)} / {atlas ? 'Illustrative pump' : 'Coolant pump'}</div>
             <div className="buttons">
               <span className="key red">At risk</span>
               <span className="key amber">Check</span>
@@ -179,7 +210,7 @@ export function Assembly(props) {
                 <span>{x?.status || 'No evidence'}</span>
               </button>
             ))}
-            {failed && <div className="diagramFallback">Choose a component below to inspect its record.</div>}
+            {failed && <div className="diagramFallback">Use the part selector to inspect a component.</div>}
           </div>
           <div className="machineFoot between">
             <button
@@ -211,60 +242,21 @@ export function Assembly(props) {
         </div>
         <section className={'panel partInfo section fade ' + tone} key={mid} data-tour="focusPart">
           <div className="between">
-            <div className="eyebrow">
-              {events.some((e) => e.payload.topic === 'brief-' + mid && e.payload.manifest === data.root)
-                ? 'Walter review · '
-                : ''}
-              {mid}
-            </div>
+            <select aria-label="Inspect part" value={mid} onChange={(event) => pick(event.target.value)}>
+              {list.map((item) => <option key={item.mid} value={item.mid}>
+                {atlas ? item.part.name : partName(item.mid)}
+              </option>)}
+            </select>
             <span className="stateChip">
               <Icon size={15} />
               {status}
             </span>
           </div>
-          <Activity {...props} choice={choice} partner={partner} />
+          {atlas
+            ? <ProductReview {...props} atlas={atlas} choice={choice} product={sku} />
+            : <Activity {...props} choice={choice} partner={partner} />}
         </section>
       </div>
-      <div className="between suphead">
-        <h3>
-          Parts <span>{list.length}</span>
-        </h3>
-        <button className="textbtn" onClick={() => go('home', mid)}>
-          Supplier network <ArrowRight size={16} />
-        </button>
-      </div>
-      <div className="partsRail">
-        {list.map((x) => (
-          <button
-            key={x.mid}
-            className={'partPick ' + x.tone + (mid === x.mid ? ' viewing' : '')}
-            onClick={() => pick(x.mid)}
-          >
-            <b>
-              {partName(x.mid)
-                .replace('Mounting bracket', 'Bracket')
-                .replace('Rotor assembly', 'Rotor')
-                .replace('Shipping carton', 'Carton')
-                .replace('Installation leaflet', 'Leaflet')}
-            </b>
-            <span className={'key ' + x.tone}>{x.status}</span>
-          </button>
-        ))}
-      </div>
-      <details className="quiet">
-        <summary>What the checks cover</summary>
-        <p>
-          Each tag shows the most urgent issue among date changes, approval, terms and seven days of book
-          inventory. A ten-day slip or less than seven days of cover marks risk. On plan applies only to these
-          checks. Prior receipt differences remain on each supplier’s record. Book quantities require physical
-          confirmation.
-        </p>
-        <p>
-          Illustrative pump. ProRotor fits the magnet segments into the rotor, so they do not count as a separate
-          purchase.
-        </p>
-        <Source data={data} match="master/bom.csv" title="Bill of materials" />
-      </details>
     </>
   )
 }
