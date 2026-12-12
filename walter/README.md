@@ -1,6 +1,6 @@
 # Walter OS
 
-Run `./scripts/walter-os.sh` from the repository root with Node 22.12+ and Python 3.11+. Open [Walter](http://127.0.0.1:5194/). From this directory use `npm ci && npm run build && python3 server.py 5194`.
+Run `./scripts/walter.sh` from the repository root with Node 22.12+ and Python 3.11+. Open [Walter](http://127.0.0.1:5177/). From this directory use `npm ci && npm run build && python3 server.py 5177`.
 
 This branch has its own React application and Python API. The manufacturing archive is read-only. Actions persist in a separate local SQLite journal. The app binds to loopback. Buyer and supplier views share one workstation and are not authenticated company accounts. Do not expose this service publicly. No real email, purchase, or ERP write is made by the app.
 
@@ -8,12 +8,14 @@ On a clean checkout the backend uses a frozen pilot snapshot, with a writable jo
 
 Play demo uses a frozen copy of snapshot 2, local synthetic narration and temporary events. The live archive remains untouched. ?mock=1 runs a local browser-only copy. Original document retrieval requires the connected archive. Only use inside the hackathon team.
 
-## One order across both workspaces
+Select **Network** for the 2D supplier map. Select **By part** to trace a component or simulate a route interruption.
 
-1. [Walter operations](http://127.0.0.1:5194/#ops) groups open reviews by component. Select **Impeller** and **Queue for Acme**. A Walter handoff is an internal event. It gives the buyer a review packet with references.
-2. [Acme operations](http://127.0.0.1:5194/#assembly) opens the part on a 3D pump. Select a check to see its evidence, or open the impact estimate to edit manual preparation time.
-3. Review the draft, then pass it to the local supplier view. Use a second tab on [Inbox](http://127.0.0.1:5194/#inbox) to reply. In the first tab, attribute the discrepancy, attach a reference and close or reopen the review. The log retains the original promise.
-4. [Sourcing](http://127.0.0.1:5194/#paths) models a future split while preserving open orders. The 14:00 archive has a new quote with the wrong drawing revision. Walter withholds the switch estimate and prepares a corrected quote request. The negotiation and trial screens remain conditional models.
+## One order across both views
+
+1. [Walter operations](http://127.0.0.1:5177/#ops) groups open reviews by component. Select **Impeller** and **Queue for Acme**. A Walter handoff is an internal event. It gives the buyer a review packet with references.
+2. [Acme operations](http://127.0.0.1:5177/#assembly) opens the part on a 3D pump. Select a check to see its evidence, or open the impact estimate to edit manual preparation time.
+3. Review the draft, then pass it to the local supplier view. Use a second tab on [Inbox](http://127.0.0.1:5177/#inbox) to reply. In the first tab, attribute the discrepancy, attach a reference and close or reopen the review. The log retains the original promise.
+4. [Sourcing](http://127.0.0.1:5177/#paths) models a future split while preserving open orders. The 14:00 archive has a new quote with the wrong drawing revision. Walter withholds the switch estimate and prepares a corrected quote request. The negotiation and trial screens remain conditional models.
 5. The standalone **Play demo** is a repeatable, narrated walkthrough of the earlier snapshot. The sample response and proposal are simulated. Closing the tour restores the live journal.
 
 ## What the pilot measures
@@ -24,7 +26,7 @@ For the impeller, two revised dates affect 89,500 units. A separate notice asks 
 
 ## Reproduce the checks
 
-Run these commands from this directory. The browser checks require Chrome installed locally. The flow check starts a separate test journal on port 5196. The tour and render checks expect the normal server on port 5194 unless testing an offline export.
+Run these commands from this directory. The browser checks require Chrome installed locally. The flow check starts a separate test journal on port 5196. The tour and render checks expect the normal server on port 5177 unless testing an offline export.
 
 ```sh
 npm test

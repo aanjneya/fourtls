@@ -11,7 +11,7 @@ guard=threading.Lock()
 def read_state():
     if not DB.exists() or os.environ.get('MOCK_MODE','').lower()=='true':
         snapshot='src/recording.json' if os.environ.get('MOCK_MODE','').lower()=='true' else 'src/current.json'
-        state=json.loads((ROOT/snapshot).read_text())
+        state=json.loads((ROOT/snapshot).read_text(encoding='utf-8'))
         state['archiveConnected']=False
         return json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()
     with guard,contextlib.closing(open_db()) as db:
@@ -114,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a):pass
 
 if __name__=='__main__':
-    port=int(sys.argv[1]) if len(sys.argv)>1 else 5194
+    port=int(sys.argv[1]) if len(sys.argv)>1 else 5177
     srv=ThreadingHTTPServer(('127.0.0.1',port),Handler)
     print(f'Walter is running at http://127.0.0.1:{port}/',flush=True)
     srv.serve_forever()

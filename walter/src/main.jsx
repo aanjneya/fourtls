@@ -65,7 +65,7 @@ import './style.css'
 const menu = [
   ['ops', 'Work', Layers3, 'work'],
   ['assembly', 'Product', Boxes, 'assembly'],
-  ['home', 'Network', Globe2, 'network'],
+  ['home', 'Network', Globe2, 'map'],
   ['inbox', 'Inbox', MessagesSquare, 'all'],
   ['client', 'Clients', BriefcaseBusiness, 'buyer'],
   ['profiles', 'Suppliers', ContactRound, 'profile'],
@@ -650,7 +650,7 @@ function Shell() {
                   }
                   onClick={() => {
                     if (demo) stop()
-                    go(key)
+                    go(key, key === 'home' ? 'map' : undefined)
                     if (key === 'lab') {
                       const part = s.parts.find((p) => p.annual && p.mid === mid) || s.parts.find((p) => p.annual)
                       select(part ? s.id : dong)

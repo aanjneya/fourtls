@@ -409,6 +409,39 @@ footer,
   min-height: clamp(486px, 55vh, 690px);
   box-shadow: inset 0 0 0 1px #0001;
 }
+.supplyMap {
+  display: grid;
+  grid-template-rows: auto minmax(390px, 1fr) auto;
+  min-height: clamp(486px, 55vh, 690px);
+  overflow: hidden;
+  container-type: inline-size;
+  background: #f1f6f3;
+}
+.supplyMapTools,
+.supplyMapCaption {
+  padding: 12px 16px;
+}
+.supplyMapCaption {
+  color: #526a64;
+  margin: 0;
+  font-size: 11px;
+}
+.supplyMap button[aria-pressed='true'] {
+  border-color: #007966;
+}
+@container (max-width: 610px) {
+  .supplyMap .mapNode button {
+    max-width: 24%;
+    padding: 4px 6px;
+    white-space: normal;
+  }
+  .supplyMap .mapNode b {
+    font-size: 10px;
+  }
+  .supplyMap .mapNode small {
+    display: none;
+  }
+}
 .globe canvas {
   position: absolute;
   inset: 0;

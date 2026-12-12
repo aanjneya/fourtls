@@ -34,7 +34,7 @@ try {
     if (m.type() === 'error') console.log(m.text().slice(0, 200))
   })
   const offlinePath = process.argv.find((arg) => arg.endsWith('.html')) || '../Walter.html'
-  await p.goto(frozen ? 'file://' + resolve(offlinePath) : 'http://127.0.0.1:5194/')
+  await p.goto(frozen ? 'file://' + resolve(offlinePath) : process.env.ROOM || 'http://127.0.0.1:5177/')
   await p.locator('.play').waitFor({ timeout: 5000 })
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(380)

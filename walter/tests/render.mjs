@@ -15,7 +15,7 @@ try {
   p.on('console', (m) => {
     if (m.type() === 'error') console.log(m.text().slice(0, 200))
   })
-  await p.goto(process.env.ROOM || 'http://127.0.0.1:5194/')
+  await p.goto(process.env.ROOM || 'http://127.0.0.1:5177/')
   await p.waitForTimeout(3200)
   console.log((await p.locator('body').innerText()).slice(0, 255))
   const grab = async (k) => {

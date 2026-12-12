@@ -1,8 +1,6 @@
 # Walter · CSEE Hack
 
-Start the local pilot with `./scripts/walter.sh` from the repository root, then open [Walter](http://127.0.0.1:5177). The [workspace guide](frontend/README.md) covers supported files, automatic refresh, the evidence model, forecast assumptions, research and tests.
-
-Run `./scripts/walter-os.sh` in a second terminal and open [Walter OS](http://127.0.0.1:5194/) for Devansh’s Operations, Inbox, Sourcing, and narrated demo. The [Walter workspace](http://127.0.0.1:5177/) still provides the 2D supply map. Each app uses its own local API and data store. See the [Walter OS guide](walter/README.md) for its setup and workflows.
+Start the local pilot with `./scripts/walter.sh` from the repository root, then open [Walter](http://127.0.0.1:5177). Select **Network** for the 2D supplier map or **Walter** for the operations view. The [workspace guide](walter/README.md) covers setup, the supplier inbox, sourcing and the narrated demo.
 
 4-person CSEE Hack repository for `aanjneya`, `leo`, `devansh`, and `shaurya` — powered by an automatic, zero-intervention **Second Brain** across Antigravity, Claude Code, and Codex CLI.
 

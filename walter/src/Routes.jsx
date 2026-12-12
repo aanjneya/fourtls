@@ -42,10 +42,11 @@ export function Routes(props) {
   const [part, change] = useState(data.suppliers.some((s) => s.parts.some((p) => p.mid === view)) ? view : imp),
     [closed, disrupt] = useState(view === 'outage'),
     [days, period] = useState(14)
+  const showMap = view === 'map' || view === 'globe'
   useEffect(() => {
-    if (view !== 'globe') props.remember(part)
+    if (!showMap) props.remember(part)
   }, [part, view])
-  if (view === 'globe') return <Network {...props} />
+  if (showMap) return <Network {...props} />
   const materials = [...new Set(data.suppliers.flatMap((s) => s.parts.map((x) => x.mid)))].sort()
   const partners = data.suppliers.filter((s) => s.parts.some((p) => p.mid === part))
   const p = partners[0].parts.find((p) => p.mid === part),
@@ -89,7 +90,7 @@ export function Routes(props) {
               <Users size={15} />
               Client team
             </button>
-            <button className="secondary" onClick={() => go('home', 'globe')}>
+            <button className="secondary" onClick={() => go('home', 'map')}>
               <Globe2 size={16} />
               Map
             </button>

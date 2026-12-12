@@ -33,7 +33,7 @@ import {
   BookOpen,
 } from 'lucide-react'
 import { fmt, pct, fmtDate, fmtTime, short, contest, partName, names, dong, imp, twin, pr } from './logic.mjs'
-import World from './World.jsx'
+import { SupplyMap } from './SupplyMap'
 
 export const colors = {
   'SUP-0010': ['#eeeffe', '#4a55c9'],
@@ -326,7 +326,7 @@ function Stress({ data, s, stress, days, setDays, setStress, go }) {
   )
 }
 export function Network(props) {
-  const { data, s, select, go, stress, setStress, big, setBig, days, setDays } = props
+  const { data, s, select, go, stress, setStress } = props
   return (
     <>
       <Title
@@ -353,18 +353,7 @@ export function Network(props) {
         Supply network
       </Title>
       <div className="networkLayout">
-        <World
-          data={data}
-          selected={s}
-          onSelect={(id) => {
-            select(id)
-            setStress('normal')
-          }}
-          stress={stress}
-          setStress={setStress}
-          big={big}
-          setBig={setBig}
-        />
+        <SupplyMap {...props} />
         <div className="panel detailPanel">
           {stress === 'normal' ? <Summary {...props} /> : <Stress {...props} />}
         </div>

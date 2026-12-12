@@ -1,0 +1,2 @@
+scripts/walter.sh text eol=lf
+scripts/walter-os.sh text eol=lf
