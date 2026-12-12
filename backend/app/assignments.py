@@ -5,6 +5,7 @@ from . import ok, _chaser
 from ..core.models import FindingAssignment, Issue, OutboxMessage, InboxMessage
 from ..core.store import session
 from ..agents.chaser_autonomy import ChaserAutonomyService, OutreachError
+import logging
 
 router = APIRouter(prefix="/api/assignments")
 TYPES = {"unconfirmed_po", "po_confirmation_mismatch", "missing_from_tracker", "tracker_mismatch",
@@ -26,7 +27,10 @@ def progress(db, assignment):
     messages = db.exec(select(OutboxMessage).where(OutboxMessage.issue_id == issue.id)
                        .order_by(OutboxMessage.id)).all()
     timeline = [dict(at=assignment.created_at, text="Assigned to Chaser", kind="assigned")]
-    status = "Ready to prepare request"
+    status = "Preparing supplier request"
+    if assignment.blocker:
+        status = "Waiting on existing supplier thread"
+        timeline.append(dict(at=None, text=assignment.blocker, kind="blocked"))
     for message in messages:
         timeline.append(dict(at=message.sent_at, text=f"Message #{message.id}: {message.status}",
                              kind=message.status, body=message.body, outbox_id=message.id))
@@ -51,7 +55,6 @@ def assignments():
 
 @router.post("/{issue_id}/prepare")
 def prepare(issue_id: int):
-    synchronize()
     service = ChaserAutonomyService(_chaser())
     try:
         with session() as db:
@@ -76,3 +79,33 @@ def prepare(issue_id: int):
             return ok(progress(db, db.get(FindingAssignment, issue_id)))
     except OutreachError as error:
         raise HTTPException(error.status, str(error)) from error
+
+
+def work_assignments(stop):
+    while not stop.is_set():
+        try:
+            synchronize()
+            with session() as db:
+                pending = [row.issue_id for row in db.exec(select(FindingAssignment))]
+            for issue_id in pending:
+                if stop.is_set():
+                    return
+                with session() as db:
+                    issue = db.get(Issue, issue_id)
+                    if not issue or issue.status == "resolved":
+                        continue
+                    if db.exec(select(OutboxMessage.id).where(OutboxMessage.issue_id == issue_id)).first():
+                        continue
+                blocker = ""
+                try:
+                    prepare(issue_id)
+                except HTTPException as error:
+                    blocker = str(error.detail)
+                with session() as db:
+                    assignment = db.get(FindingAssignment, issue_id)
+                    assignment.blocker = blocker
+                    db.add(assignment)
+                    db.commit()
+        except Exception:
+            logging.exception("Could not process supplier assignments")
+        stop.wait(15)

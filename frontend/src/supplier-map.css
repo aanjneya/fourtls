@@ -156,3 +156,16 @@
     animation: none;
   }
 }
+.pannableMap { cursor: grab; touch-action: none; user-select: none; }
+.draggingMap { cursor: grabbing; }
+.mapPanLayer { position: absolute; inset: 0; }
+.mapPanLayer .cartography { animation: none; }
+.mapPanLayer .plantPoint { display: grid; place-items: center; padding: 0; gap: 0; }
+.mapPanLayer .plantPoint > svg { display: block; margin: 0; flex-shrink: 0; }
+.mapPanLayer .plantPoint > span { left: 50%; transform: translateX(-50%); top: 38px; }
+.mapReset { position: absolute; right: 12px; bottom: 12px; z-index: 4; background: white; border: 1px solid #c9d6d1; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.flight .routeDotTarget { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
+.flight .routeDotTarget:hover, .flight .routeDotTarget:focus-visible { fill: #00796620; stroke: var(--accent); stroke-width: 1.5; outline: none; }
+.mapZoomControls { position: absolute; bottom: 12px; right: 12px; z-index: 4; display: flex; gap: 1px; border: 1px solid #c9d6d1; background: white; border-radius: 9px; overflow: hidden; box-shadow: 0 2px 8px #183d2814; }
+.mapZoomControls button { background: white; min-width: 35px; min-height: 34px; padding: 6px 10px; cursor: pointer; }
+.mapZoomControls button:disabled { opacity: .4; cursor: default; }

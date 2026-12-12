@@ -417,6 +417,7 @@ class FindingAssignment(SQLModel, table=True):
     issue_id: int = Field(primary_key=True)
     agent: str = "Chaser"
     created_at: datetime = Field(default_factory=utcnow)
+    blocker: str = ""
 
 
 class Issue(SQLModel, table=True):

@@ -65,7 +65,7 @@ import './style.css'
 const menu = [
   ['ops', 'Work', Layers3, 'work'],
   ['assembly', 'Product', Boxes, 'assembly'],
-  ['home', 'Network', Globe2, 'map'],
+  ['home', 'Supplier network', Globe2, 'map'],
   ['inbox', 'Inbox', MessagesSquare, 'all'],
   ['client', 'Clients', BriefcaseBusiness, 'buyer'],
   ['profiles', 'Suppliers', ContactRound, 'profile'],

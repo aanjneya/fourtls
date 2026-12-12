@@ -3882,3 +3882,50 @@ button.node:hover,
 .findingAgentLink .agentAvatar { position: static; flex-shrink: 0; }
 .inlineAgentActivity { margin-top: 22px; padding-top: 20px; border-top: 1px solid #e1e4ec; }
 .inlineAgentActivity h3 { margin: 6px 0; }
+.agentIdentity { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.agentPortrait { display: inline-grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #e4e9ff; color: #394ec4; border: 2px solid white; box-shadow: 0 0 0 1px #bcc7f5; font-size: 16px; font-weight: 700; }
+.agentAvatar, .agentPortrait { overflow: hidden; padding: 0; }
+.agentAvatar img, .agentPortrait img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.pumpProducts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+.pumpProducts > button { display: grid; gap: 7px; text-align: left; padding: 15px 18px; border: 1px solid #dce2ed; border-radius: 12px; background: #fff; cursor: pointer; }
+.pumpProducts > button.active { background: #f0f3ff; border: 2px solid #5068ff; padding: 14px 17px; }
+.pumpProductTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pumpProductTop b { font-size: 16px; }
+.viewingProduct { color: #394ec4; font-size: 11px; font-weight: 650; }
+.pumpProducts small, .pumpProductPlan { font-size: 12px; color: #68748b; }
+@media (max-width: 600px) {
+  .pumpProducts { gap: 6px; }
+  .pumpProducts > button { padding: 10px; }
+  .pumpProducts > button.active { padding: 9px; }
+  .pumpProductTop { align-items: flex-start; flex-direction: column; }
+  .pumpProductPlan { display: none; }
+}
+.agentIdentity { gap: 12px; margin: 0 0 24px; }
+.agentIdentity h3 { margin: 3px 0 0; font-size: 17px; }
+.agentRole { color: #68748b; font-size: 12px; }
+.agentStatus { margin-left: auto; font-size: 11px; font-weight: 600; color: #765d18; background: #fff6db; border: 1px solid #f0e2b4; border-radius: 20px; padding: 6px 10px; }
+.agentTimeline { list-style: none; margin: 0 0 16px 7px; padding: 0 0 0 23px; border-left: 1px solid #dfe5f0; }
+.agentTimeline li { position: relative; border: 0; padding: 0 0 24px; }
+.agentTimeline li:last-child { padding-bottom: 0; }
+.agentTimeline li:before { content: ''; position: absolute; left: -28px; top: 4px; width: 9px; height: 9px; border: 2px solid white; box-shadow: 0 0 0 1px #bcc7f5; border-radius: 50%; background: #5068ff; }
+.agentEventHeading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.agentEventHeading b { font-size: 13px; }
+.agentEventHeading time { color: #7a879d; font-size: 11px; flex-shrink: 0; }
+.agentMessage { background: #f6f8fc; border: 1px solid #e5eaf2; border-radius: 12px; padding: 15px 18px; }
+.agentMessage p { margin: 0; font-size: 13px; line-height: 1.65; color: #34445e; }
+.agentMessage small { margin-top: 12px; font-size: 10px; }
+.agentFootnote { font-size: 11px; color: #7a879d; margin: 20px 0 0; }
+@media (max-width: 600px) { .agentIdentity { flex-wrap: wrap; } .agentStatus { margin-left: 0; } .agentEventHeading { flex-wrap: wrap; } }
+.pumpProductDropdown { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 13px; color: #68748b; }
+.pumpProductDropdown select { min-width: 260px; max-width: 100%; color: #14213b; background: white; padding: 11px 14px; border: 1px solid #dce2ed; border-radius: 9px; }
+.titleActions .pumpProductDropdown, .pumpProductDropdown { margin-bottom: 0; }
+.networkRiskSummary { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: -4px 0 20px; color: #68748b; font-size: 13px; }
+.networkRiskSummary b { color: #17243b; font-size: 19px; margin-right: 5px; }
+.riskNetworkLayout { --risk-height: clamp(490px, 67vh, 750px); }
+.riskNetworkLayout .supplyMap { height: var(--risk-height); min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.networkRiskPanel { height: var(--risk-height); min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.networkRiskPanel h2 { font-size: 22px; margin: 0; }
+.networkRiskPanel > p { font-size: 12px; color: #68748b; margin: 0; }
+.networkRiskPanel .productPanelScroll { flex: 1; }
+.networkRiskLegend { color: #68748b; font-size: 11px; }
+.scenarioNotice { padding: 12px; background: #fff6db; border-radius: 9px; font-size: 12px; }

@@ -82,6 +82,8 @@ async def lifespan(_: FastAPI):
         trace.new_run_id()
         system.bus().run_until_idle()  # resume committed decisions after every agent has subscribed
     stop = threading.Event()
+    from .assignments import work_assignments
+    threading.Thread(target=work_assignments, args=(stop,), daemon=True, name="supplier-assignments").start()
     s = get_settings()
     if s.watch_interval_min > 0 and not s.mock_mode:
         threading.Thread(target=_watch_loop, args=(stop,), daemon=True, name="watcher").start()
