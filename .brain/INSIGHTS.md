@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **Live buyer evidence**. Boise lists 390,000 MCB-48 units for January through April 2027, with 234,000 free and eight months missing. The proposed amendment waives prior claims. Review before December 15. Eleven revised SAP dates still need matching confirmations. Show the buyer actions under `/api/sourcing/advisor/{part_id}`. Finance and Quality keep settlement and release records outside the portal.
+
 - [x] **Negotiation and learning demo**. Run `backend/.venv/bin/python -m backend.examples.negotiation_demo --step` to ingest the held-out letter, follow the evidence and prepare a reviewed inquiry. The impeller has two sources, enough for a buyer comparison only. An anonymous supplier hint needs two other measured peers.
 - [ ] **Demo correction from the live portal and both email replies**. Guangzhou's 2027 quotation is for rev B. ECN-2026-118 mandates C on new orders from Dec 14. Guangzhou needs the drawing, formal change order and a proposed USD 18k insert with ~4 weeks extra. Dongguan confirms C but has yet to confirm price and capacity. Both quote FOB. Withdraw the old projected gain and show the buyer why the recommendation changed. No award or drawing sent. See [verification](../backend/LIVE.md).
 

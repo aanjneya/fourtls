@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Complete supplier discovery, follow-up, monitoring and recovery workflows with live validation (backend/, API_CONTRACT.ts)
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Added public discovery, negotiation follow-up, mail and sync recovery, saved watches, amendment, schedule and capacity checks, release and receipt evidence (backend/, API_CONTRACT.ts). Both HTTP replays passed. See [live checks](../backend/LIVE.md) for reproduction and outstanding buyer evidence.
 
 - [x] @shaurya Sourcing roadmap, opportunity monitoring, catalogue search, receipt savings ledger, revision checks and live portal, OpenAI, tracing and mail verification (backend/, API_CONTRACT.ts). External directory and Finance evidence still needed for live validation.
 

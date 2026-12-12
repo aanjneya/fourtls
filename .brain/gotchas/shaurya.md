@@ -1,2 +1,4 @@
 - Issue · Acme’s PDF wraps the permission to use earlier stock and orders onto a second line. The original parser interpreted this as a blanket block.
 - Fix · Parse each notice row through the next row or Reason section. Recheck the engineering notice in older local indexes. Match the effective date against the date the order was placed, even for later deliveries. The negotiation case reads the full notice on every request.
+- Issue · The live Langfuse project returned HTTP 410 on the v2 scores endpoint. Recent scores may take several seconds to appear.
+- Fix · Query `/api/public/v3/scores` with the trace ID filter. Compare expected names and values after flushing. The observed response omitted the individual trace ID field.
