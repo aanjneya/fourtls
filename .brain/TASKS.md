@@ -19,6 +19,8 @@
 
 ## Done
 
+- [x] @shaurya Visual demo with 3D dock and packing line, animated sketches, guided app controls and live coverage dial (frontend/src/, frontend/tests/)
+
 - [x] @shaurya Walter guided walkthrough, animated assembly warnings, supplier and employee profiles, on-device intake, receiving agent and tests (frontend/, backend/, scripts/, API_CONTRACT.ts)
 
 - [x] @shaurya Assembly explorer, versioned file drops and evidence links (frontend/, backend/app/atlas.py, backend/core/atlas.py, API_CONTRACT.ts)

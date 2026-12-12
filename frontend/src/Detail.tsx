@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { Ink } from './cinema/Ink'
 import { ArrowRight, ChevronRight, Copy, FileCheck2, Truck } from 'lucide-react'
 import {
   caseView,
@@ -346,6 +347,22 @@ function Scenario({
   )
   const order = matches.length === 1 ? matches[0] : undefined
   const [extra, setExtra] = useState(0)
+  const frame = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+  const simulate = () => {
+    cancelAnimationFrame(frame.current)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || window.self === window.top) {
+      setExtra(need)
+      return
+    }
+    const start = performance.now()
+    const play = (ms: number) => {
+      const t = Math.max(0, Math.min(1, (ms - start) / 800))
+      setExtra(Math.round(extra + (need - extra) * t * t * (3 - 2 * t)))
+      if (t < 1) frame.current = requestAnimationFrame(play)
+    }
+    frame.current = requestAnimationFrame(play)
+  }
   const fraction = Math.min(
     1,
     ...f.details.parts.map((s) => (s.on_hand + (s.part === part.id ? extra : 0)) / (s.daily_demand * 5)),
@@ -362,29 +379,38 @@ function Scenario({
           {num(row.on_hand)} units on hand against {num(row.daily_demand * 5)} needed across{' '}
           {data.products.filter((p) => p.bom.some((b) => b.part === part.id)).length} products this week.
         </p>
-        <label htmlFor="extra" className="row">
-          <b>Additional usable units</b>
-          <b>{num(extra)}</b>
-        </label>
-        <input
-          id="extra"
-          type="range"
-          min="0"
-          max={need}
-          value={extra}
-          onChange={(e) => setExtra(Number(e.target.value))}
-        />
-        <div className="row">
-          <small>0</small>
-          <button data-tour="simulate" onClick={() => setExtra(need)}>
-            Close gap · {num(need)}
-          </button>
-        </div>
-        <div className="row result">
-          Projected coverage{' '}
-          <strong>
-            {num(projected)} / {num(product.plan)}
-          </strong>
+        <div className="simMeter">
+          <div className="simCases" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, i) => (
+              <span className={i < Math.round((10 * extra) / Math.max(need, 1)) ? 'supplied' : ''} key={i}>
+                <Ink name="parcel" />
+              </span>
+            ))}
+          </div>
+          <label htmlFor="extra" className="row">
+            <b>Additional usable units</b>
+            <b>{num(extra)}</b>
+          </label>
+          <input
+            id="extra"
+            type="range"
+            min="0"
+            max={need}
+            value={extra}
+            onChange={(e) => setExtra(Number(e.target.value))}
+          />
+          <div className="row">
+            <small>0</small>
+            <button data-tour="simulate" onClick={simulate}>
+              Close gap · {num(need)}
+            </button>
+          </div>
+          <div className="row result" data-produced={projected} data-planned={product.plan}>
+            Projected coverage{' '}
+            <strong>
+              {num(projected)} / {num(product.plan)}
+            </strong>
+          </div>
         </div>
         <small>
           Scenario only. Shared stock is allocated by planned demand. Quality and revision holds may reduce
@@ -475,8 +501,11 @@ function Draft({
           localStorage.setItem(key, e.target.value)
         }}
       />
-      <div className="row">
-        <small>Local draft · No email sent</small>
+      <div className="row draftStatus">
+        <small>
+          <Ink name="mail" />
+          Unsent draft
+        </small>
         <button
           className="subtle"
           disabled={!text}

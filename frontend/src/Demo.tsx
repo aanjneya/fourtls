@@ -1,471 +1,442 @@
-import { useCallback, useMemo, useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  Download,
-  FileSpreadsheet,
-  Files,
-  FileText,
-  PackageCheck,
-  Pause,
-  Play,
-  Radar,
-  RotateCcw,
-  ScanLine,
-  Truck,
-  X,
-} from 'lucide-react'
-import type { DockPass, Handoff } from '../../API_CONTRACT'
-import { active, api, clean, day, filename, num, type Atlas, type OpenItem } from './data'
-import { Container } from './Container'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowRight, ChevronLeft, ChevronRight, Download, Pause, Play, RotateCcw, X } from 'lucide-react'
+import type { Handoff } from '../../API_CONTRACT'
+import { active, api, day, num, type Atlas, type OpenItem } from './data'
+import { Envelope } from './cinema/Envelope'
 import { Guide, press, see, type Walk } from './Guide'
 import { Mark, exportPacket } from './Handoff'
+import { Ink, Scratch, type SymbolName } from './cinema/Ink'
+import type { Shot } from './cinema/studio'
 import './film.css'
-
+const Cinema = lazy(() => import('./cinema/Cinema').then((m) => ({ default: m.Cinema })))
 type Exit = (item?: OpenItem) => void
 type Beat = {
   layer: string
   title: string
-  copy: ReactNode
-  walk?: Walk
-  visual?: ReactNode
   seconds: number
-  badge?: ReactNode
+  shot?: Shot
+  walk?: Walk
+  art?: (t: number) => ReactNode
+  change?: [number, string]
+  icon?: SymbolName
+  simulation?: boolean
 }
-const labels: Record<string, string> = { arrived_port: 'At port', in_transit: 'In transit' }
-const status = (s: string) => labels[s] || clean(s)
-const short = (p: DockPass) => p.name.split(' with ')[0].split(' (')[0]
-const form = (n: number) => String(n).padStart(2, '0')
-const clock = (s: number) => Math.floor(s / 60) + ':' + form(Math.floor(s % 60))
+const pad = (n: number) => String(n).padStart(2, '0')
+const clock = (s: number) => Math.floor(s / 60) + ':' + pad(Math.floor(s % 60))
+const fraction = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+const count = (n: number, t: number) => num(Math.round(n * (1 - (1 - t) ** 3)))
 
-function Conflict({ f }: { f: DockPass }) {
+function DateTile({ date }: { date: string }) {
+  const [d, m] = day(date).split(' ')
   return (
-    <div className="visualBlock">
-      <div className="figLabel">
-        <ScanLine size={17} />
-        {f.reference}
-      </div>
-      {f.observations
-        .slice(0, 2)
-        .reverse()
-        .map((o) => (
-          <div className="manifest appear" key={o.source}>
-            <div className="manifestTop">
-              <FileSpreadsheet size={22} />
-              {/xlsx/i.test(o.source) ? 'Logistics tracker' : 'ERP shipment export'}
-            </div>
-            <b>{status(o.status)}</b>
-            <small>{filename(o.source)}</small>
-          </div>
-        ))}
-      {f.slot && (
-        <div className="footFact">
-          <Truck size={18} />
-          Pickup slot · {day(f.slot)} at {f.slot.slice(-5)}
-        </div>
-      )}
-    </div>
-  )
-}
-function Join({ f }: { f: DockPass }) {
-  const chain = [
-    ['Shipment export', f.reference],
-    ['Purchase order', f.order + ' / ' + f.line],
-    ['Supplier PDF', f.alias || f.confirmation],
-    ['Acme material', f.part],
-  ]
-  return (
-    <div className="visualBlock chain">
-      {chain.map(([k, v], i) => (
-        <div className="appear" key={k}>
-          <i>{i === 2 ? <FileText /> : i === 3 ? <PackageCheck /> : <FileSpreadsheet />}</i>
-          <div>
-            <small>{k}</small>
-            <b>{v}</b>
-          </div>
-          {i === 3 ? <CircleCheck /> : <ArrowDown />}
-        </div>
-      ))}
-    </div>
-  )
-}
-function Dispatch({ p, late }: { p: DockPass; late: string | null }) {
-  return (
-    <div className="visualBlock">
-      <div className="figLabel">
-        <Truck size={18} /> {p.shipment}
-      </div>
-      <div className="manifest appear">
-        <div className="manifestTop">
-          {p.supplier} · ETA {day(p.eta)}
-        </div>
-        <b>{num(p.confirmed)} confirmed</b>
-        <small>
-          PO {p.order} / {p.line} · {p.confirmation}
-        </small>
-      </div>
-      <div className="manifest appear dim">
-        <div className="manifestTop">Receiving ledger</div>
-        <b>{p.posted ? num(p.posted) + ' posted' : 'No receipt yet'}</b>
-        <small>
-          {p.missing_tracker ? 'Shipment absent from tracker' : 'Check physical count and quality'}
-        </small>
-      </div>
-      {late && (
-        <div className="footFact">
-          Another order is due {day(late)}, after the {day(p.due)} gap.
-        </div>
-      )}
+    <div className="dateTile">
+      <span>{m}</span>
+      <b>{d}</b>
     </div>
   )
 }
 
-function Ledger({ example }: { example: NonNullable<Handoff['precedent']> }) {
-  return (
-    <div className="visualBlock ledger">
-      <div className="figLabel">
-        Historical · PO {example.order} / {example.line}
-      </div>
-      {example.steps.map((r, i) => (
-        <div className="manifest appear" key={r.id}>
-          <div className="manifestTop">
-            {day(r.date)} · {num(r.quantity)} received
-          </div>
-          <b>
-            {r.remaining ? (
-              num(r.remaining) + ' still open'
-            ) : (
-              <>
-                <Check /> Order complete
-              </>
-            )}
-          </b>
-          <small>
-            Receipt {r.id} · Batch {i + 1}
-          </small>
-        </div>
-      ))}
-    </div>
-  )
-}
-function Tickets({ h }: { h: Handoff }) {
-  const list = h.priority ? [h.priority, h.focus] : [h.focus]
-  return (
-    <div className="visualBlock tickets">
-      {list.map((p, i) => (
-        <div className="ticket appear" key={p.shipment}>
-          <div className="ticketTop">
-            <span>
-              {form(i + 1)} &nbsp; / &nbsp; {p.reference}
-            </span>
-            <b>{p.slot ? 'Pickup ' + p.slot.slice(-5) : 'ETA ' + day(p.eta)}</b>
-          </div>
-          <h3>{short(p)}</h3>
-          <div className="ticketId">
-            {p.part} · PO {p.order} / {p.line}
-          </div>
-          <p>{p.action}</p>
-        </div>
-      ))}
-      <div className="footFact">
-        <Radar size={17} /> Monitoring new receipts
-      </div>
-    </div>
-  )
-}
-function storyboard(h: Handoff, data: Atlas): Beat[] {
-  const { focus: f, priority: p, intake: a, precedent } = h
-  const quote =
-    a.text.split(/(?<=[.!?])\s+/).find((s) => s.includes('handoff breaks')) || a.text.split('.')[0] + '.'
-  const conflict = new Set(f.observations.map((o) => o.status)).size > 1
+function storyline(h: Handoff, data: Atlas) {
+  const { focus: f, priority: p, intake: a } = h
   const home = '[data-page="0"]',
     network = '[data-tour="network"]',
     model = '[data-tour="assembly"]'
   const who = (name: string) => '[data-person="' + CSS.escape(name) + '"]'
-  const orderIssue = active(data).find((i) => i.type === 'po_confirmation_mismatch' && i.po_number)
-  const order = data.parts
-    .find((part) => part.id === orderIssue?.part_id)
-    ?.orders.find(
-      (o) =>
-        o.number === orderIssue?.po_number &&
-        o.supplier_id === orderIssue?.supplier_id &&
-        o.confirmations.length === 1,
-    )
+  const orderIssue = active(data).find(
+    (i) =>
+      i.type === 'po_confirmation_mismatch' &&
+      i.po_number &&
+      data.parts.some((p) => p.id === i.part_id && /board/i.test(p.name)),
+  )
+  const part = data.parts.find((part) => part.id === orderIssue?.part_id)
+  const order = part?.orders.find(
+    (o) =>
+      o.number === orderIssue?.po_number &&
+      o.supplier_id === orderIssue?.supplier_id &&
+      o.confirmations.length === 1,
+  )
   const buyer = data.employees.find((e) => e.name === order?.buyer)
   const supplier = data.vendors.find((v) => v.id === order?.supplier_id)
+  const person = a.author.split(' ')[0]
   const beats: Beat[] = [
     {
-      layer: 'The problem',
+      layer: 'Logistics',
       title: 'What’s in the truck?',
-      copy: (
+      seconds: 5.7,
+      shot: 'dock',
+      art: (t) => (
         <>
-          <q>{quote}</q>
-          <span className="author">
-            {a.author} · {a.role}
-          </span>
+          {t < 0.62 && (
+            <div className="serialQuestion">
+              <Ink name="question" />
+              <Scratch type="pointer" />
+            </div>
+          )}
+          {t >= 0.6 && f.slot && (
+            <div className="portTag">
+              <Ink name="clock" />
+              <b>{f.slot.slice(-5)}</b> pickup
+            </div>
+          )}
         </>
       ),
-      visual: <Container serial={f.reference} />,
-      seconds: 9,
     },
     {
-      layer: 'The problem',
-      title: 'Follow the shipment with ' + a.author + '.',
-      copy: (
-        <>
-          Walter connects incoming deliveries to the people handling them. The logistics planner needs a part
-          number and an order line for receiving.
-        </>
-      ),
-      seconds: 8,
+      layer: 'Logistics',
+      title: person + ' needs the part number.',
+      seconds: 5.7,
+      icon: 'crane',
       walk: {
         start: [home, model],
         steps: [
           press(0, network),
-          see(1.65, '.mapArea'),
-          press(3.8, who(a.author)),
-          see(5.5, '.profileQuote'),
+          see(1.13, '.mapArea'),
+          press(2.46, who(a.author)),
+          see(3.63, '.profileQuote'),
         ],
       },
     },
   ]
-  if (conflict && data.conflicts.some((c) => c.entity_id === f.shipment)) {
+  if (data.conflicts.some((c) => c.entity_id === f.shipment)) {
     beats.push({
       layer: 'Data',
-      title: 'One container. Two stories.',
-      copy: (
-        <>
-          {a.engine === 'Local rules' ? 'Local matching' : 'On-device AI'} extracts <em>{f.reference}</em> and{' '}
-          {a.checks.length} checks. Walter keeps the conflicting records visible so logistics can verify
-          release.
-        </>
-      ),
-      seconds: 8,
+      title: 'At port or in transit?',
+      seconds: 5.25,
+      icon: 'question',
       walk: {
         start: [home],
         steps: [
           press(0, '[data-page="2"]'),
-          press(1.9, '.subnav button:nth-child(3)'),
-          see(3.6, '[data-conflict="' + CSS.escape(f.shipment) + '"]'),
+          press(1.27, '.subnav button:nth-child(3)'),
+          see(2.44, '[data-conflict="' + CSS.escape(f.shipment) + '"]'),
         ],
       },
     })
-  } else
-    beats.push({
-      layer: 'Data',
-      title: 'A container, traced.',
-      copy: (
-        <>
-          Walter finds <em>{f.reference}</em> and extracts {a.checks.length} receiving checks.
-        </>
-      ),
-      visual: <Conflict f={f} />,
-      seconds: 7,
-    })
+  }
   beats.push({
     layer: 'Data',
-    title: num(f.confirmed) + ' ' + (/rotor/i.test(f.name) ? 'rotors.' : 'units.'),
-    copy: (
+    title: 'Two IDs. One part.',
+    seconds: 5.9,
+    shot: 'rotor',
+    change: [0.6, num(f.confirmed) + ' rotors confirmed.'],
+    art: (t) => (
       <>
-        Walter links the container to one order line, then checks the supplier’s PDF.{' '}
-        {f.alias && (
-          <>
-            The supplier calls it <em>{f.alias}</em>.{' '}
-          </>
+        <div className="filmCall leftCall">
+          <Ink name="pdf" />
+          <b>{f.alias || f.confirmation}</b>
+          <Scratch type="pointer" />
+        </div>
+        {t > 0.19 && (
+          <div className="filmCall rightCall">
+            <Ink name="sheet" />
+            <b>{f.part}</b>
+            <Scratch type="pointer" />
+          </div>
         )}
-        Acme calls it <em>{f.part}</em>.
+        {t > 0.54 && (
+          <div className="foundMatch">
+            <Ink name="check" />
+            <span>
+              PO {f.order} / {f.line}
+            </span>
+          </div>
+        )}
       </>
     ),
-    badge: (
-      <>
-        <Files size={16} /> {num(data.counts.orders)} order lines checked
-      </>
-    ),
-    visual: <Join f={f} />,
-    seconds: 8,
   })
   if (p) {
-    beats.push(
+    const product = [...data.products].sort((a, b) => (b.plan || 0) - (a.plan || 0))[0]
+    const fullyCovered =
+      product?.plan &&
+      product.forecast?.details.parts.every(
+        (row) => row.on_hand + (row.part === p.part ? p.gap : 0) >= row.daily_demand * 5,
+      )
+    const cartons = /carton/i.test(p.name)
+    const unit = cartons ? 'cartons' : p.name.toLowerCase()
+    const timeline = [
       {
         layer: 'Intelligence',
-        title: /carton/i.test(p.name) ? 'The box could stop packing.' : short(p) + ' is at risk.',
-        copy: (
+        title: f.stock >= f.need ? 'Enough rotors for the week.' : 'Rotor stock is running low.',
+        seconds: 6.25,
+        shot: 'short' as const,
+        change: [0.46, cartons ? 'The missing part? The box.' : p.name + ' at risk.'] as [number, string],
+        art: (t: number) =>
+          t < 0.45 ? (
+            <div className="stockTick">
+              <Ink name="check" /> {num(f.stock)} in stock
+            </div>
+          ) : (
+            <div className="filmCall riskCall">
+              <Ink name="alert" />
+              <strong>−{count(p.gap, fraction(t, 0.45, 0.72))}</strong>
+              <b>
+                {unit} · {day(p.due)}
+              </b>
+              <Scratch type="pointer" />
+            </div>
+          ),
+      },
+      {
+        layer: 'Agents',
+        title: p.missing_tracker ? 'Walter finds an untracked truck.' : 'Walter checks another delivery.',
+        seconds: 5.85,
+        shot: 'transit' as const,
+        change: [0.51, num(p.confirmed) + ' ' + unit + ' confirmed.'] as [number, string],
+        art: (t: number) => (
           <>
-            {num(f.stock)} {/rotor/i.test(f.name) ? 'rotors' : short(f).toLowerCase() + ' units'} cover a plan
-            of {num(f.need)}. Across {h.products} products, Walter finds a <em>{num(p.gap)}-unit gap</em> in{' '}
-            {short(p).toLowerCase()} stock by {day(p.due)}.
+            {t < 0.5 ? (
+              <div className="portTag">
+                <Ink name="question" />
+                {p.reference}
+              </div>
+            ) : (
+              <div className="portTag">
+                <Ink name="clock" />
+                {p.posted ? num(p.posted) + ' posted' : 'Awaiting receipt'}
+                <Scratch type="underline" />
+              </div>
+            )}
           </>
         ),
-        seconds: 9,
-        walk: {
-          start: [home, model],
-          steps: [
-            see(0.38, '.viewport'),
-            see(2.85, '[data-part="rotor"]'),
-            see(5.35, '.packing'),
-            see(7.4, '.constraint'),
-          ],
-        },
       },
       {
         layer: 'Intelligence',
         title: 'How much would close the gap?',
-        copy: (
-          <>
-            Walter tests a partial delivery of <em>{num(p.gap)} usable units</em>. The projection changes
-            immediately. Actual inventory stays untouched.
-          </>
-        ),
-        seconds: 8,
+        seconds: 6.4,
+        icon: 'parcel' as const,
+        simulation: true,
+        change: [0.64, 'Test ' + num(p.gap) + ' usable ' + unit + '.'] as [number, string],
         walk: {
           start: [home, model],
           steps: [
-            press(0.08, '[data-tour="plan"]'),
-            see(1.9, '.decision'),
-            press(3.7, '[data-tour="simulate"]'),
-            see(5.4, '.result'),
+            press(0, '[data-tour="plan"]'),
+            see(1.2, '.decision'),
+            press(2.49, '[data-tour="simulate"]'),
+            see(3.55, '.simMeter'),
+            see(5.2, '.result'),
           ],
         },
       },
       {
-        layer: 'Agents',
-        title: 'Check before buying.',
-        copy: (
-          <>
-            Walter finds {p.missing_tracker ? 'a shipment missing from the tracker' : 'an incoming shipment'}.{' '}
-            <em>{p.supplier}</em> confirmed an order. Receiving needs to verify what arrives.
-          </>
+        layer: 'Intelligence',
+        title: 'If they pass inspection…',
+        seconds: 5.05,
+        shot: 'pack' as const,
+        simulation: true,
+        change: [
+          0.63,
+          fullyCovered ? num(product.plan) + ' pumps covered.' : 'The ' + unit + ' gap closes.',
+        ] as [number, string],
+        art: (t: number) => (
+          <div className="filmCall goCall">
+            {t > 0.6 && (
+              <>
+                <Ink name="check" />
+                <strong>0</strong>
+                <b>short</b>
+                <Scratch type="burst" />
+              </>
+            )}
+          </div>
         ),
-        badge: (
-          <>
-            <Truck size={16} /> {p.reference} · {p.mode} shipment
-          </>
-        ),
-        visual: <Dispatch p={p} late={h.late} />,
-        seconds: 7,
       },
       {
         layer: 'Agents',
-        title: 'A handoff for both deliveries.',
-        copy: (
-          <>
-            Walter prepares a checklist for {a.author.split(' ')[0]} and buyer {p.owner}. Each item links to
-            the order and supplier. New receipts trigger a recheck.
-          </>
-        ),
-        seconds: 9,
+        title: 'One checklist for each truck.',
+        seconds: 5.9,
+        icon: 'check' as const,
+        change: [0.56, 'Walter watches for receipts.'] as [number, string],
         walk: {
           start: [home, model],
           steps: [
             see(0, '.daily'),
-            press(2, '.daily button'),
-            see(3.9, '.dockReview'),
-            see(6.6, '.dockReview + .dockReview'),
+            press(1.13, '.daily button'),
+            see(2.27, '.receivingGraphic'),
+            see(4.21, '.receivingGraphic .dockFlow:last-child'),
           ],
         },
       },
-    )
-    if (precedent)
+    ]
+    beats.push(...timeline)
+    const old = h.precedent
+    if (old && old.steps.length === 2) {
+      const first = old.steps[0]
+      const firstCount = Math.round((36 * first.quantity) / old.quantity)
       beats.push({
         layer: 'Agents',
-        title: 'A real split delivery.',
-        copy: (
-          <>
-            Walter replays an earlier <em>{num(precedent.quantity)}-unit</em> order from {p.supplier}. The
-            first receipt left a balance. The last receipt cleared it.
-          </>
+        title: 'An earlier split delivery.',
+        seconds: 5.5,
+        change: [0.55, 'Closed only after both receipts.'],
+        art: (t) => (
+          <div className="historyArt">
+            <div className="historyHead">
+              <b>Receipt replay</b> <span>PO {old.order}</span>
+            </div>
+            <div className="stackArt">
+              {Array.from({ length: 36 }, (_, i) => {
+                const isFirst = i < firstCount
+                const start = isFirst
+                  ? 0.06 + (i / firstCount) * 0.3
+                  : 0.56 + ((i - firstCount) / (36 - firstCount)) * 0.24
+                const k = fraction(t, start, start + 0.11)
+                return (
+                  <div
+                    className={'inkParcel ' + (isFirst ? 'first' : 'second')}
+                    key={i}
+                    style={{
+                      opacity: k || 0.12,
+                      transform:
+                        'translateY(' +
+                        (k > 0 ? 1 - k : 0) * -55 +
+                        'px) scale(' +
+                        (k > 0 ? 0.76 + 0.24 * k : 1) +
+                        ')',
+                    }}
+                  >
+                    <Ink name="parcel" />
+                  </div>
+                )
+              })}
+            </div>
+            <div className="sums">
+              {old.steps.map((r, i) => (
+                <div key={r.id} className={i === 1 && t < 0.55 ? 'missing' : ''}>
+                  <small>{day(r.date)}</small>
+                  <b>
+                    {i === 1 ? '+ ' : ''}
+                    {num(r.quantity)}
+                  </b>
+                </div>
+              ))}
+              <div className="net">
+                <small>Open</small>
+                <b>
+                  {count(
+                    old.quantity -
+                      first.quantity * fraction(t, 0.08, 0.42) -
+                      old.steps[1].quantity * fraction(t, 0.58, 0.86),
+                    1,
+                  )}
+                </b>
+                {t > 0.86 && <Scratch type="loop" />}
+              </div>
+            </div>
+          </div>
         ),
-        badge: <>Past order · separate from today’s shipment</>,
-        visual: <Ledger example={precedent} />,
-        seconds: 7,
       })
+    }
   }
+  let draftId: string | undefined
   if (
     orderIssue &&
-    buyer &&
     order &&
+    buyer &&
     supplier &&
-    order.confirmations[0].date &&
     order.date &&
-    order.confirmations[0].date !== order.date
+    order.confirmations[0].date &&
+    order.date !== order.confirmations[0].date
   ) {
-    const issue = '[data-issue="' + orderIssue.id + '"]'
-    const proof = order.confirmations[0]
-    const path = [home, network, who(buyer.name), issue]
+    const id = String(orderIssue.id),
+      issue = '[data-issue="' + id + '"]'
+    const old = order.date,
+      newDate = order.confirmations[0].date
+    const diff = Math.round((Date.parse(newDate) - Date.parse(old)) / 86400000)
+    const first = buyer.name.split(' ')[0]
+    draftId = id
     beats.push(
       {
         layer: 'Buyer',
-        title: buyer.name + ' has a different problem.',
-        copy: (
+        shot: 'board',
+        seconds: 5.3,
+        title: first + ' checks a board order.',
+        change: [0.5, 'Delivery moved ' + Math.abs(diff) + ' days ' + (diff > 0 ? 'later.' : 'earlier.')],
+        art: (t) => (
           <>
-            {buyer.quote && <q>{buyer.quote}</q>} Walter has already matched the changed promise to{' '}
-            {buyer.name.split(' ')[0]}’s order.
+            <div className="filmCall leftCall calendar">
+              <DateTile date={old} />
+              <b>Order</b>
+              {t > 0.42 && <Scratch type="cross" />}
+            </div>
+            {t > 0.36 && (
+              <div className="filmCall rightCall calendar">
+                <DateTile date={newDate} />
+                <b>Supplier</b>
+                <Scratch type="loop" />
+              </div>
+            )}
           </>
         ),
-        seconds: 8,
+      },
+      {
+        layer: 'Buyer',
+        title: 'Walter flags the changed date.',
+        seconds: 5.35,
+        icon: 'clock',
         walk: {
           start: [home, network],
-          steps: [press(0.3, who(buyer.name)), see(2.1, '.profileQuote'), see(4.6, issue)],
-        },
-      },
-      {
-        layer: 'Buyer',
-        title: 'A changed date, caught automatically.',
-        copy: (
-          <>
-            {supplier.name} confirmed <em>{day(proof.date)}</em> against <em>{day(order.date)}</em> on PO{' '}
-            {order.number}. Walter drafts a request for a partial delivery. {buyer.name.split(' ')[0]}{' '}
-            controls what gets sent.
-          </>
-        ),
-        seconds: 10,
-        walk: {
-          start: path.slice(0, -1),
-          steps: [press(0.25, issue), see(2, '.promiseReview .proof'), see(5, '[aria-label="Buyer draft"]')],
-        },
-      },
-      {
-        layer: 'Buyer',
-        title: 'Who can confirm the new date?',
-        copy: (
-          <>
-            {supplier.contact} is the contact at {supplier.name}. Walter links the supplier profile, terms and
-            open cases to the buyer responsible.
-          </>
-        ),
-        seconds: 7,
-        walk: {
-          start: path,
           steps: [
-            press(0, '[data-tour="supplier"]'),
-            see(1.95, '.profileHero'),
-            see(3.9, '.profileEmail'),
-            see(5.35, '.miniStats'),
+            press(0, who(buyer.name)),
+            see(1.15, '.profileQuote'),
+            press(2.41, issue),
+            see(3.52, '.promiseReview .proof'),
           ],
+        },
+      },
+      {
+        layer: 'Buyer',
+        title: 'Walter drafts a split delivery request.',
+        seconds: 7.6,
+        icon: 'mail',
+        change: [0.56, first + ' decides whether to send.'],
+        art: (t) =>
+          t > 0.39 ? (
+            <Envelope
+              progress={fraction(t, 0.39, 1)}
+              buyer={buyer.name}
+              supplier={supplier.contact || supplier.name}
+            />
+          ) : null,
+        walk: {
+          start: [home, network, who(buyer.name), issue],
+          steps: [see(0, '[data-tour="supplier"]'), see(1.3, '.draftStatus')],
         },
       },
     )
   }
-  beats.push({
-    layer: 'Handoff',
-    title: 'Ready for receiving.',
-    copy: (
-      <>
-        Walter watches the receipts. Buyers decide when to spend. <em>Manufacturers subscribe per plant</em>{' '}
-        to catch shortages early and avoid duplicate rush orders.
-      </>
-    ),
-    badge: <>Proposed business model · No orders placed or messages sent</>,
-    visual: <Tickets h={h} />,
-    seconds: 8,
-  })
-  return beats
+  beats.push({ layer: 'Review', title: 'Ready for receiving.', seconds: 5.8, shot: 'complete' })
+  return { beats, draftId }
 }
+function Finish({ h, draftId, exit }: { h: Handoff; draftId?: string; exit: Exit }) {
+  return (
+    <div className="outro">
+      <div className="signature">
+        <Mark />
+        <Scratch type="burst" />
+      </div>
+      <h1>Walter</h1>
+      <div className="handoffActions">
+        <button onClick={() => exit({ kind: 'handoff' })}>
+          <Ink name="parcel" />
+          Receiving checks
+          <ArrowRight size={16} />
+        </button>
+        {draftId && (
+          <button onClick={() => exit({ kind: 'case', id: draftId })}>
+            <Ink name="mail" />
+            Buyer draft
+            <ArrowRight size={16} />
+          </button>
+        )}
+      </div>
+      <button className="packet" onClick={() => exportPacket(h)}>
+        <Download size={15} />
+        Download handoff
+      </button>
+      <small>AI procurement for manufacturers · Per-plant subscription</small>
+    </div>
+  )
+}
+
 export function Demo({ data, exit }: { data: Atlas; exit: Exit }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [snapshot, setSnapshot] = useState<{ data: Atlas; h: Handoff }>()
@@ -475,12 +446,19 @@ export function Demo({ data, exit }: { data: Atlas; exit: Exit }) {
     [speed, setSpeed] = useState(1),
     [ended, setEnded] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-  const beats = useMemo(() => (snapshot ? storyboard(snapshot.h, snapshot.data) : []), [snapshot])
+  const time = useRef(0)
+  const [chapterRun, restart] = useState(0)
+  const { beats, draftId } = useMemo(
+    () => (snapshot ? storyline(snapshot.h, snapshot.data) : { beats: [], draftId: undefined }),
+    [snapshot],
+  )
   const now = beats[idx]
   const last = idx === beats.length - 1
   const go = useCallback((i: number) => {
+    time.current = 0
     setElapsed(0)
     setIdx(i)
+    restart((n) => n + 1)
     setEnded(false)
   }, [])
   const toggle = () => {
@@ -505,32 +483,41 @@ export function Demo({ data, exit }: { data: Atlas; exit: Exit }) {
   }, [])
   useEffect(() => {
     if (!running || !now) return
-    let time = performance.now()
-    const timer = setInterval(() => {
-      const stamp = performance.now()
-      const delta = Math.min((stamp - time) / 1000, 0.4) * speed
-      time = stamp
-      if (!document.hidden) setElapsed((v) => Math.min(now.seconds, v + delta))
-    }, 60)
-    return () => clearInterval(timer)
-  }, [idx, now?.seconds, running, speed])
-  useEffect(() => {
-    if (now && elapsed >= now.seconds && running) {
-      if (last) {
-        setRunning(false)
-        setEnded(true)
-      } else go(idx + 1)
+    let previous = performance.now(),
+      lastDraw = 0,
+      frame = 0
+    const step = (ms: number) => {
+      const delta = Math.min(Math.max(0, ms - previous) / 1000, 0.22) * speed
+      previous = ms
+      if (!document.hidden) time.current = Math.min(1, time.current + delta / now.seconds)
+      if (time.current >= 1) {
+        if (last) {
+          setRunning(false)
+          setEnded(true)
+          setElapsed(now.seconds)
+        } else go(idx + 1)
+        return
+      }
+      if (ms - lastDraw > 38) {
+        setElapsed(time.current * now.seconds)
+        lastDraw = ms
+      }
+      frame = requestAnimationFrame(step)
     }
-  }, [elapsed, idx, now?.seconds, running, last, go])
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [idx, now, running, speed, last, go])
   const h = snapshot?.h
+  const t = now ? elapsed / now.seconds : 0
+  const caption = now?.change && t >= now.change[0] ? now.change[1] : now?.title
   return (
     <dialog
       ref={dialog}
-      className={'film ' + (now?.walk ? 'walking ' : '') + (!running ? 'paused' : '')}
+      className={'film ' + (!running ? 'paused ' : '') + (now?.walk ? 'walking ' : '') + (now?.shot || '')}
       aria-label="Walter guided demo"
       onCancel={() => exit()}
       onKeyDown={(e) => {
-        if (!now || e.target instanceof HTMLInputElement) return
+        if (!now) return
         if (e.key === 'ArrowRight' && !last) {
           e.preventDefault()
           go(idx + 1)
@@ -550,69 +537,34 @@ export function Demo({ data, exit }: { data: Atlas; exit: Exit }) {
           <Mark />
           Walter
         </div>
-        <span>
-          {data.customer.replace(' GmbH', '')} &nbsp; / &nbsp; {data.site}
-        </span>
-        <button onClick={() => exit()} aria-label="Exit demo">
+        {now && (
+          <span className="chapterName" key={now.layer}>
+            {now.layer}
+          </span>
+        )}
+        {now?.simulation && <b className="simPill">Simulation</b>}
+        <button className="leave" onClick={() => exit()} aria-label="Exit demo">
           <X size={20} />
         </button>
       </div>
       {now && h ? (
         <>
-          <Guide walk={now.walk} scene={idx} time={elapsed} playing={running} />
-          {now.walk ? (
-            <div className="guideNote" key={idx} aria-live="polite">
-              <div className="chapter">
-                <span>{form(idx + 1)}</span> {now.layer}
-              </div>
-              <div>
-                <h2>{now.title}</h2>
-                <p>{now.copy}</p>
-              </div>
-            </div>
-          ) : (
-            <div className="filmBody" key={idx}>
-              <div className="filmText" aria-live="polite">
-                <div className="chapter">
-                  <span>{form(idx + 1)}</span> {now.layer}
-                </div>
-                <h1>{now.title}</h1>
-                <div className="narrative">{now.copy}</div>
-                {now.badge && <div className="filmBadge">{now.badge}</div>}
-                {last && (
-                  <div className="endActions">
-                    <button onClick={() => exit({ kind: 'handoff' })}>
-                      Review handoff <ArrowUpRight size={17} />
-                    </button>
-                    <button onClick={() => exportPacket(h)}>
-                      <Download size={16} /> Download
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className="stage">{now.visual}</div>
+          <Suspense fallback={null}>
+            <Cinema shot={now.shot} h={h} time={time} />
+          </Suspense>
+          <Guide walk={now.walk} scene={chapterRun} time={elapsed} playing={running} />
+          <div className="inking" key={chapterRun}>
+            {last ? <Finish h={h} draftId={draftId} exit={exit} /> : now.art?.(t)}
+          </div>
+          {!last && (
+            <div className="oneLine" key={caption} aria-live="polite">
+              {now.icon && <Ink name={now.icon} />} <h1>{caption}</h1>
             </div>
           )}
           <div className="player">
-            <div className="chapters">
-              {beats.map(({ layer, title }, i) => (
-                <button
-                  key={i}
-                  aria-label={'Scene ' + (i + 1) + ' · ' + title}
-                  title={title}
-                  aria-current={i === idx ? 'step' : undefined}
-                  onClick={() => go(i)}
-                >
-                  <span>{beats[i - 1]?.layer === layer ? '' : layer}</span>
-                  <i
-                    style={{ width: (i === idx ? (elapsed / now.seconds) * 100 : i < idx ? 100 : 0) + '%' }}
-                  />
-                </button>
-              ))}
-            </div>
             <div className="controls">
               <button onClick={() => go(Math.max(idx - 1, 0))} aria-label="Previous scene" disabled={!idx}>
-                <ChevronLeft size={20} />
+                <ChevronLeft size={19} />
               </button>
               <button
                 className="transport"
@@ -628,28 +580,38 @@ export function Demo({ data, exit }: { data: Atlas; exit: Exit }) {
                 )}
               </button>
               <button onClick={() => go(idx + 1)} aria-label="Next scene" disabled={last}>
-                <ChevronRight size={20} />
-              </button>
-              <span>
-                {clock(progress)} / {clock(total)}
-              </span>
-              <button
-                className="speed"
-                onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1)}
-                aria-label="Playback speed"
-              >
-                {speed}×
-              </button>
-              <button className="inspect" onClick={() => exit({ kind: 'handoff' })}>
-                Open evidence <ArrowRight size={15} />
+                <ChevronRight size={19} />
               </button>
             </div>
+            <div className="chapters">
+              {beats.map(({ title }, i) => (
+                <button
+                  key={i}
+                  aria-label={'Scene ' + (i + 1) + ' · ' + title}
+                  title={title}
+                  aria-current={i === idx ? 'step' : undefined}
+                  onClick={() => go(i)}
+                >
+                  <i style={{ transform: 'scaleX(' + (i === idx ? t : i < idx ? 1 : 0) + ')' }} />
+                </button>
+              ))}
+            </div>
+            <span className="clock">
+              {clock(progress)} / {clock(total)}
+            </span>
+            <button
+              className="speed"
+              onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1)}
+              aria-label="Playback speed"
+            >
+              {speed}×
+            </button>
           </div>
         </>
       ) : (
         <div className="waiting">
-          <Radar size={42} />
-          {error || 'Matching the logistics request to order lines…'}
+          <Ink name="parcel" />
+          {error || 'Matching records…'}
           {error && <button onClick={() => exit()}>Return to Walter</button>}
         </div>
       )}

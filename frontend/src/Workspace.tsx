@@ -1,3 +1,4 @@
+import { Ink, Scratch } from './cinema/Ink'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -94,16 +95,28 @@ function SourceRow({ source: v, open }: { source: SourceVersion; open: Open }) {
     </button>
   )
 }
+function sourceName(path: string) {
+  const name = filename(path)
+  if (document.documentElement.classList.contains('guided')) {
+    if (/^open_shipments[.]csv$/i.test(name)) return 'Shipment export · CSV'
+    if (/^open_shipments_tracker.*[.]xlsx$/i.test(name)) return 'Tracker · XLSX'
+  }
+  return name
+}
 export function Evidence({ path, data, open, caption }: { path: string; caption?: string } & Props) {
   const file = data.sources.find((v) => v.path === path.split('#')[0])
   return (
     <button disabled={!file} className="listing" onClick={() => file && open(srcView(file))}>
-      <FileIcon path={path} />
+      {caption === 'Arrived port' || caption === 'In transit' ? (
+        <Ink name={caption === 'Arrived port' ? 'crane' : 'sea'} />
+      ) : (
+        <FileIcon path={path} />
+      )}
       <span className="grow">
         <b>{caption || filename(path)}</b>
         <small>
           {caption
-            ? filename(path)
+            ? sourceName(path)
             : file?.note || file?.tables.map(clean).join(' · ') || 'Source unavailable'}
         </small>
       </span>
@@ -248,9 +261,15 @@ export function DataHub({ data, open }: Props) {
                 <h3>
                   {clean(c.field)} <span className="mono">{c.entity_id}</span>
                 </h3>
-                <div>
+                <div className={c.field === 'status' ? 'statusCompare' : ''}>
                   <Evidence data={data} open={open} path={c.source_a} caption={clean(c.value_a)} />
-                  <ArrowRight size={18} />
+                  {c.field === 'status' ? (
+                    <span className="conflictCross">
+                      <Scratch type="cross" />
+                    </span>
+                  ) : (
+                    <ArrowRight size={18} />
+                  )}
                   <Evidence data={data} open={open} path={c.source_b} caption={clean(c.value_b)} />
                 </div>
               </section>

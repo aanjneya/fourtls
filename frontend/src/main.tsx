@@ -18,6 +18,7 @@ const tabs = [
   { name: 'Data hub', Icon: Database },
 ]
 const embedded = new URLSearchParams(location.search).has('guided') && window.top !== window
+if (embedded) document.documentElement.classList.add('guided')
 function App() {
   const [demo, setDemo] = useState(() => new URLSearchParams(location.search).get('demo') === '1')
   const [data, setData] = useState<Atlas>(),

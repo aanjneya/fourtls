@@ -1,33 +1,26 @@
 dialog.film {
-  --foam: #8bedcf;
-  --mist: #a7bbb6;
-  --seaLine: #bbf7dd30;
-  --glass: #a4d5c00a;
-  overflow: auto;
+  --foam: #8dffe1;
+  --mist: #c1e0df;
+  --warn: #ff9565;
+  --edgeY: clamp(14px, 2.4vh, 30px);
+  --edgeX: clamp(21px, 3.8vw, 95px);
+  --bar: clamp(66px, 9vh, 95px);
+  --bottom: clamp(115px, 17vh, 190px);
+  overflow: hidden;
   width: 100%;
   height: 100dvh;
   inset: 0;
-  color: #f1f8f6;
-  padding: 0 clamp(20px, 5.25vw, 124px);
+  color: #f8ffff;
+  padding: 0;
   margin: 0;
-  background: radial-gradient(ellipse at 79% 44%, #143d38 0%, #0a2221 42%, #081817 76%);
-  animation: filmIn 0.5s both;
+  background: radial-gradient(ellipse at 50% 42%, #254955, #0b222d 48%, #060f19 84%);
   font-size: clamp(14px, 1.15vw, 19px);
   letter-spacing: -0.02em;
+  animation: filmIn 0.5s both;
+  isolation: isolate;
 }
-.film[open] {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-}
-.film:before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(90deg, transparent 99%, #d1fff309 99%), linear-gradient(transparent 99%, #d1fff309 99%);
-  background-size: 66px 66px;
-  mask-image: linear-gradient(120deg, transparent 25%, #000 85%);
+.film:focus {
+  outline: none;
 }
 .film :focus-visible {
   outline: 2px solid var(--foam);
@@ -37,704 +30,654 @@ dialog.film {
 }
 .filmBar,
 .filmLogo,
+.player,
 .controls,
-.chapter,
-.filmBadge,
-.author,
-.endActions,
-.figLabel,
-.manifestTop,
-.footFact,
-.ticketTop {
+.oneLine,
+.handoffActions,
+.chapterName,
+.filmCall,
+.portTag,
+.stockTick,
+.foundMatch,
+.historyHead,
+.sums {
   display: flex;
   align-items: center;
-  gap: 12px;
+}
+.filmBar,
+.player {
+  position: absolute;
+  left: var(--edgeX);
+  right: var(--edgeX);
+  gap: 18px;
+  z-index: 4;
 }
 .filmBar {
-  height: clamp(70px, 10vh, 110px);
-  border-bottom: 1px solid var(--seaLine);
-  position: relative;
-  gap: 28px;
+  top: 0;
+  height: var(--bar);
 }
-.filmBar > span {
-  font-size: 13px;
-  font-weight: 450;
-  color: #a6c1b9;
+.filmBar > button {
+  margin-left: auto;
+  border: 1px solid #ffffff3d;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #10222b35;
 }
 .filmLogo {
-  font-size: 24px;
+  gap: 6px;
   letter-spacing: -0.06em;
-  font-weight: 640;
-  gap: 7px;
+  font-weight: 650;
+  font-size: 23px;
 }
 .filmLogo svg {
   color: var(--foam);
+  width: 32px;
 }
-.filmBar button,
-.controls > button {
-  height: 40px;
-  min-width: 40px;
-  border-radius: 50%;
-  border: 1px solid transparent;
+.chapterName,
+.simPill,
+.historyHead,
+.clock,
+.filmCall b,
+.portTag,
+.stockTick,
+.foundMatch,
+.sums small,
+.outro small {
+  font: 400 clamp(11px, 0.94vw, 16px) var(--mono);
+  letter-spacing: 0.025em;
 }
-.filmBar button {
-  margin-left: auto;
-  border-color: var(--seaLine);
-}
-.filmBar button:hover,
-.controls > button:hover {
-  background: #ffffff0d;
-}
-.filmBody {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 5%;
-  padding: clamp(20px, 4vh, 72px) 0;
-}
-.filmText {
-  position: relative;
-  animation: captionUp 0.7s both;
-}
-.chapter,
-.figLabel,
-.ticketTop,
-.filmBadge,
-.footFact {
-  font: 500 clamp(11px, 0.94vw, 15px) var(--mono);
-  letter-spacing: 0;
-  color: var(--foam);
-}
-.chapter,
-.figLabel {
+.chapterName {
+  border-left: 1px solid #b1ebeb55;
+  color: #dbf5ee;
+  padding-left: 17px;
   text-transform: uppercase;
-  letter-spacing: 0.085em;
+  letter-spacing: 0.11em;
 }
-.chapter span {
-  border: 1px solid #8bedcf62;
-  border-radius: 7px;
-  padding: 4px 8px;
-  letter-spacing: 0;
-}
-.film h1 {
-  font-size: clamp(42px, min(5.3vw, 8.5vh), 108px);
-  letter-spacing: -0.065em;
-  font-weight: 530;
-  line-height: 1.04;
-  margin: clamp(16px, 2.7vh, 36px) 0;
-  text-wrap: balance;
-  color: #f9fcfa;
-}
-.narrative {
-  font-size: clamp(18px, min(1.59vw, 3vh), 32px);
-  line-height: 1.54;
-  letter-spacing: -0.022em;
-  color: #c0d0cc;
-  text-wrap: pretty;
-  max-width: 38ch;
-  animation: captionUp 0.66s 0.21s both;
-}
-.narrative em {
+.simPill {
+  border: 1px solid #9af9ec55;
   color: var(--foam);
-  font-weight: 550;
-  font-style: normal;
-}
-.author {
-  font-size: 0.77em;
-  margin-top: 1.6em;
-  color: var(--foam);
-}
-.author:before {
-  content: '';
-  width: 30px;
-  height: 1px;
-  background: var(--foam);
-}
-.filmBadge {
-  color: #aed0c8;
-  margin-top: 2.1em;
-  line-height: 1.5;
-  gap: 8px;
-  animation: captionUp 0.58s 0.52s both;
-}
-.endActions {
-  flex-wrap: wrap;
-  margin-top: 1.75em;
-  font-size: 14px;
-}
-.endActions button {
-  border-radius: 8px;
-  height: 42px;
-  padding: 0 16px;
-  border: 1px solid #b5cfc633;
-  color: #cce0d9;
-}
-.endActions button:first-child {
-  background: var(--foam);
-  color: #082825;
-  font-weight: 600;
-}
-.endActions button:first-child:hover {
-  background: white;
-}
-.stage {
-  display: grid;
-  place-items: center;
-  position: relative;
-  perspective: 1300px;
-  animation: visualIn 0.98s cubic-bezier(0.15, 0.55, 0.1, 1) both;
-}
-.freight {
-  width: 106%;
-  max-height: 58vh;
-  overflow: visible;
-  filter: drop-shadow(0 25px 22px #030e1066);
-}
-.cargoFloat {
-  animation: floatShip 7s ease-in-out infinite;
-}
-.scanBeam {
-  filter: drop-shadow(0 0 7px #c5fff3);
-  animation: boxScan 4.7s ease-in-out infinite;
-}
-.visualBlock {
-  width: min(94%, 62vh, 680px);
-  display: grid;
-  gap: clamp(10px, 1.85vh, 22px);
-}
-.figLabel {
-  margin-bottom: 5px;
-}
-.manifest,
-.chain > div {
-  border: 1px solid var(--seaLine);
-  background: linear-gradient(120deg, #bbffe910, #83b8b106);
-  border-radius: 18px;
-  padding: clamp(18px, 2.8vh, 38px);
-  box-shadow: 0 15px 44px #010f0e12;
-}
-.manifestTop {
-  font-size: 1.03em;
-  color: #c1d9d3;
-}
-.manifest b,
-.chain b {
-  font-weight: 520;
-  letter-spacing: -0.043em;
-  font-size: clamp(22px, min(2.4vw, 4.2vh), 45px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.manifest b {
-  margin: 0.3em 0;
-  color: #ffca91;
-}
-.manifest + .manifest b {
-  color: var(--foam);
-}
-.manifest small,
-.chain small {
-  display: block;
-  color: #abc4be;
-  font: 400 0.84em var(--mono);
-  overflow-wrap: anywhere;
-  letter-spacing: 0;
-}
-.footFact {
-  margin-top: 5px;
-  color: #c3d9d2;
-  line-height: 1.4;
-}
-.dim {
-  opacity: 0.85;
-}
-.appear {
-  animation: captionUp 0.7s 0.46s both;
-}
-.appear:nth-child(2) {
-  animation-delay: 0.64s;
-}
-.appear:nth-child(3) {
-  animation-delay: 1.6s;
-}
-.appear:nth-child(4) {
-  animation-delay: 2.42s;
-}
-.chain {
-  gap: clamp(7px, 1.35vh, 16px);
-}
-.chain > div {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  padding: clamp(12px, 2.1vh, 28px) clamp(16px, 2vw, 40px);
-  border-radius: 14px;
-}
-.chain b {
-  font-size: clamp(20px, min(1.9vw, 3.8vh), 40px);
-  margin-top: 4px;
-  letter-spacing: -0.023em;
-  font-weight: 490;
-}
-.chain i {
-  display: grid;
-  place-items: center;
-  width: 45px;
-  height: 45px;
-  color: #a6c9bf;
-  background: #b9ffef10;
-  border-radius: 11px;
-}
-.chain > div > svg {
-  margin-left: auto;
-  color: #84aba3;
-}
-.chain > div:last-child {
-  color: var(--foam);
-  border-color: #69ddbc77;
-}
-.chain > div:last-child > svg {
-  color: var(--foam);
-}
-.ledger .manifest:nth-child(3) {
-  animation-delay: 2.8s;
-}
-.tickets {
-  gap: 14px;
-}
-.ticket {
-  position: relative;
-  background: #f1f5ef;
-  color: #14302c;
-  border-radius: 14px;
-  padding: clamp(17px, 2.5vh, 32px) clamp(18px, 2vw, 40px);
-}
-.ticketTop {
-  font-size: 0.82em;
-  justify-content: space-between;
-  border-bottom: 1px dashed #9baea9;
-  color: #526b65;
-  margin-bottom: 1em;
-  padding-bottom: 1em;
-}
-.ticketTop b {
-  color: #0a7060;
-}
-.ticket h3 {
-  font-size: 1.58em;
-  font-weight: 580;
-  letter-spacing: -0.046em;
-}
-.ticketId {
-  color: #46615a;
-  font: 0.86em var(--mono);
-  margin: 0.42em 0 1em;
-}
-.ticket p {
-  font-size: 0.96em;
-  line-height: 1.4;
-  color: #344d47;
-}
-.ticket:nth-child(2) {
-  animation-delay: 1.2s;
-}
-.player {
-  position: relative;
-  padding-bottom: clamp(16px, 3vh, 50px);
-}
-.chapters {
-  display: flex;
-  gap: 6px;
-  padding-top: 22px;
-}
-.chapters button {
-  position: relative;
-  flex: 1;
-  height: 26px;
-  display: flex;
-  justify-content: flex-start;
-  border-radius: 4px;
-  min-width: 0;
-}
-.chapters button span {
-  position: absolute;
-  top: -14px;
-  left: 0;
-  white-space: nowrap;
-  font-size: 12px;
-  color: #aac0bb;
-}
-.chapters button:before,
-.chapters button i {
-  content: '';
-  height: 4px;
-  background: #ffffff30;
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-radius: 3px;
-}
-.chapters button i {
-  background: #8ee4c8;
-  transition: width 0.1s linear;
-}
-.chapters button:hover:before {
-  background: #ffffff73;
-}
-.chapters [aria-current] span {
-  color: var(--foam);
-}
-.controls {
-  margin-top: 9px;
-  gap: 6px;
-}
-.controls span {
-  color: #a7bdb7;
-  font: 13px var(--mono);
-  margin-left: 10px;
-}
-.controls .transport {
-  background: var(--foam);
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  color: #091f1c;
-}
-.controls .transport:hover {
-  background: white;
-  color: #091f1c;
-}
-.transport svg {
-  width: 18px;
-}
-.controls .speed {
-  border-radius: 7px;
-  height: 30px;
-  border: 1px solid var(--seaLine);
-  font-size: 13px;
-  padding: 0 10px;
-  margin-left: 12px;
-}
-.controls .inspect {
-  margin-left: auto;
-  font-size: 14px;
-  padding: 0 10px;
-  border-radius: 7px;
-}
-.waiting {
-  align-self: center;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-}
-.waiting svg {
-  color: var(--foam);
-  animation: spin 2.4s linear infinite;
-}
-.film.paused * {
-  animation-play-state: paused;
-}
-.film.paused :is(.appear, .filmText, .stage, .narrative, .filmBadge) {
-  animation: none;
-}
-@keyframes filmIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes visualIn {
-  from {
-    opacity: 0;
-    transform: translateY(17px) rotateY(-7deg) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes captionUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes floatShip {
-  0%,
-  100% {
-    transform: translateY(2px);
-  }
-  50% {
-    transform: translateY(-13px);
-  }
-}
-@keyframes boxScan {
-  0% {
-    opacity: 0;
-    transform: translateX(0);
-  }
-  12% {
-    opacity: 0.9;
-  }
-  75% {
-    opacity: 1;
-  }
-  90%,
-  100% {
-    transform: translateX(372px);
-    opacity: 0;
-  }
-}
-@media (max-width: 1050px) {
-  .filmBody {
-    gap: 4%;
-  }
-  .visualBlock {
-    width: 100%;
-  }
-  .film h1 {
-    font-size: clamp(38px, 5.45vw, 55px);
-  }
-  .manifest small {
-    font-size: 0.79em;
-  }
-}
-@media (max-width: 740px) {
-  dialog.film {
-    padding: 0 5vw;
-    font-size: 13px;
-  }
-  .filmBar {
-    height: 56px;
-    gap: 12px;
-  }
-  .filmBar > span {
-    display: none;
-  }
-  .filmLogo {
-    font-size: 20px;
-  }
-  .filmLogo svg {
-    width: 28px;
-  }
-  .filmBar button {
-    height: 32px;
-    min-width: 32px;
-  }
-  .filmBody {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 19px 0;
-    align-content: center;
-    gap: 20px;
-  }
-  .chapter {
-    font-size: 10px;
-  }
-  .chapter span {
-    padding: 3px 6px;
-  }
-  .film h1 {
-    font-size: clamp(26px, 7vw, 39px);
-    margin: 12px 0;
-  }
-  .narrative {
-    font-size: clamp(15px, 3.6vw, 19px);
-    line-height: 1.4;
-    max-width: none;
-  }
-  .author,
-  .filmBadge {
-    margin-top: 12px;
-  }
-  .freight {
-    width: 96%;
-    max-height: 34vh;
-  }
-  .visualBlock {
-    width: min(100%, 490px);
-    gap: 10px;
-  }
-  .manifest,
-  .chain > div,
-  .ticket {
-    padding: 14px;
-    border-radius: 12px;
-  }
-  .manifestTop {
-    font-size: 13px;
-  }
-  .manifest b,
-  .chain b {
-    font-size: 19px;
-  }
-  .chain > div {
-    padding: 10px 12px;
-    gap: 12px;
-  }
-  .chain b {
-    margin-top: 2px;
-    font-size: 17px;
-  }
-  .chain i {
-    height: 38px;
-    width: 38px;
-  }
-  .chain svg {
-    width: 19px;
-  }
-  .figLabel,
-  .footFact,
-  .filmBadge,
-  .ticketTop,
-  .ticketId {
-    font-size: 10.5px;
-  }
-  .ticketTop {
-    margin-bottom: 8px;
-    padding-bottom: 8px;
-  }
-  .ticket h3 {
-    font-size: 17px;
-  }
-  .ticket p {
-    font-size: 12px;
-  }
-  .ticketId {
-    margin: 3px 0 8px;
-  }
-  .endActions {
-    margin-top: 12px;
-    gap: 8px;
-    font-size: 12px;
-  }
-  .endActions button {
-    height: 34px;
-    padding: 0 8px;
-  }
-  .player {
-    padding: 5px 0 12px;
-    position: sticky;
-    bottom: 0;
-    background: #081918f5;
-    box-shadow: 0 0 0 5vw #081918f5;
-    clip-path: inset(0 -5vw -5vw);
-  }
-  .chapters {
-    gap: 4px;
-    padding-top: 14px;
-  }
-  .chapters button span {
-    display: none;
-  }
-  .chapters [aria-current] span {
-    display: block;
-    font-size: 11px;
-  }
-  .chapters button:last-child span {
-    left: auto;
-    right: 0;
-  }
-  .controls {
-    margin: 0;
-    gap: 2px;
-  }
-  .controls > button {
-    min-width: 30px;
-    height: 32px;
-  }
-  .controls .transport {
-    width: 37px;
-    height: 37px;
-  }
-  .controls span {
-    font-size: 11px;
-    margin-left: 3px;
-  }
-  .controls .speed {
-    margin-left: 5px;
-    padding: 0 6px;
-  }
-  .controls .inspect {
-    font-size: 0;
-    gap: 0;
-    padding: 0 6px;
-  }
-}
-@media (max-height: 680px) and (min-width: 741px) {
-  .filmBar {
-    height: 56px;
-  }
-  .filmBody {
-    padding: 10px 0;
-  }
-  .film h1 {
-    font-size: min(4.5vw, 7.3vh);
-  }
-  .narrative {
-    font-size: 16px;
-  }
-  .manifest,
-  .chain > div,
-  .ticket {
-    padding: 12px 16px;
-  }
-  .tickets,
-  .chain {
-    gap: 9px;
-  }
-  .ticketTop,
-  .ticketId {
-    margin-bottom: 6px;
-    padding-bottom: 5px;
-  }
-  .ticketId {
-    padding-bottom: 0;
-  }
-  .visualBlock {
-    width: min(100%, 550px);
-  }
-  .controls {
-    margin-top: 0;
-  }
-  .player {
-    padding-bottom: 10px;
-  }
-}
-.tourSurface {
+  background: #091b23a8;
+  padding: 5px 13px;
+  border-radius: 30px;
+}
+.movieCanvas {
   position: absolute;
   inset: 0;
   visibility: hidden;
   pointer-events: none;
-  opacity: 0;
+}
+.movieCanvas.visible {
+  visibility: visible;
+}
+.movieCanvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.movieCanvas:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #06131cd6, transparent 19%, transparent 66%, #041018be 83%, #050e17fa 100%),
+    radial-gradient(ellipse closest-corner, transparent 36%, #05131c1c 76%, #020a11a6 123%);
+  pointer-events: none;
+}
+.film:is(.dock, .transit) .movieCanvas canvas {
+  filter: contrast(1.09) saturate(0.92) brightness(0.93);
+}
+.film:is(.rotor, .board) .movieCanvas:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 98%, #9afcef0c 98%), linear-gradient(transparent 98%, #9afcef0c 98%);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse, #000 22%, transparent 74%);
+}
+.film:is(.rotor, .board) .movieCanvas canvas {
+  position: relative;
+}
+.film .still {
+  width: 65%;
+  height: 65%;
+  position: absolute;
+  inset: 17% auto auto 18%;
+  display: grid;
+  place-items: center;
+}
+.still svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+.still .ink {
+  width: 245px;
+}
+.player {
+  bottom: var(--edgeY);
+  gap: 1.55vw;
+  height: 37px;
+}
+.controls {
+  gap: 4px;
+}
+.controls button {
+  min-width: 32px;
+  height: 34px;
+}
+.controls .transport {
+  background: #edfffc;
+  color: #11292c;
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+}
+.controls .transport:hover {
+  color: #102d2c;
+  background: var(--foam);
+}
+.controls .transport svg {
+  width: 15px;
+}
+.chapters {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.chapters button {
+  position: relative;
+  flex: 1;
+  height: 32px;
+  min-width: 0;
+}
+.chapters button:before,
+.chapters button i {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 6px;
+  background: #d7eee73d;
+}
+.chapters button i {
+  background: var(--foam);
+  transform-origin: left;
+}
+.chapters button:hover:before {
+  background: #ffffff80;
+}
+.clock {
+  font-size: 12px;
+  color: #cadad8;
+}
+.speed {
+  height: 29px;
+  min-width: 40px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid #ffffff3d;
+}
+.oneLine {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--edgeY) + 60px);
+  min-height: 44px;
+  left: 4%;
+  right: 4%;
+  justify-content: center;
+  gap: 14px;
+  animation: drawTitle 0.43s both;
+}
+.oneLine h1 {
+  text-align: center;
+  line-height: 1.1;
+  font-size: clamp(24px, min(3vw, 4.35vh), 60px);
+  font-weight: 550;
+  letter-spacing: -0.047em;
+  text-shadow:
+    0 2px 8px #08152166,
+    0 1px 40px #010407;
+}
+.oneLine svg.ink {
+  color: var(--foam);
+  width: clamp(38px, 3.85vw, 74px);
+  flex: none;
+}
+.ink,
+.scratch {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.ink {
+  width: 66px;
+  display: block;
+}
+.scratch {
+  position: absolute;
+  pointer-events: none;
+  width: 110%;
+  height: 112%;
+  inset: -6% auto auto -5%;
+  stroke-width: 3.3;
+}
+:is(.ink, .scratch) path {
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 0;
+  animation: penLine 0.52s var(--delay, 0s) cubic-bezier(0.36, 0.1, 0.15, 1) both;
+}
+.scratch.pointer path {
+  animation-delay: calc(0.26s + var(--delay, 0s) * 4);
+}
+.scratch.loop path {
+  animation-duration: 0.78s;
+}
+.inking {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.inking .ink,
+.inking .scratch {
+  filter: drop-shadow(0 1.5px 2px #09262d59);
+}
+.serialQuestion {
+  position: absolute;
+  left: 74%;
+  top: 20%;
+  width: min(8.7vw, 15vh);
+  color: #fff3be;
+  transform: rotate(11deg);
+  filter: drop-shadow(0 2px 4px #04131eb5);
+  animation: question 3.65s both;
+}
+.serialQuestion .ink {
+  width: 100%;
+}
+.serialQuestion .pointer {
+  width: 162%;
+  height: 96%;
+  left: -111%;
+  top: 76%;
+  transform: scaleX(-1) rotate(3deg);
+}
+.portTag,
+.stockTick,
+.foundMatch {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 12px;
+  line-height: 1;
+  padding: 8px 18px;
+  font-size: clamp(14px, 1.3vw, 22px);
+  border: 1px solid #bce2de29;
+  color: #f0fffa;
+  background: #061925d9;
+  border-radius: 12px;
+  box-shadow: 0 8px 36px #07141044;
+  animation: handUp 0.43s both;
+}
+.portTag svg.ink,
+.stockTick svg,
+.foundMatch svg {
+  width: 37px;
+  color: var(--foam);
+}
+.portTag .underline {
+  top: 75%;
+  width: 60%;
+  left: 25%;
+  height: 43%;
+  color: var(--foam);
+  stroke-width: 2.2;
+}
+.transit .portTag {
+  top: 15%;
+}
+.foundMatch {
+  top: 69%;
+  background: #0b252df2;
+  color: var(--foam);
+  font-size: clamp(13px, 1.25vw, 23px);
+}
+.filmCall {
+  position: absolute;
+  gap: 8px;
+  flex-direction: column;
+  justify-content: center;
+  left: 9%;
+  top: 38%;
+  color: var(--foam);
+  animation: callIn 0.46s both;
+}
+.filmCall .ink {
+  width: clamp(58px, 6.65vw, 112px);
+}
+.filmCall b {
+  font-size: clamp(13px, 1.38vw, 26px);
+  color: white;
+  white-space: nowrap;
+}
+.filmCall .pointer {
+  width: clamp(74px, 10vw, 170px);
+  height: 55%;
+  left: 107%;
+  top: 7%;
+  transform: rotate(-6deg);
+}
+.filmCall.rightCall {
+  left: auto;
+  right: 8%;
+  top: 44%;
+}
+.rightCall .pointer {
+  transform: scale(-1, -1) rotate(5deg);
+  left: auto;
+  right: 106%;
+  top: 7%;
+}
+.filmCall strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 610;
+  letter-spacing: -0.065em;
+  font-size: clamp(40px, 6vw, 110px);
+  line-height: 1.02;
+}
+.filmCall.riskCall,
+.filmCall.goCall {
+  left: auto;
+  right: 6.4%;
+  top: 19%;
+  gap: 5px;
+  color: #ffc198;
+  text-shadow:
+    0 2px 8px #0e1107af,
+    0 3px 28px #10242f;
+}
+.filmCall.riskCall b,
+.filmCall.goCall b {
+  font-family: inherit;
+  font-weight: 550;
+  font-size: clamp(17px, 1.7vw, 36px);
+  letter-spacing: -0.025em;
+}
+.filmCall.riskCall .pointer {
+  left: auto;
+  right: 99%;
+  top: 31%;
+  transform: scaleX(-1) rotate(-17deg);
+  width: 8vw;
+  height: 58%;
+}
+.filmCall.goCall {
+  color: var(--foam);
+  width: 14vw;
+  right: 7%;
+  top: 24%;
+  gap: 0;
+}
+.goCall .burst {
+  width: 140%;
+  height: 126%;
+  inset: -14% auto auto -20%;
+}
+.goCall .ink {
+  width: 5vw;
+}
+.calendar .dateTile {
+  background: #f3f5ef;
+  color: #12383b;
+  border-radius: 14px;
   overflow: hidden;
+  text-align: center;
+  width: clamp(76px, 10vw, 175px);
+  box-shadow:
+    inset 0 -6px #b5c6c3,
+    0 12px 30px #05151d5e;
+  transform: rotate(-4deg);
+  margin-bottom: 10px;
+}
+.calendar .dateTile span {
+  display: block;
+  text-transform: uppercase;
+  background: #2c998c;
+  color: white;
+  font-size: clamp(15px, 1.5vw, 25px);
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  padding: 0.35em;
+}
+.filmCall.calendar .dateTile b {
+  display: block;
+  color: #19353c;
+  font: 590 clamp(44px, 6vw, 90px)/1.22 'Inter Variable';
+  letter-spacing: -0.07em;
+  padding-bottom: 7px;
+}
+.rightCall.calendar .dateTile {
+  transform: rotate(5deg);
+}
+.rightCall .dateTile span {
+  background: #bf422e;
+}
+.calendar .cross {
+  color: #ff8268;
+  width: 132%;
+  left: -17%;
+  height: 75%;
+  top: -2%;
+  stroke-width: 5;
+}
+.calendar .loop {
+  width: 136%;
+  height: 90%;
+  left: -19%;
+  top: -8%;
+  color: #ffac72;
+}
+.historyArt {
+  position: absolute;
+  top: 14%;
+  bottom: 25%;
+  width: min(63vw, 97vh);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4vh;
+}
+.historyHead,
+.sums {
+  justify-content: space-between;
+  color: #c1dfdd;
+}
+.historyHead {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.stackArt {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 1.05vh 1vw;
+  direction: rtl;
+  transform: rotate(180deg);
+}
+.inkParcel {
+  transform-origin: center;
+}
+.inkParcel .ink {
+  color: var(--foam);
+  width: 100%;
+  transform: rotate(180deg);
+  fill: #143335;
+}
+.inkParcel .ink path {
+  animation: none;
+}
+.inkParcel.second .ink {
+  color: #ffc57c;
+}
+.sums > div {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  transition: opacity 0.4s;
+}
+.sums > div.missing {
+  opacity: 0.15;
+}
+.sums small {
+  color: #c1dfdd;
+}
+.sums b {
+  font-size: clamp(24px, 3.2vw, 54px);
+  color: var(--foam);
+  letter-spacing: -0.045em;
+  font-weight: 520;
+}
+.sums > div:nth-child(2) b {
+  color: #ffc57c;
+}
+.sums .net {
+  min-width: 5em;
+  text-align: center;
+}
+.sums .loop {
+  color: var(--foam);
+  height: 118%;
+  width: 144%;
+  left: -22%;
+}
+.outro {
+  position: absolute;
+  inset: 0 0 7vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.signature {
+  position: relative;
+  width: min(17vw, 17vh);
+  animation: logoIn 1.2s both;
+}
+.signature > svg:first-child {
+  width: 100%;
+  height: auto;
+  color: var(--foam);
+  filter: drop-shadow(0 7px 40px #57ffde40);
+}
+.signature .burst {
+  color: #b4ffed;
+  width: 210%;
+  height: 170%;
+  inset: -42% 0 0 -55%;
+}
+.signature .burst path {
+  animation-delay: calc(0.55s + var(--delay, 0s));
+}
+.outro h1 {
+  font-size: clamp(70px, min(8.3vw, 14vh), 148px);
+  font-weight: 630;
+  letter-spacing: -0.086em;
+  margin: 3.25vh 0 5vh;
+  animation: drawTitle 0.7s 0.2s both;
+}
+.handoffActions {
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: drawTitle 0.6s 0.6s both;
+}
+.outro button {
+  pointer-events: auto;
+}
+.handoffActions button {
+  background: #162e35c2;
+  border: 1px solid #ccfff753;
+  color: white;
+  padding: 13px 20px;
+  gap: 15px;
+  font-size: 16px;
+  border-radius: 11px;
+}
+.handoffActions button:first-child {
+  background: var(--foam);
+  color: #0a2d2c;
+}
+.handoffActions button:first-child:hover {
+  background: #edfffc;
+  color: #11292c;
+}
+.handoffActions .ink {
+  width: 29px;
+  filter: none;
+}
+.packet {
+  font-size: 14px;
+  margin: 3vh 0;
+  color: #ccf2eb;
+}
+.outro small {
+  color: #accac8;
+  text-wrap: balance;
+  letter-spacing: 0;
+}
+.waiting {
+  min-height: 90%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--foam);
+}
+.tourSurface {
+  position: absolute;
+  inset: var(--bar) var(--edgeX) var(--bottom);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  overflow: clip;
+  border-radius: 14px;
+  background: #ebf2ed;
 }
 .tourSurface.show {
   visibility: visible;
   opacity: 1;
-  position: relative;
-  grid-row: 1;
-  grid-column: 1;
-  align-self: stretch;
-  border-radius: 13px;
-  border: 1px solid #ffffff50;
-  animation: openScreen 0.55s both;
-  background: #eef3f1;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 20px 55px #04141f66;
   isolation: isolate;
+  animation: openScreen 0.42s both;
 }
-.tourSurface iframe {
+.focusLens,
+.tourSurface iframe,
+.lensShade {
   position: absolute;
   inset: 0;
-  width: 100%;
   height: 100%;
-  border: none;
+  width: 100%;
   pointer-events: none;
+}
+.focusLens {
+  transform-origin: top left;
+  transition: transform 0.73s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.tourSurface iframe {
+  border: 0;
+}
+.lensShade {
+  background: #031a28ab;
+  opacity: 0;
+  transition: opacity 0.22s;
 }
 .spot,
 .guideCursor {
@@ -746,22 +689,36 @@ dialog.film {
   pointer-events: none;
 }
 .spot {
-  border-radius: 11px;
-  outline: 2.5px solid #008b74;
-  box-shadow:
-    0 0 0 5px #8bedcf82,
-    0 0 0 200vmax #04191660;
+  border-radius: 9px;
+  outline: 2px solid #00a688;
+  box-shadow: 0 0 0 4px #8bedcf73;
   transition:
-    opacity 0.28s,
+    opacity 0.19s,
     transform 0.28s cubic-bezier(0.16, 0.66, 0.29, 1),
     height 0.28s,
     width 0.28s;
+}
+.spot .scratch {
+  display: none;
+}
+.spot.sketch.circled .scratch {
+  display: block;
+  color: #ffba53;
+  inset: -21% auto auto -11%;
+  width: 122%;
+  height: 146%;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 1px 1px #23201f42);
+}
+.spot.circled {
+  outline: none;
+  box-shadow: none;
 }
 .guideCursor {
   filter: drop-shadow(0 3px 4px #071a1740);
   transition:
     opacity 0.25s,
-    transform 0.55s cubic-bezier(0.2, 0.72, 0.24, 1);
+    transform 0.42s cubic-bezier(0.2, 0.72, 0.24, 1);
 }
 .guideCursor.tap:before {
   content: '';
@@ -772,7 +729,7 @@ dialog.film {
   height: 42px;
   background: #67e5c7;
   border-radius: 50%;
-  animation: clickWave 0.63s both;
+  animation: clickWave 0.52s both;
 }
 .guideCursor.tap svg {
   animation: tap 0.31s both;
@@ -780,7 +737,7 @@ dialog.film {
 @keyframes openScreen {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: scale(0.986);
   }
   to {
     opacity: 1;
@@ -802,114 +759,417 @@ dialog.film {
     transform: scale(0.7);
   }
 }
-dialog.film.walking {
-  padding: 16px clamp(16px, 2.4vw, 48px) 0;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+@keyframes penLine {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
-.walking .filmBar {
-  position: absolute;
-  right: 2.4vw;
-  bottom: 15px;
-  z-index: 2;
-  height: 42px;
-  border: 0;
+@keyframes filmIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.walking .filmBar .filmLogo,
-.walking .filmBar > span {
-  display: none;
+@keyframes drawTitle {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.walking .player {
-  padding-bottom: 14px;
+@keyframes callIn {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(11px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.walking .controls {
-  margin-top: 0;
-  padding-right: 60px;
+@keyframes handUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
-.walking .chapters {
-  padding-top: 13px;
+@keyframes question {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(4deg);
+  }
+  18%,
+  76% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1.05) rotate(14deg);
+  }
 }
-.walking .chapters button span {
-  display: none;
+@keyframes logoIn {
+  from {
+    opacity: 0;
+    transform: scale(0.46) rotate(-13deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.walking .chapters button {
-  height: 13px;
+.film.paused * {
+  animation-play-state: paused;
 }
-.guideNote {
-  display: flex;
-  align-items: center;
-  gap: 2.25vw;
-  margin-top: 18px;
-  animation: captionUp 0.43s both;
-}
-.guideNote .chapter {
-  white-space: nowrap;
-  flex: none;
-  font-size: 12px;
-}
-.guideNote h2 {
-  margin: 0;
-  display: block;
-  font-weight: 540;
-  font-size: clamp(18px, 1.66vw, 28px);
-  letter-spacing: -0.03em;
-}
-.guideNote p {
-  margin-top: 5px;
-  color: #c7d9d4;
-  line-height: 1.42;
-  font-size: clamp(14px, 1.17vw, 20px);
-}
-.guideNote em {
-  font-style: normal;
-  color: var(--foam);
+.film.paused
+  :is(.ink path, .scratch path, .inking > *, .oneLine, .tourSurface, .signature, .outro h1, .handoffActions) {
+  animation-delay: -10s !important;
 }
 @media (max-width: 740px) {
-  dialog.film.walking {
-    padding: 8px 8px 0;
+  dialog.film {
+    --bar: 58px;
+    --edgeX: 14px;
+    --bottom: 126px;
   }
-  .guideNote {
-    display: grid;
-    gap: 6px;
-    padding: 0 8px;
-    margin-top: 12px;
+  .filmLogo {
+    font-size: 18px;
+    gap: 3px;
   }
-  .guideNote .chapter {
+  .filmLogo svg {
+    width: 25px;
+  }
+  .filmBar {
+    gap: 9px;
+  }
+  .filmBar > button {
+    width: 29px;
+    height: 29px;
+  }
+  .chapterName {
+    font-size: 10px;
+    letter-spacing: 0;
+    padding-left: 10px;
+  }
+  .simPill {
+    font-size: 9px;
+    padding: 3px 7px;
+  }
+  .player {
+    gap: 7px;
+  }
+  .controls {
+    gap: 0;
+  }
+  .controls button {
+    min-width: 23px;
+    height: 29px;
+  }
+  .controls .transport {
+    width: 30px;
+    height: 30px;
+  }
+  .chapters {
+    gap: 2px;
+  }
+  .clock {
+    display: none;
+  }
+  .speed {
+    min-width: 30px;
+    font-size: 11px;
+  }
+  .oneLine {
+    gap: 10px;
+    bottom: calc(var(--edgeY) + 49px);
+  }
+  .oneLine h1 {
+    font-size: clamp(19px, 5.6vw, 27px);
+    text-wrap: balance;
+  }
+  .oneLine svg.ink {
+    width: 32px;
+  }
+  .filmCall {
+    top: 19%;
+    left: 7%;
+  }
+  .filmCall.rightCall {
+    top: auto;
+    bottom: 20%;
+    right: 8%;
+  }
+  .filmCall .pointer {
+    transform: rotate(36deg);
+    left: 54%;
+    top: 107%;
+    width: 94px;
+  }
+  .rightCall .pointer {
+    transform: rotate(-147deg);
+    left: auto;
+    right: 45%;
+    top: -55%;
+  }
+  .filmCall .ink {
+    width: 51px;
+  }
+  .filmCall.riskCall,
+  .filmCall.goCall {
+    top: 14%;
+    right: 8%;
+    left: auto;
+  }
+  .filmCall.riskCall .pointer {
+    width: 92px;
+    top: 80%;
+    right: 86%;
+    left: auto;
+    transform: scaleX(-1) rotate(20deg);
+  }
+  .filmCall.goCall {
+    width: 86px;
+  }
+  .serialQuestion {
+    width: 64px;
+    top: 32%;
+  }
+  .serialQuestion .pointer {
+    height: 152%;
+  }
+  .portTag,
+  .stockTick,
+  .foundMatch {
+    font-size: 13px;
+    padding: 6px 12px;
+    gap: 9px;
+  }
+  .foundMatch {
+    top: 13%;
+    left: auto;
+    right: 6%;
+    transform: none;
+    animation: callIn 0.3s both;
+  }
+  .portTag svg.ink,
+  .stockTick svg,
+  .foundMatch svg {
+    width: 24px;
+  }
+  .calendar .dateTile {
+    margin: 0;
+  }
+  .historyArt {
+    width: 88vw;
+  }
+  .historyHead {
     font-size: 10px;
   }
-  .guideNote .chapter span {
-    padding: 1px 5px;
+  .handoffActions {
+    flex-direction: column;
+    gap: 10px;
   }
-  .guideNote h2 {
-    font-size: 17px;
+  .handoffActions button {
+    width: 240px;
+    padding: 11px;
+    font-size: 14px;
   }
-  .guideNote p {
-    font-size: 13px;
-  }
-  .walking .player {
-    position: relative;
-    padding: 0 6px 9px;
-    background: none;
-    box-shadow: none;
-  }
-  .walking .filmBar {
-    bottom: 6px;
-  }
-  .walking .controls {
-    padding-right: 36px;
-  }
-  .walking .chapters {
-    padding-top: 6px;
-  }
-  .walking .chapters button {
-    height: 17px;
+  .handoffActions button svg:last-child {
+    margin-left: auto;
   }
 }
-@media (max-width: 740px) and (max-height: 760px) {
-  .film:not(.walking) .filmBody {
-    padding: 10px 0;
-    gap: 12px;
+@media (max-height: 600px) {
+  dialog.film {
+    --edgeY: 8px;
+    --bar: 45px;
+    --bottom: 84px;
   }
-  .film:not(.walking) .filmBadge {
-    margin-top: 7px;
+  .oneLine {
+    bottom: 42px;
+    min-height: 34px;
+  }
+  .oneLine h1 {
+    font-size: 20px;
+  }
+  .oneLine .ink {
+    max-width: 28px;
+  }
+  .filmLogo {
+    font-size: 18px;
+  }
+  .filmLogo svg {
+    width: 27px;
+  }
+  .player {
+    height: 30px;
+  }
+  .outro h1 {
+    font-size: 52px;
+    margin: 6px 0;
+  }
+  .handoffActions button {
+    padding: 5px 10px;
+  }
+  .packet {
+    margin: 6px 0;
+  }
+}
+.approvalArt {
+  position: absolute;
+  inset: calc(var(--bar) - 1px) calc(var(--edgeX) - 1px) calc(var(--bottom) - 1px);
+  color: var(--foam);
+}
+.approvalArt::before {
+  content: '';
+  position: absolute;
+  inset: calc(1px - var(--bar)) calc(1px - var(--edgeX)) calc(1px - var(--bottom));
+  background: radial-gradient(ellipse at 50% 42%, #254955, #0b222d 48%, #060f19 84%);
+}
+.approvalCast {
+  position: absolute;
+  inset: 0 10%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.approvalActor {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  width: 19%;
+  font-size: clamp(17px, 1.8vw, 32px);
+  text-align: center;
+  line-height: 1.07;
+}
+.approvalActor b {
+  color: #e6fffa;
+  font-weight: 520;
+  letter-spacing: -0.04em;
+}
+.approvalActor .ink {
+  width: min(12vw, 19vh);
+}
+.approvalActor:last-child {
+  color: #a7c3ca;
+}
+.flightLine {
+  width: 63%;
+  height: 24%;
+  stroke-width: 3;
+}
+.letterArt {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: min(24vw, 37vh);
+  filter: drop-shadow(0 14px 28px #06141c66);
+}
+.held {
+  position: absolute;
+  left: 50%;
+  top: 78%;
+  color: #ffc376;
+  transform: translateX(-50%);
+  font-size: clamp(20px, 2.4vw, 36px);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+}
+.held .underline {
+  top: 105%;
+  height: 40%;
+  left: -20%;
+  width: 145%;
+}
+@media (max-width: 740px) {
+  .approvalCast {
+    inset: 0 0 0;
+    align-items: center;
+  }
+  .approvalActor {
+    width: 24%;
+    font-size: 15px;
+    gap: 9px;
+  }
+  .approvalActor .ink {
+    width: 16vw;
+  }
+  .letterArt {
+    width: 36vw;
+    top: 46%;
+  }
+  .held {
+    top: 67%;
+  }
+  .flightLine {
+    width: 52%;
+    height: 9%;
+  }
+}
+
+.planDial {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - 840px) / 2);
+  width: min(24vw, 38vh);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #ffc488;
+  gap: 0.35em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 44% 34%, #184052f7, #081b28eb);
+  box-shadow: 0 12px 65px #02202755;
+  transition: color 0.35s;
+  transform: translate(-50%, -50%);
+  animation: showDial 0.55s both;
+}
+.planDial.full {
+  color: var(--foam);
+}
+.planDial .gaugeRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.planDial .ink {
+  width: 20%;
+}
+.planDial strong {
+  font-size: min(4.5vw, 7.5vh);
+  letter-spacing: -0.055em;
+  font-weight: 550;
+  line-height: 1.04;
+}
+.planDial span {
+  font-size: min(1.47vw, 2.4vh);
+  color: #e4fffa;
+}
+@keyframes showDial {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -45%) scale(0.91);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@media (max-width: 1240px) {
+  .planDial {
+    display: none;
   }
 }

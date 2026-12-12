@@ -1,3 +1,4 @@
+import { Ink } from './cinema/Ink'
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, Download, FileCheck2, Radar } from 'lucide-react'
 import type { DockPass, Handoff } from '../../API_CONTRACT'
@@ -114,10 +115,33 @@ export function Receiving({ data, open }: { data: Atlas; open: Open }) {
         <Radar size={15} /> Watching receipts · {day(h.as_of)} stock
       </div>
       <h2>{h.priority ? 'Check the delivery before buying more' : 'Verify the pickup with receiving'}</h2>
-      <p>
-        Walter matched the orders, compared weekly demand and prepared the receiving checks. A receipt updates
-        the order balance. Only an updated stock count changes coverage.
-      </p>
+      <div className="receivingGraphic">
+        {passes(h).map((p) => (
+          <button
+            key={p.shipment}
+            className="dockFlow"
+            onClick={() => open({ kind: 'order', id: p.order + '/' + p.line })}
+          >
+            <span>
+              <Ink name={p.mode === 'sea' ? 'sea' : 'parcel'} />
+              <b>{p.reference}</b>
+            </span>
+            <i />
+            <span>
+              <Ink name="sheet" />
+              <b>
+                {p.order} / {p.line}
+              </b>
+            </span>
+            <i />
+            <span>
+              <Ink name={p.remaining ? 'clock' : 'check'} />
+              <b>{p.posted ? num(p.posted) + ' posted' : 'Awaiting count'}</b>
+            </span>
+          </button>
+        ))}
+      </div>
+      <p>Receipts update the order balance. A new stock count updates coverage.</p>
       <button
         className="primary wide"
         onClick={() => {

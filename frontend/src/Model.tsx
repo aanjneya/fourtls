@@ -99,6 +99,7 @@ function scene(host: HTMLDivElement, onPick: (key: string) => void) {
     previous = 0
   const screenPoint = new T.Vector3()
   function render() {
+    if (!w || !h) return
     renderer.render(scene, camera)
     pins.slice(0, 4).forEach(({ idx, p, x, y }, i) => {
       const v = parts[idx].g.localToWorld(screenPoint.set(p[0], p[1], p[2])).project(camera)
