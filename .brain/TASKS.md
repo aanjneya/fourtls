@@ -6,6 +6,8 @@
 
 ## Now (Active Sprint)
 
+- [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
+
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
 - [ ] Fill in `.brain/GOAL.md` (Core Goal, Must-Have Scope, Non-Goals)
 - [ ] Define initial endpoints & types in `API_CONTRACT.ts` + mock payloads
