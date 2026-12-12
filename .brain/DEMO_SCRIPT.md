@@ -1,5 +1,15 @@
 # Walter launch film
 
+## Keep the line running · 3:58 · V5
+
+Play `launch/build/Walter-V5-Captioned-1080p.mp4` locally or `launch/v5/Walter-V5.mp4` from shaurya. Keep Acme within the team and authorized judging channel. See `launch/v5/README.md` for the evidence and sources. The browser player still uses V3.
+
+1. **0:00–0:38** · Two suppliers, 82,627 impellers. Why run out on day 12? The three planes are physical supply, intelligence and agents. Preapproved status checks can run automatically. The 6% price request needs review.
+2. **0:38–2:18** · Switch from promised dates to requested dates. Compare 41% and 71%. Verify the missing 200. Follow the first reply, five buyer reviews and an anonymous supplier comparison. The reviews and three qualifying suppliers are examples.
+3. **2:18–2:58** · A July replay estimates missed promises on two orders. Radar adds tracking, weather and simulated markets. Both sources use Yantian. Zero arrivals exhaust stock during day 12.
+4. **2:58–3:26** · A 70% Guangzhou scenario looks cheaper and faster but shares the same port. The obsolete B quote invalidates the estimate. Keep the order, request C at 60% and a backup route. The buyer decides.
+5. **3:26–3:58** · A hypothetical 1% improvement could yield CNY 1.06m gross. At €490 per plant per month the EU ceiling is €12.94bn. The German 10+ employee segment is €395.61m. The year-three target of 200 plants would bring €1.176m annually.
+
 ## Keep the line running · 3:58 · V4
 
 Use `launch/build/Walter-V4-Captioned-1080p.mp4` on the editing Mac, or `launch/v4/Walter-V4.mp4` on shaurya for offline playback. See `launch/v4/README.md` for amounts, reproduction and sources. The existing browser player still runs V3. Keep the Acme recordings within the team and authorized judging channel.

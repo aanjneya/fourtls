@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter V5 single impeller story and original soundtrack (launch/v5/, frontend/film/v5/). Standalone. V4 and cinema untouched.
-
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
@@ -22,6 +20,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Walter V5 · 3:58 on supplier profiles, predictive risk and preapproved follow-ups (launch/v5/, frontend/film/v5/). [Screening notes](DEMO_SCRIPT.md) on shaurya. V3, V4 and cinema unchanged.
 
 - [x] @shaurya Walter V4 · 3:58 supplier decisions, shortage radar and financial scenarios (launch/v4/, frontend/film/v4/). [Playback notes](DEMO_SCRIPT.md) on shaurya. V3 unchanged.
 
@@ -54,3 +54,13 @@
 - [x] `@aanjneya` Initialize 4-person hackathon repo, `second-brain` skill, `AGENTS.md`, and symlinks
 - [x] `@aanjneya` Harden hackathon infra: 3-way `brain-push.sh`, `.githooks/pre-push`, `verify.sh`, `setup.sh`, `@AGENTS.md`, zero-intervention brain sync
 - [x] `@aanjneya` Port `titans-procurement-intel` backend into `fourtls` and adapt to Acme Corporation (`backend/`, `API_CONTRACT.ts`, `.env.example`)
+
+- [x] @leo Sourcing allocation comparison and one-click comparable RFQ (walter/, backend/app/rounds.py, backend/agents/rounds.py, API_CONTRACT.ts)
+
+- [x] @leo Show the source supplier, destination and annual volume in Walter switch scenarios (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Group backend-backed sourcing actions into supplier checks and cost checks with owners and evidence (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Show one backend-ranked supplier move per part in Walter and remove priority badges from the action checklist (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Persist supplier switch handoffs and resume blocked requests in the Chaser worker without a user retry (backend/app/rounds.py, backend/app/assignments.py, walter/src/SourcingReview.jsx)
