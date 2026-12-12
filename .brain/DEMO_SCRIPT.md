@@ -1,5 +1,18 @@
 # Walter launch film
 
+## Should we switch suppliers? · 2:30
+
+On `shaurya`, run `npm --prefix frontend run build` then `backend/.venv/bin/python -m launch.preview`. Open the [private preview](http://127.0.0.1:5197/?launch=1) and select **Play full film**. The compact MP4 is under `frontend/public/launch/`. The master and a version with visible captions stay on the editing laptop in `launch/build/`. Keep Acme recordings within the team and authorized judging channel.
+
+1. **0:04** · The click opens three planes. Two suppliers share Yantian. One impeller is used in three pumps. The factory stop is hypothetical.
+2. **0:35** · A recorded offline run adds the withheld notice after 407 files. Walter challenges the proposed increase. Applying it to 44,000 units would add CNY 17,160. The order stays unchanged.
+3. **1:14** · The later portal quote is B. New orders require C from Dec 14. Walter withdraws both cost and timing suggestions. The buyer reviews the unsent draft.
+4. **1:45** · The supplier can fix the quote. Peer figures stay private. The network, subscription price and year-three target are hypotheses.
+
+**For questions** · Choose **Agent run → Run agents again**. A fresh run creates a private temporary database. Without the later portal file the run stops at the original notice. The film always includes the recorded second drop. See `launch/README.md`, `launch/EVIDENCE.md` and `launch/STRATEGY.md` on shaurya for details.
+
+## The logistics walkthrough
+
 Open [Play demo](http://127.0.0.1:5177/?demo=1) after starting `./scripts/walter.sh`. The top bar also has a Play demo button. The initial Acme data gives 14 chapters in about 82 seconds. Use Space to pause, arrows to change scene, Escape to return. The walkthrough cuts between animated 3D illustrations and the running app in a separate frame. It opens records and moves the simulation. It never clicks send, purchase, download, or review.
 
 ## The customer's question
