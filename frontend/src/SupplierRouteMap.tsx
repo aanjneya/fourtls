@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Factory } from 'lucide-react'
 import { feature } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
@@ -50,10 +50,70 @@ export function SupplierRouteMap({
 }) {
   const patternId = useId()
   const [focused, focus] = useState('')
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [dragging, setDragging] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const mapRef = useRef<HTMLDivElement>(null)
+  const viewport = useRef({ zoom, offset })
+  viewport.current = { zoom, offset }
+  function bounded(position: { x: number; y: number }, scale: number) {
+    const bounds = mapRef.current?.getBoundingClientRect()
+    const maxX = (bounds?.width || 0) * (scale - 1) / 2
+    const maxY = (bounds?.height || 0) * (scale - 1) / 2
+    return {
+      x: Math.max(-maxX, Math.min(maxX, position.x)),
+      y: Math.max(-maxY, Math.min(maxY, position.y)),
+    }
+  }
+  function zoomAt(next: number, x = 0, y = 0) {
+    const current = viewport.current
+    const scale = Math.max(1, Math.min(5, next))
+    const ratio = scale / current.zoom
+    const position = bounded({
+      x: x - (x - current.offset.x) * ratio,
+      y: y - (y - current.offset.y) * ratio,
+    }, scale)
+    viewport.current = { zoom: scale, offset: position }
+    setZoom(scale)
+    setOffset(position)
+  }
+  useEffect(() => {
+    const element = mapRef.current
+    if (!element) return
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault()
+      const bounds = element.getBoundingClientRect()
+      zoomAt(viewport.current.zoom * Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * .003),
+        event.clientX - bounds.left - bounds.width / 2,
+        event.clientY - bounds.top - bounds.height / 2)
+    }
+    element.addEventListener('wheel', wheel, { passive: false })
+    return () => element.removeEventListener('wheel', wheel)
+  }, [])
+  const drag = useRef<{ id: number; x: number; y: number; startX: number; startY: number } | null>(null)
   const [x, y] = point(site)
   return (
-    <div className="mapArea">
-      <svg className="cartography" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <div ref={mapRef} className={'mapArea pannableMap' + (dragging ? ' draggingMap' : '')}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || (event.target as Element).closest('button, [role="button"]')) return
+        drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: offset.x, startY: offset.y }
+        event.currentTarget.setPointerCapture(event.pointerId)
+        setDragging(true)
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current
+        if (!start || start.id !== event.pointerId) return
+        setOffset(bounded({
+          x: start.startX + event.clientX - start.x,
+          y: start.startY + event.clientY - start.y,
+        }, zoom))
+      }}
+      onPointerUp={() => { drag.current = null; setDragging(false) }}
+      onPointerCancel={() => { drag.current = null; setDragging(false) }}
+      onLostPointerCapture={() => { drag.current = null; setDragging(false) }}
+    >
+      <div className="mapPanLayer" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` }}>
+      <svg className="cartography" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Supplier route origins">
         <defs>
           <pattern id={patternId} width=".6" height="1.56" patternUnits="userSpaceOnUse">
             <ellipse cx=".27" cy=".75" rx=".15" ry=".39" fill="#69968b" opacity=".62" />
@@ -86,6 +146,18 @@ export function SupplierRouteMap({
                 <path d={line} className="routeLine" />
                 <path d={line} className="traveler" style={{ animationDelay: -idx * 1.1 + 's' }} />
                 <ellipse cx={sx} cy={sy} rx=".61" ry="1.52" />
+                <ellipse className="routeDotTarget" cx={sx} cy={sy} rx="1.4" ry="3.3"
+                  role="button" tabIndex={0} aria-label={'Select ' + v.name + ' at ' + l.name}
+                  onClick={() => onSupplier(v.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      onSupplier(v.id)
+                    }
+                  }}
+                  onFocus={() => focus(v.id)} onBlur={() => focus('')}
+                  onMouseEnter={() => focus(v.id)} onMouseLeave={() => focus('')}
+                />
               </g>
             )
           }),
@@ -145,6 +217,12 @@ export function SupplierRouteMap({
           </div>
         )
       })}
+      </div>
+      <div className="mapZoomControls">
+        <button aria-label="Zoom in map" disabled={zoom >= 5} onClick={() => zoomAt(zoom * 1.3)}>+</button>
+        <button aria-label="Zoom out map" disabled={zoom <= 1} onClick={() => zoomAt(zoom / 1.3)}>−</button>
+        <button onClick={() => { setOffset({ x: 0, y: 0 }); setZoom(1) }}>Reset view</button>
+      </div>
     </div>
   )
 }

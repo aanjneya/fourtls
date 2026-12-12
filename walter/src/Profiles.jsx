@@ -162,7 +162,7 @@ export function Profiles(props) {
   const total = data.stats.delivered
   return (
     <>
-      <Title
+      {!props.embedded && <Title
         sub={buyer ? '1 client · Hamburg, Germany' : '6 suppliers serving Acme'}
         side={
           <button className="secondary" onClick={() => go('desk')}>
@@ -172,9 +172,9 @@ export function Profiles(props) {
         }
       >
         {buyer ? 'Client workspace' : 'Supplier profiles'}
-      </Title>
+      </Title>}
       <div className={buyer ? 'clientGrid' : 'profileGrid'}>
-        {!buyer && <Directory {...props} buyer={buyer} />}
+        {!buyer && !props.embedded && <Directory {...props} buyer={buyer} />}
         <div className="stack fade" key={s.id + view}>
           <section className="panel profileHead">
             <div className="identity">

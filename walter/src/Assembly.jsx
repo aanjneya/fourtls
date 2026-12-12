@@ -133,8 +133,13 @@ function AssemblyScene(props) {
     }
   }
   const change = (id) => {
+    const next = products.find((candidate) => candidate.id === id)
+    const currentGroup = Object.values(map).find((ids) => ids.includes(chosen.slice(-3)))
+    const counterpart = next?.parts.find((part) => currentGroup?.includes(part.slice(-3)))
+    const selection = !chosen ? '' : next?.parts.includes(chosen) ? chosen : counterpart || ''
     pickProduct(id)
-    pick(atlas ? '' : imp)
+    pick(selection)
+    history.replaceState(null, '', '#assembly' + (selection ? '/' + selection : ''))
   }
   useEffect(() => {
     let view
@@ -165,14 +170,15 @@ function AssemblyScene(props) {
           </>
         }
         side={
-          <div className="seg mode productSelector" aria-label="Pump product">
+          <label className="pumpProductDropdown">Product
+            <select value={sku.id} onChange={(event) => change(event.target.value)} aria-label="Pump product">
             {products.map((p) => (
-              <button className={p.id === sku.id ? 'active' : ''} aria-pressed={p.id === sku.id} key={p.id} onClick={() => change(p.id)}>
-                <b>{p.id.slice(3)}</b>
-                <small>{p.name?.match(/\(([^)]+)\)/)?.[1] || 'Coolant pump'}</small>
-              </button>
+              <option value={p.id} key={p.id}>
+                {p.id.slice(3)} · {p.name?.match(/\(([^)]+)\)/)?.[1] || 'Coolant pump'}
+              </option>
             ))}
-          </div>
+            </select>
+          </label>
         }
       >
         {sku.id.slice(3)} coolant pump

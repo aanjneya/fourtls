@@ -40,7 +40,9 @@ import {
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import { Network, Sign, Revisions } from './UI'
+import acmeLogo from './branding/acme.png'
 import { Profiles } from './Profiles'
+import { Suppliers } from './Suppliers'
 import World from './World'
 import { Desk } from './Desk'
 import { Lab } from './Lab'
@@ -62,20 +64,18 @@ const narration = Object.entries(
   .map(([, url]) => url)
 const trialOption = position(recording, { simulate: true }).offers.find((o) => o.rate === 95)
 import Evidence, { FileModal } from './Evidence'
-import { fmt, pct, fmtTime, fmtDate, dong, imp, seal, verify, packet, twin, contest, short } from './logic.mjs'
+import { fmt, pct, fmtDate, dong, imp, seal, verify, packet, twin, contest, short } from './logic.mjs'
 import './style.css'
 
 const menu = [
-  ['ops', 'Work', Layers3, 'work'],
   ['assembly', 'Product', Boxes, 'assembly'],
-  ['home', 'Network', Globe2, 'map'],
+  ['home', 'Supplier Risks', Globe2, 'map'],
   ['orders', 'New Order', Sparkles, 'new'],
-  ['inbox', 'Inbox', MessagesSquare, 'all'],
   ['client', 'Clients', BriefcaseBusiness, 'buyer'],
-  ['profiles', 'Suppliers', ContactRound, 'profile'],
+  ['profiles', 'Supplier Profiles', ContactRound, 'profile'],
   ['desk', 'Shared desk', MessagesSquare, 'dates'],
   ['negotiation', 'Negotiation', Handshake, 'evidence'],
-  ['paths', 'Sourcing', ArrowLeftRight, 'paths'],
+  ['paths', 'Supplier recommendations', ArrowLeftRight, 'paths'],
   ['lab', 'Award lab', ArrowLeftRight, 'lab'],
   ['evidence', 'Evidence', Layers3, 'sources'],
 ]
@@ -206,14 +206,36 @@ function startDemo(data) {
     ],
   ]
 }
-const firstRoute =
-  menu.find((x) => x[0] === location.hash.slice(1).split('/')[0]) || menu.find((m) => m[0] === 'assembly')
+const noop = () => {}
+
+function WalterIntro({ data, selected, landing = false }) {
+  return (
+    <div className="ending" data-tour={landing ? undefined : 'close'}>
+      <div className="endingGlobe" aria-hidden="true" inert>
+        <World data={data} selected={selected} onSelect={noop} stress="normal"
+          setStress={noop} big={false} setBig={noop} hero={landing} />
+      </div>
+      <div className="closing">
+        <span className="brand"><Sign />Walter</span>
+        {landing ? <h1>AI for supply chain<br />management</h1>
+          : <h1>Make a promise.<br />Earn the next order.</h1>}
+        {!landing && <p>One shared record for manufacturers and suppliers.</p>}
+        {!landing && <div className="buttons wrap">
+          <span>Subscription per plant</span>
+          <span>Free for suppliers</span>
+        </div>}
+        {landing && <a className="landingEnter" href="#assembly">Open workspace <ArrowRight size={18} /></a>}
+      </div>
+    </div>
+  )
+}
+
 function Shell() {
+  const firstRoute = menu.find(([key]) => key === location.hash.slice(1).split('/')[0]) || menu[0]
   const [raw, update] = useState(initial),
     [err, setErr] = useState(''),
     [page, move] = useState(firstRoute[0]),
     [view, setView] = useState(location.hash.split('?')[0].split('/')[1] || firstRoute[3])
-  const [operator, operate] = useState(['ops', 'client', 'evidence'].includes(firstRoute[0]))
   const [selected, select] = useState(
       () => new URLSearchParams(location.hash.split('?')[1] || '').get('partner') || dong,
     ),
@@ -291,13 +313,15 @@ function Shell() {
     toastTimer.current = setTimeout(() => notify(''), 3400)
   }
   const go = (dest, tab, keep = false) => {
+    if (dest === 'inbox' && !keep) {
+      dest = 'assembly'
+      tab = focusPart.current
+    }
     if (!keep && !tab && ['assembly', 'home', 'ops', 'paths'].includes(dest)) tab = focusPart.current
     if (!keep && !tab && dest === 'inbox') tab = data?.cases.find((c) => c.lines[0].mid === focusPart.current)?.id
     if (dest === 'profiles' && ['buyer', 'team'].includes(tab)) dest = 'client'
-    if (['ops', 'client', 'evidence'].includes(dest)) operate(true)
-    if (['assembly', 'home', 'orders', 'inbox', 'paths', 'lab', 'desk', 'negotiation'].includes(dest)) operate(false)
     move(dest)
-    setView(tab || menu.find((m) => m[0] === dest)[3])
+    setView(tab || menu.find((m) => m[0] === dest)?.[3] || 'work')
     setBig(false)
     drawer(null)
     setFile(null)
@@ -636,8 +660,8 @@ function Shell() {
     assembly: Assembly,
     orders: Orders,
     inbox: Inbox,
-    home: Routes,
-    profiles: Profiles,
+    home: demo ? Routes : Suppliers,
+    profiles: demo ? Profiles : Suppliers,
     client: Profiles,
     desk: Desk,
     negotiation: Bargain,
@@ -649,47 +673,18 @@ function Shell() {
       <audio ref={narrationPlayer} preload="auto" hidden />
       <header>
         <div className="shell header">
-          <button className="brand" onClick={stop} aria-label="Walter home">
-            <Sign />
-            Walter
-          </button>
-          <div className="seg perspectives" aria-label="Workspace">
-            <button
-              aria-label="Acme client view"
-              className={!operator ? 'active' : ''}
-              onClick={() => {
-                if (demo) stop()
-                setActor('Buyer')
-                go('assembly')
-              }}
-            >
-              Acme
-            </button>
-            <button
-              aria-label="Walter operator view"
-              className={operator ? 'active' : ''}
-              onClick={() => {
-                if (demo) stop()
-                setActor('Buyer')
-                go('ops')
-              }}
-            >
-              Walter
-            </button>
-          </div>
+          {demo
+            ? <button className="brand" onClick={stop} aria-label="Walter home"><Sign />Walter</button>
+            : <a className="brand" href="#landing" aria-label="Walter home"><Sign />Walter</a>}
+          <div className="customerBrand"><img src={acmeLogo} alt="ACME" /></div>
           <nav className="menu" aria-label="Navigation">
             {menu
-              .filter(([k]) =>
-                (operator
-                  ? ['ops', 'client', 'profiles', 'evidence']
-                  : ['assembly', 'home', 'orders', 'inbox', 'profiles', 'paths']
-                ).includes(k),
-              )
+              .filter(([key]) => ['assembly', 'home', 'orders', 'profiles', 'paths'].includes(key))
               .map(([key, label, Icon]) => (
                 <button
                   key={key}
                   className={
-                    (page === 'desk' ? 'inbox' : ['negotiation', 'lab'].includes(page) ? 'paths' : page) === key
+                    (['negotiation', 'lab'].includes(page) ? 'paths' : page) === key
                       ? 'current'
                       : ''
                   }
@@ -723,34 +718,12 @@ function Shell() {
                 </button>
               ))}
           </nav>
-          <div className="headEnd">
-            <button
-              className="sync"
-              onClick={() => {
-                go('evidence')
-                if (!offline) reload(true)
-              }}
-            >
-              <i
-                className={
-                  err || data.check.status === 'error' || data.check.status === 'needs_token' ? 'failed' : ''
-                }
-              />
-              {demo
-                ? 'Replay · Snapshot ' + data.id
-                : offline || !data.archiveConnected
-                  ? 'Snapshot ' + data.id
-                  : err
-                    ? 'Offline'
-                    : data.check.status === 'error' || data.check.status === 'needs_token'
-                      ? 'Check sync'
-                      : 'Synced ' + fmtTime(data.lastLive)}
+          {demo && <div className="headEnd">
+            <button className="play" onClick={stop}>
+              <Square size={13} fill="currentColor" />
+              End demo
             </button>
-            <button className="play" onClick={() => (demo ? stop() : play(0))}>
-              {demo ? <Square size={13} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-              {demo ? 'End demo' : 'Play demo'}
-            </button>
-          </div>
+          </div>}
         </div>
       </header>
       <main
@@ -760,36 +733,8 @@ function Shell() {
           if (demo) setPaused(true)
         }}
       >
-        {demo && tour[step][2] === 'close' ? (
-          <div className="ending" data-tour="close">
-            <World
-              data={data}
-              selected={s}
-              onSelect={() => {}}
-              stress="normal"
-              setStress={() => {}}
-              big={false}
-              setBig={() => {}}
-            />
-            <div className="closing">
-              <span className="brand">
-                <Sign />
-                Walter
-              </span>
-              <h1>
-                Make a promise.
-                <br />
-                Earn the next order.
-              </h1>
-              <p>One shared record for manufacturers and suppliers.</p>
-              <div className="buttons wrap">
-                <span>Subscription per plant</span>
-                <span>Free for suppliers</span>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <View {...context} />
+        {demo && tour[step][2] === 'close' ? <WalterIntro data={data} selected={s} /> : (
+          <View {...context} section={page} />
         )}
       </main>
       <footer className="shell">
@@ -797,7 +742,7 @@ function Shell() {
           <span className="footerMark">W</span> Walter · Supply chain OS
         </span>
         <button onClick={() => go('evidence')}>
-          {data.stats.files} files <i>·</i> Snapshot {String(data.id).padStart(2, '0')} <ArrowUpRight size={13} />
+          Evidence <ArrowUpRight size={13} />
         </button>
       </footer>
       {popup === 'revisions' && <Revisions data={data} s={s} go={go} close={() => drawer(null)} />}
@@ -861,4 +806,18 @@ function Shell() {
     </div>
   )
 }
-createRoot(document.getElementById('root')).render(<Shell />)
+function App() {
+  const isLanding = () => (!location.hash || location.hash === '#landing') &&
+    new URLSearchParams(location.search).get('demo') !== '1'
+  const [landing, setLanding] = useState(isLanding)
+  useEffect(() => {
+    const changeRoute = () => setLanding(isLanding())
+    window.addEventListener('hashchange', changeRoute)
+    return () => window.removeEventListener('hashchange', changeRoute)
+  }, [])
+  if (!landing) return <Shell />
+  const supplier = recording.suppliers.find((row) => row.id === dong) || recording.suppliers[0]
+  return <main className="landing"><WalterIntro data={recording} selected={supplier} landing /></main>
+}
+
+createRoot(document.getElementById('root')).render(<App />)

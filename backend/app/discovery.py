@@ -6,6 +6,13 @@ from . import ok
 router = APIRouter(prefix="/api/sourcing")
 
 
+@router.get("/scout/{part_id}")
+def backup_scout(part_id: str):
+    from ..agents.backup_scout import status
+
+    return ok(status(part_id))
+
+
 @router.post("/discover")
 def supplier_discovery(query: DiscoveryQuery):
     try:

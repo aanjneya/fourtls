@@ -672,6 +672,7 @@ export const API_ROUTES = {
   RELEASE_HISTORY: '/api/sourcing/releases/:part_id', // GET -> RevisionRecord[]
   RECORD_RELEASE: '/api/sourcing/releases', // POST RevisionEvidence -> RevisionRecord
   ADVISOR: '/api/sourcing/advisor/:part_id', // GET or POST PortfolioInputs -> SourcingAdvice
+  COMPARABLE_RFQ: '/api/negotiation/comparable-rfq/:part_id', // GET or POST {} -> ComparableRfq
   CAPACITY: '/api/sourcing/capacity', // GET -> CapacityReport[]
   SUPPLIER_UPDATES: '/api/sourcing/supplier-updates', // GET -> SupplierUpdate[]
   OPPORTUNITY_REFRESH: '/api/sourcing/opportunities/refresh', // POST -> OpportunityReport
@@ -679,6 +680,7 @@ export const API_ROUTES = {
   RESOLVE_DISPATCH: '/api/chaser/drafts/:outbox_id/resolve', // POST DispatchResolution -> OutboxMessage
   OPPORTUNITIES: '/api/sourcing/opportunities', // GET -> OpportunityReport
   DISCOVERY: '/api/sourcing/discover', // POST DiscoveryQuery -> DiscoveryReport
+  BACKUP_SCOUT: '/api/sourcing/scout/:part_id', // GET -> BackupScoutReport | null
   SAVINGS: '/api/sourcing/savings', // GET -> SavingsReport[], POST SavingsInput -> SavingsReport
   BRIEF_DRAFT: '/api/negotiation/brief/:supplier_id/draft', // POST -> OutboxMessage
   ROUNDS: '/api/negotiation/cases', // GET list or POST OpenRound

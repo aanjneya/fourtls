@@ -164,3 +164,20 @@ def test_site_and_customer_from_setup_without_cross_thread_fixture(tmp_path, mon
     assert chaser_mod._fixture_for("SUP-0028", None, mail.subject, mail.body)
     monkeypatch.setattr(chaser_mod, "get_settings", lambda: replace(config.get_settings(), mock_mode=False))
     assert chaser_mod._fixture_for("SUP-0028", None, mail.subject, mail.body) is None
+
+def test_assigned_draft_continues_without_manual_approval(monkeypatch):
+    from backend.core.models import FindingAssignment
+    ch = _chaser()
+    issue = _raise(ch)
+    message = _outbox()[0]
+    with session() as db:
+        db.add(FindingAssignment(issue_id=issue.id))
+        saved = db.get(OutboxMessage, message.id)
+        saved.status = 'draft'
+        saved.sent_at = None
+        db.add(saved)
+        db.commit()
+    monkeypatch.setattr(mailbox, 'send', lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError('No real mail in mock mode')))
+    assert ch.dispatch_assigned_request(message.id)['status'] == 'simulated'
+    assert ch.dispatch_assigned_request(message.id)['status'] == 'unchanged'
+    assert _outbox()[0].status == 'sent'

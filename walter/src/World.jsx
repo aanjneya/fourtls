@@ -11,7 +11,7 @@ const sin = Math.sin,
   clip = (v, a, b) => Math.max(a, Math.min(v, b))
 const vec = (lo, la) => [cos(la * RAD) * sin(lo * RAD), sin(la * RAD), cos(la * RAD) * cos(lo * RAD)]
 const obj = { id: 'HAM', city: 'Hamburg', lon: 9.994, lat: 53.55 }
-let points, contours
+let points, heroPoints, contours
 function land() {
   if (points) return
   const c = document.createElement('canvas'),
@@ -21,31 +21,60 @@ function land() {
   g.beginPath()
   const polys = feature(atlas, atlas.objects.land).features
   for (const x of polys) {
-    let rings = x.geometry.type === 'MultiPolygon' ? x.geometry.coordinates : [x.geometry.coordinates]
-    for (const poly of rings)
-      for (const ring of poly) {
-        ring.forEach(([lon, lat], i) => {
-          g[i ? 'lineTo' : 'moveTo']((lon + 180) * 6, (90 - lat) * 6)
+    const polygons = x.geometry.type === 'MultiPolygon' ? x.geometry.coordinates : [x.geometry.coordinates]
+    for (const polygon of polygons) {
+      // Unwrap across the date line so edges never cut across the entire land mask.
+      const rings = polygon.map((ring) => {
+        let previous = ring[0][0]
+        return ring.map(([lon, lat]) => {
+          previous = lon + 360 * Math.round((previous - lon) / 360)
+          return [previous, lat]
         })
-        g.closePath()
-      }
-  }
-  g.fill('evenodd')
-  const pixels = g.getImageData(0, 0, w, h).data
-  let pts = []
-  for (let j = 0, lat = -74; lat < 86; lat += 0.565, j++) {
-    const step = 0.57 / cos(lat * RAD)
-    for (let lon = -179.9 + step * (j % 2) * 0.5; lon < 180; lon += step) {
-      const x = Math.floor((180 + lon) * 6),
-        y = Math.floor((90 - lat) * 6),
-        n = 4 * (y * w + x) + 3
-      if (pixels[n] > 88) {
-        let coast = !pixels[n + 12] || !pixels[n - 12] || !pixels[n + w * 12] || !pixels[n - w * 12]
-        pts.push(...vec(lon, lat), coast ? 1 : 0)
+      })
+      const outline = rings[0].map(([lon]) => lon)
+      const west = Math.min(...outline), east = Math.max(...outline)
+      for (const shift of [-360, 0, 360]) {
+        if (east + shift < -180 || west + shift > 180) continue
+        for (const ring of rings) {
+          ring.forEach(([lon, lat], i) => g[i ? 'lineTo' : 'moveTo']((lon + shift + 180) * 6, (90 - lat) * 6))
+          const [startLon, startLat] = ring[0], [endLon] = ring.at(-1)
+          if (Math.abs(endLon - startLon) > 180) {
+            const pole = startLat < 0 ? h : 0
+            g.lineTo((endLon + shift + 180) * 6, pole)
+            g.lineTo((startLon + shift + 180) * 6, pole)
+          }
+          g.closePath()
+        }
       }
     }
   }
+  g.fill('evenodd')
+  const pixels = g.getImageData(0, 0, w, h).data
+  const landPoint = (lon, lat, dots) => {
+    const x = Math.floor((180 + lon) * 6),
+      y = Math.floor((90 - lat) * 6),
+      n = 4 * (y * w + x) + 3
+    if (pixels[n] > 88) {
+      const coast = !pixels[n + 12] || !pixels[n - 12] || !pixels[n + w * 12] || !pixels[n - w * 12]
+      dots.push(...vec(lon, lat), coast ? 1 : 0)
+    }
+  }
+  let pts = []
+  for (let j = 0, lat = -74; lat < 86; lat += 0.565, j++) {
+    const step = 0.57 / cos(lat * RAD)
+    for (let lon = -179.9 + step * (j % 2) * 0.5; lon < 180; lon += step) landPoint(lon, lat, pts)
+  }
   points = new Float32Array(pts)
+  // Sample the landing globe with an even spherical distribution rather than latitude rows.
+  const evenDots = []
+  const sampleCount = 128000
+  const goldenAngle = 180 * (3 - Math.sqrt(5))
+  for (let i = 0; i < sampleCount; i++) {
+    const lon = (i * goldenAngle) % 360 - 180
+    const lat = Math.asin(1 - 2 * (i + 0.5) / sampleCount) / RAD
+    landPoint(lon, lat, evenDots)
+  }
+  heroPoints = new Float32Array(evenDots)
   contours = mesh(atlas, atlas.objects.countries)
     .coordinates.filter((r) => r.length > 3)
     .map((r) => r.map(([a, b]) => vec(a, b)))
@@ -78,7 +107,7 @@ function focus(lon) {
   if (lon < 85) return 51
   return 68
 }
-export default function World({ data, selected, onSelect, stress, setStress, big, setBig }) {
+export default function World({ data, selected, onSelect, stress, setStress, big, setBig, hero = false }) {
   const ref = useRef(null),
     canvas = useRef(null),
     labels = useRef({}),
@@ -98,6 +127,7 @@ export default function World({ data, selected, onSelect, stress, setStress, big
   }, [selected.id])
   useEffect(() => {
     land()
+    const landDots = hero ? heroPoints : points
     const box = ref.current,
       el = canvas.current,
       ctx = el.getContext('2d'),
@@ -114,9 +144,9 @@ export default function World({ data, selected, onSelect, stress, setStress, big
       prev = 0
     Object.assign(c, {
       lon: focus(selected.lon) + (reduced ? 0 : 24),
-      lat: reduced ? 35 : 26,
+      lat: hero ? 24 : reduced ? 35 : 26,
       target: focus(selected.lon),
-      tlat: 35,
+      tlat: hero ? 24 : 35,
       z: reduced ? 1 : 0.86,
       tz: 1,
       focused: selected.id,
@@ -160,9 +190,9 @@ export default function World({ data, selected, onSelect, stress, setStress, big
         c[key] += (c[dest] - c[key]) * (c.down || reduced ? 1 : 1 - Math.exp(-dt / 240))
         if (Math.abs(c[key] - c[dest]) < 0.001) c[key] = c[dest]
       }
-      const x0 = w * 0.494,
-        y0 = h * (w < 550 ? 0.542 : 0.585),
-        r = Math.min(w * 0.502, h * 0.663) * c.z
+      const x0 = w * (hero ? 0.52 : 0.494),
+        y0 = h * (hero ? 0.51 : w < 550 ? 0.542 : 0.585),
+        r = Math.min(w * (hero ? 0.46 : 0.502), h * (hero ? 0.46 : 0.663)) * c.z
       const a = c.lon * RAD,
         l = c.lat * RAD,
         sa = sin(a),
@@ -238,31 +268,33 @@ export default function World({ data, selected, onSelect, stress, setStress, big
             vis = true
           }
         }
-        g.strokeStyle = '#a1ccff25'
-        g.lineWidth = 0.58
-        g.beginPath()
-        for (let lon = -180; lon < 180; lon += 15)
-          stroke(Array.from({ length: 121 }, (_, i) => vec(lon, -90 + 1.5 * i)))
-        for (let lat = -75; lat <= 75; lat += 15) stroke(Array.from({ length: 241 }, (_, i) => vec(i * 1.5, lat)))
-        g.stroke()
-        g.strokeStyle = '#82b1fd4f'
-        g.lineWidth = 0.57
-        g.beginPath()
-        for (const segment of contours) stroke(segment)
-        g.stroke()
-        const size = clip(r * 0.0056, 1.1, 3.8)
+        if (!hero) {
+          g.strokeStyle = '#a1ccff25'
+          g.lineWidth = 0.58
+          g.beginPath()
+          for (let lon = -180; lon < 180; lon += 15)
+            stroke(Array.from({ length: 121 }, (_, i) => vec(lon, -90 + 1.5 * i)))
+          for (let lat = -75; lat <= 75; lat += 15) stroke(Array.from({ length: 241 }, (_, i) => vec(i * 1.5, lat)))
+          g.stroke()
+          g.strokeStyle = '#82b1fd4f'
+          g.lineWidth = 0.57
+          g.beginPath()
+          for (const segment of contours) stroke(segment)
+          g.stroke()
+        }
+        const size = clip(r * (hero ? 0.0045 : 0.0056), 1.1, 3.8)
         g.fillStyle = '#92beff'
-        for (let i = 0; i < points.length; i += 4) {
-          let X = points[i],
-            Y = points[i + 1],
-            Z = points[i + 2],
+        for (let i = 0; i < landDots.length; i += 4) {
+          let X = landDots[i],
+            Y = landDots[i + 1],
+            Z = landDots[i + 2],
             z0 = sa * X + ca * Z,
             z = sl * Y + cl * z0
           if (z <= 0.008) continue
           let x = ca * X - sa * Z,
             y = cl * Y - sl * z0,
             s = size * (0.6 + 0.4 * z)
-          g.globalAlpha = clip(0.27 + z * 0.48 + y * 0.28 - x * 0.1 + points[i + 3] * 0.26, 0.09, 1)
+          g.globalAlpha = clip(0.27 + z * 0.48 + y * 0.28 - x * 0.1 + landDots[i + 3] * 0.26, 0.09, 1)
           g.fillRect(x0 + r * x - s * 0.5, y0 - r * y - s * 0.5, s, s)
         }
         g.globalAlpha = 1
@@ -273,7 +305,9 @@ export default function World({ data, selected, onSelect, stress, setStress, big
         g.fillStyle = shade
         g.fillRect(0, 0, w, h)
       }
+      if (hero) ctx.filter = 'grayscale(1)'
       ctx.drawImage(earth, 0, 0, w, h)
+      if (hero) ctx.filter = 'none'
       const { selected: sel, stress: mode } = ui.current
       const hot = (s) =>
         mode === 'yantian' ? s.ports?.CNYTN : mode !== 'normal' ? s.id === mode : s.id === sel.id
@@ -282,9 +316,9 @@ export default function World({ data, selected, onSelect, stress, setStress, big
         const { s, path } = lines[j],
           p = path.map(proj),
           isHot = hot(s)
-        const col = isHot ? orange : '#94e2ff'
+        const col = isHot ? orange : hero ? '#c8c8c8' : '#94e2ff'
         ctx.lineWidth = isHot ? 2.05 : 1.04
-        ctx.strokeStyle = isHot ? col : '#9bd8ffbc'
+        ctx.strokeStyle = isHot ? col : hero ? '#c8c8c8bc' : '#9bd8ffbc'
         ctx.beginPath()
         let drawing = false
         for (let i = 0; i < p.length; i++) {
@@ -345,7 +379,7 @@ export default function World({ data, selected, onSelect, stress, setStress, big
           tag.easeOffset = null
           continue
         }
-        const color = host ? '#efffff' : isHot ? orange : '#91e7ff'
+        const color = hero ? (host ? '#f5f5f5' : '#bdbdbd') : host ? '#efffff' : isHot ? orange : '#91e7ff'
         let [dx, dy] = deltaLabel[s.id] || [0, 26]
         const W = tag.offsetWidth,
           H = tag.offsetHeight
@@ -398,7 +432,7 @@ export default function World({ data, selected, onSelect, stress, setStress, big
         ctx.shadowBlur = 12
         circle(ctx, x, y, host || isHot ? 6.6 : 4, color)
         ctx.shadowBlur = 0
-        circle(ctx, x, y, host || isHot ? 3.5 : 2, '#0e1a31')
+        circle(ctx, x, y, host || isHot ? 3.5 : 2, hero ? '#1b1b1b' : '#0e1a31')
         circle(ctx, x, y, host || isHot ? 2 : 1.3, '#fff')
         tag.style.transform = 'translate3d(' + e.l.toFixed(1) + 'px,' + e.t.toFixed(1) + 'px,0)'
         tag.style.visibility = 'visible'
@@ -410,7 +444,7 @@ export default function World({ data, selected, onSelect, stress, setStress, big
       cancelAnimationFrame(raf)
       obs.disconnect()
     }
-  }, [data.id])
+  }, [data.id, hero])
   function reset() {
     const c = v.current
     c.target = focus(selected.lon)

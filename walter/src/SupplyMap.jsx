@@ -36,7 +36,7 @@ export function SupplyMap({ data, s, select, go, stress, setStress, big, setBig,
     <section className={'panel supplyMap' + (big ? ' worldBig' : '')} aria-label="2D supplier map">
       <div className="supplyMapTools buttons wrap">
         <button className="secondary" aria-pressed={stress === 'normal'} onClick={() => setStress('normal')}>
-          <Globe2 size={15} /> Network
+          <Globe2 size={15} /> Supplier network
         </button>
         <button
           className="secondary"
