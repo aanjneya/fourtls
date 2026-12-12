@@ -3839,3 +3839,46 @@ button.node:hover,
     flex-wrap: wrap;
   }
 }
+.findingCards { display: grid; gap: 10px; }
+.findingCard { display: grid; gap: 7px; text-align: left; padding: 14px; border: 1px solid #dce2ed; border-radius: 12px; background: white; cursor: pointer; }
+.findingCard:hover { border-color: #5068ff; }
+.findingCard small { color: #68748b; }
+.partPin { max-width: 190px; }
+.partPin span { white-space: normal; max-width: 170px; }
+.productTabs { flex-shrink: 0; align-self: stretch; }
+.productTabs button { flex: 1; }
+.productPanelScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 16px; padding-right: 5px; }
+@media (min-width: 981px) {
+  .assemblyGrid { --assembly-height: clamp(470px, 65vh, 720px); align-items: start; }
+  .assemblyGrid .machine { height: var(--assembly-height); min-height: 0; }
+  .assemblyGrid .partInfo { height: var(--assembly-height); min-height: 0; overflow: hidden; justify-content: flex-start; }
+  .assemblyGrid .activity { min-height: 0; overflow: hidden; justify-content: flex-start; }
+  .assemblyGrid .activity > .between { flex-shrink: 0; }
+  .assemblyGrid .activity h2 { font-size: 23px; line-height: 1.2; }
+  .assemblyGrid .activity > .findingCards { overflow-y: auto; min-height: 0; }
+}
+@media (max-width: 980px) {
+  .productPanelScroll { max-height: 440px; }
+}
+.productSelector button { display: grid; gap: 4px; padding: 10px 16px; text-align: left; }
+.productSelector small { font-size: 11px; font-weight: 400; color: #68748b; }
+.productSelector button.active { box-shadow: inset 0 -3px #5068ff, 0 2px 6px #24355b15; }
+.integrationBadge { display: inline-block; font-size: 10px; padding: 3px 6px; border-radius: 5px; background: #fff0d4; color: #825312; font-weight: 600; }
+.networkLivePanel { max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.networkLivePanel h3, .networkLivePanel p { margin: 4px 0; }
+.findingMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.severityBadge { display: inline-flex; width: fit-content; padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 650; background: #edf0f5; color: #536176; }
+.severity2 { background: #e9f2fc; color: #345b88; }
+.severity3 { background: #fff3d8; color: #865900; }
+.severity4 { background: #ffeadc; color: #a34316; }
+.severity5 { background: #ffe2e2; color: #b42323; }
+.findingWithAgent { position: relative; }
+.findingWithAgent > .findingCard { width: 100%; padding-right: 58px; }
+.agentAvatar { position: absolute; right: 12px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: #e4e9ff; color: #394ec4; border: 2px solid white; box-shadow: 0 0 0 1px #bcc7f5; font-weight: 700; cursor: pointer; }
+.agentTimeline { padding-left: 22px; }
+.agentTimeline li { padding: 8px; border-bottom: 1px solid #e1e4ec; }
+.agentTimeline small { display: block; color: #68748b; margin-top: 5px; }
+.findingAgentLink { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: #536176; font-size: 13px; }
+.findingAgentLink .agentAvatar { position: static; flex-shrink: 0; }
+.inlineAgentActivity { margin-top: 22px; padding-top: 20px; border-top: 1px solid #e1e4ec; }
+.inlineAgentActivity h3 { margin: 6px 0; }

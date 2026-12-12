@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 import { fmt, pct, fmtDate, fmtTime, short, contest, partName, names, dong, imp, twin, pr } from './logic.mjs'
 import { SupplyMap } from './SupplyMap'
+import { ConnectedNetwork } from './ConnectedNetwork'
 
 export const colors = {
   'SUP-0010': ['#eeeffe', '#4a55c9'],
@@ -326,6 +327,10 @@ function Stress({ data, s, stress, days, setDays, setStress, go }) {
   )
 }
 export function Network(props) {
+  if (!props.demo && !props.data.offline) return <ConnectedNetwork {...props} />
+  return <SnapshotNetwork {...props} />
+}
+function SnapshotNetwork(props) {
   const { data, s, select, go, stress, setStress } = props
   return (
     <>

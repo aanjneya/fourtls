@@ -66,10 +66,11 @@ def ledger(item=None):
         return json.dumps([dict(payload=json.loads(b),parent=p,hash=h) for b,p,h in db.execute('SELECT payload,parent,hash FROM events ORDER BY seq')],separators=(',',':'),ensure_ascii=False).encode()
 
 PRODUCT_READS = re.compile(
-    r'/api/(?:atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
-    r'profiles/materials/[A-Z0-9-]+/activity|sourcing/(?:supplier-updates|advisor/[A-Z0-9-]+))'
+    r'/api/(?:assignments|atlas(?:/sources/[0-9]+)?|changes|contracts/audits|outbox|inbox|'
+    r'profiles/(?:suppliers(?:/[A-Z0-9-]+)?|materials/[A-Z0-9-]+/activity)|risk|'
+    r'contracts/amendments|sourcing/(?:capacity|supplier-updates|advisor/[A-Z0-9-]+))'
 )
-PRODUCT_WRITES = re.compile(r'/api/chaser/(?:outreach|drafts/[0-9]+/review)')
+PRODUCT_WRITES = re.compile(r'/api/(?:assignments/[0-9]+/prepare|chaser/(?:outreach|drafts/[0-9]+/review))')
 
 
 class Handler(BaseHTTPRequestHandler):

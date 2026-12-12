@@ -15,6 +15,7 @@ import { scene } from './pumpScene'
 import { Title } from './UI'
 import { fmt, imp, partName } from './logic.mjs'
 import { ProductReview } from './ProductReview'
+import { ProductFindings, findingsFor } from './ProductFindings'
 import { productApi, productParts } from './product-data.mjs'
 const map = { housing: ['005', '007'], impeller: ['003'], rotor: ['004'], board: ['001', '002'], bracket: ['006'] }
 const label = { housing: 'Housing', impeller: 'Impeller', rotor: 'Rotor', board: 'Board', bracket: 'Bracket' }
@@ -101,7 +102,7 @@ function AssemblyScene(props) {
         products.find((p) => p.parts.includes(start))?.id ||
         'FG-ECP-48',
     ),
-    [chosen, pick] = useState(start),
+    [chosen, pick] = useState(atlas && !props.view?.startsWith('CMP-') ? '' : start),
     [expanded, expand] = useState(true),
     [failed, fail] = useState(false)
   const host = useRef(),
@@ -113,9 +114,10 @@ function AssemblyScene(props) {
   items.current = Object.fromEntries(mapped)
   const choice = list.find((x) => x.mid === chosen) || list[0],
     { mid, sources, status, tone, action } = choice
-  const key = mapped.find(([, p]) => p?.mid === mid)?.[0]
+  const overview = atlas && !chosen
+  const key = overview ? undefined : mapped.find(([, p]) => p?.mid === mid)?.[0]
   const partner = sources?.find((s) => s.id === action?.supplier) || sources?.[0]
-  useEffect(() => props.remember(mid), [mid, demo])
+  useEffect(() => { if (!overview) props.remember(mid) }, [mid, demo, overview])
   const queued = !atlas && events.findLast(
     ({ payload: q }) =>
       q.type === 'handoff' &&
@@ -132,7 +134,7 @@ function AssemblyScene(props) {
   }
   const change = (id) => {
     pickProduct(id)
-    pick(imp)
+    pick(atlas ? '' : imp)
   }
   useEffect(() => {
     let view
@@ -163,16 +165,17 @@ function AssemblyScene(props) {
           </>
         }
         side={
-          <div className="seg mode">
+          <div className="seg mode productSelector" aria-label="Pump product">
             {products.map((p) => (
-              <button className={p.id === sku.id ? 'active' : ''} key={p.id} onClick={() => change(p.id)}>
-                {p.id.slice(3)}
+              <button className={p.id === sku.id ? 'active' : ''} aria-pressed={p.id === sku.id} key={p.id} onClick={() => change(p.id)}>
+                <b>{p.id.slice(3)}</b>
+                <small>{p.name?.match(/\(([^)]+)\)/)?.[1] || 'Coolant pump'}</small>
               </button>
             ))}
           </div>
         }
       >
-        Acme operations
+        {sku.id.slice(3)} coolant pump
       </Title>
       {queued && (
         <button className="textbtn" style={{ marginBottom: 12 }} onClick={jump}>
@@ -209,7 +212,7 @@ function AssemblyScene(props) {
                 aria-label={'Inspect ' + label[k]}
               >
                 <b>{label[k]}</b>
-                <span>{x?.status || 'No evidence'}</span>
+                <span>{atlas && x ? findingsFor(x)[0]?.title || 'No supplier follow-up' : x?.status || 'No evidence'}</span>
               </button>
             ))}
             {failed && <div className="diagramFallback">Use the part selector to inspect a component.</div>}
@@ -243,18 +246,17 @@ function AssemblyScene(props) {
           </div>
         </div>
         <section className={'panel partInfo section fade ' + tone} key={mid} data-tour="focusPart">
-          <div className="between">
-            <select aria-label="Inspect part" value={mid} onChange={(event) => pick(event.target.value)}>
-              {list.map((item) => <option key={item.mid} value={item.mid}>
-                {atlas ? item.part.name : partName(item.mid)}
-              </option>)}
-            </select>
+          {!overview && atlas && <button className="textbtn" onClick={() => {
+            pick('')
+            history.replaceState(null, '', '#assembly')
+          }}>All product findings</button>}
+          {!overview && <div className="between">
             <span className="stateChip">
               <Icon size={15} />
               {status}
             </span>
-          </div>
-          {atlas
+          </div>}
+          {overview ? <ProductFindings list={list} select={pick} /> : atlas
             ? <ProductReview {...props} atlas={atlas} choice={choice} product={sku} />
             : <Activity {...props} choice={choice} partner={partner} />}
         </section>

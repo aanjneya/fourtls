@@ -412,6 +412,13 @@ class Conflict(SQLModel, table=True):
     resolved_at: Optional[datetime] = None
 
 
+class FindingAssignment(SQLModel, table=True):
+    __tablename__ = "finding_assignments"
+    issue_id: int = Field(primary_key=True)
+    agent: str = "Chaser"
+    created_at: datetime = Field(default_factory=utcnow)
+
+
 class Issue(SQLModel, table=True):
     __tablename__ = "issues"
     id: Optional[int] = Field(default=None, primary_key=True)

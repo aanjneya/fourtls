@@ -894,6 +894,17 @@ export interface OutreachRequest {
 }
 export interface ReviewDraft { action: 'approve' | 'edit' | 'reject'; buyer: string; body?: string }
 
+export interface FindingAgentAssignment {
+  issue_id: number;
+  agent: string;
+  status: string;
+  issue_status: string;
+  timeline: { at: string | null; text: string; kind: string; body?: string; outbox_id?: number }[];
+  messages: OutboxMessage[];
+}
+// GET /api/assignments returns FindingAgentAssignment[].
+// POST /api/assignments/:issue_id/prepare reserves an unsent draft and returns its assignment.
+
 export * from './backend/learning'
 export * from './backend/headroom'
 export * from './backend/portfolio'

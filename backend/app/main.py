@@ -750,6 +750,8 @@ def truth_rows(table: str, limit: int = 1000, q: Optional[str] = None) -> dict:
 from .atlas import router as atlas_router
 
 app.include_router(atlas_router)
+from .assignments import router as assignments_router
+app.include_router(assignments_router)
 
 
 @app.get("/api/observability/scores")

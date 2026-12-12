@@ -4,6 +4,8 @@ import { Modal } from './UI'
 import { download } from './Evidence'
 import { fmt, fmtDate, money } from './logic.mjs'
 import { noticeExposure, openOrder, productApi, revisedOrders } from './product-data.mjs'
+import { FindingCards, findingsFor, readable } from './ProductFindings'
+import { AgentAssignment } from './AgentAssignment'
 
 function EvidenceLinks({ atlas, records = [] }) {
   const links = new Map()
@@ -123,6 +125,8 @@ function Continuity({ atlas, choice, product, advisor, go }) {
 export function ProductReview({ atlas, choice, product, refresh, refreshError, go }) {
   const { part, mid, forecast, issues } = choice
   const [detail, show] = useState('')
+  const [finding, setFinding] = useState(null)
+  const [tab, setTab] = useState('findings')
   const [checks, setChecks] = useState(null)
   const [revision, revise] = useState(0)
   const [manual, setManual] = useState('')
@@ -172,7 +176,26 @@ export function ProductReview({ atlas, choice, product, refresh, refreshError, g
       </button>
     </div>
     {refreshError && <p role="status">{refreshError}</p>}
-    {!checks ? <p role="status">Loading backend checks…</p> : <>
+    <div className="seg productTabs" aria-label="Part details">
+      <button className={tab === 'findings' ? 'active' : ''} onClick={() => setTab('findings')}>
+        Findings · {findingsFor(choice).length}
+      </button>
+      <button className={tab === 'checks' ? 'active' : ''} onClick={() => setTab('checks')}>Checks &amp; impact</button>
+    </div>
+    {tab === 'findings' && <div className="productPanelScroll">
+      <FindingCards findings={findingsFor(choice)} onSelect={setFinding} />
+      {!findingsFor(choice).length && <p>No unresolved findings for this component.</p>}
+    </div>}
+    {finding && <Modal close={() => setFinding(null)} wide>
+      <div className="eyebrow">{mid} · {finding.reference}</div>
+      <h2>{finding.title}</h2>
+      <p>{readable(finding.summary, atlas)}</p>
+      <p>{readable(finding.reason, atlas)}</p>
+      <EvidenceLinks atlas={atlas} records={finding.evidence} />
+      <AgentAssignment issueId={finding.issueId} inline />
+    </Modal>}
+    {tab === 'checks' && <div className="productPanelScroll">
+    {!checks ? <p role="status">Loading checks…</p> : <>
       <div className="taskList">
         {tasks.map(([name, line]) => <button className="taskItem" key={name} onClick={() => show(name)}>
           <span><FileText size={12} /></span><div><small>{name}</small><b>{line}</b></div><ChevronRight size={14} />
@@ -184,6 +207,7 @@ export function ProductReview({ atlas, choice, product, refresh, refreshError, g
       </button>
       {hasRevisionCheck && <button className="textbtn" onClick={() => show('Contracts')}>Review blocked quote <ArrowRight size={14} /></button>}
     </>}
+    </div>}
     {detail && checks && <Modal close={() => show('')} wide>
       <div className="eyebrow">{mid} · {part.name}</div>
       <h2>{detail}</h2>
