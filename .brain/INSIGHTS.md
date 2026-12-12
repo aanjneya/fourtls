@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **V6 jury questions** · The one-in-five estimate covers a single order in a historical replay with 321 settled order lines. Radar separately measures risk in points with simulated market inputs. “We can send half tomorrow” is an illustrative reply. No supplier committed to this. See `launch/v6/README.md` on shaurya.
+
 - [x] **V5 jury limits** · Acme uses control mode. Routine follow-ups can run automatically for clients who enable them. Negative benchmarks always require review and two eligible peers. The three-supplier example is separate from the two-source pilot. Forecasts are order probabilities. Radar uses points. The €12.94bn EU model assumes one €490/month plant per manufacturer. See `launch/v5/README.md` on shaurya.
 
 - [x] **Walter V4 · jury figures.** CNY 842,063.50 is the disputed 11 December letter exposure on 24 lines. On the later Hamburg book, CNY 106.47m across two suppliers × 1% gives CNY 1.06m potential gross savings at unchanged volume and mix. No gain has been realized. Do not add these figures to each other or the withdrawn 70% scenario. The draft asks about the smaller 60% tier. Peer timing covers Acme alone. See `launch/v4/README.md` on shaurya.
