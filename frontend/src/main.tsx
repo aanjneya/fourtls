@@ -1,6 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Play, Box, BriefcaseBusiness, CloudUpload, Database, RefreshCw, Search, Upload } from 'lucide-react'
+import {
+  Clapperboard,
+  Play,
+  Box,
+  BriefcaseBusiness,
+  CloudUpload,
+  Database,
+  RefreshCw,
+  Search,
+  Upload,
+} from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { Overview } from './Overview'
@@ -163,6 +173,16 @@ function App() {
             <button hidden={embedded} className="playDemo" onClick={() => setDemo(true)}>
               <Play size={14} fill="currentColor" /> Play demo
             </button>
+            {!embedded && (
+              <a
+                className="launchEntry"
+                href="?launch=1"
+                title="Walter launch film and agent replay"
+                aria-label="Walter launch film"
+              >
+                <Clapperboard size={18} />
+              </a>
+            )}
             <button
               aria-label="Import data"
               className="primary upload"
@@ -239,4 +259,13 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+const Launch = lazy(() => import('./launch/Launch'))
+createRoot(document.getElementById('root')!).render(
+  new URLSearchParams(location.search).get('launch') === '1' ? (
+    <Suspense fallback={<div className="loading">Opening Walter…</div>}>
+      <Launch />
+    </Suspense>
+  ) : (
+    <App />
+  ),
+)

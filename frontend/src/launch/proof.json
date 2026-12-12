@@ -1,0 +1,105 @@
+{
+  "mode": "offline",
+  "baseline": {
+    "files": 407,
+    "notice": false,
+    "orders": 913,
+    "suppliers": 6
+  },
+  "letter": {
+    "file": "Price_adjustment_notice_2026-12-11.pdf",
+    "sha256": "318932d64d2ef770aeb38229c6b70341630504530c5374a3ec94c1f17990824e",
+    "handlers": 18,
+    "agents": [
+      "ingest",
+      "reconciler",
+      "risk",
+      "planner",
+      "Receiving",
+      "contract_guard",
+      "detective",
+      "profiler",
+      "sourcing_paths",
+      "opportunities",
+      "negotiation_prep"
+    ],
+    "requested": 6.85,
+    "issued": "2026-12-11",
+    "effective": "2027-01-01",
+    "respond": "2026-12-18",
+    "drivers": "aluminium alloy ingot and energy prices",
+    "increase": 6.0
+  },
+  "part": {
+    "id": "CMP-ECP-003",
+    "name": "Impeller (PPS GF40)",
+    "products": [
+      "FG-ECP-12",
+      "FG-ECP-48",
+      "FG-ECP-HV"
+    ],
+    "volume": 1752000
+  },
+  "order": {
+    "number": "4500319000",
+    "line": 2,
+    "quantity": 44000.0,
+    "currency": "CNY",
+    "before": 6.46,
+    "after": 6.46,
+    "unchanged": true
+  },
+  "draft": "Please share a cost breakdown for this item and the signed basis for any change. Can you maintain the current terms on existing orders?",
+  "suppliers": [
+    {
+      "id": "SUP-0019",
+      "name": "Dongguan Precision Housings",
+      "onTime": 67.86,
+      "matched": 28,
+      "posted": 2140393.0,
+      "leadDays": 70,
+      "shipments": 3
+    },
+    {
+      "id": "SUP-0029",
+      "name": "Guangzhou ProRotor",
+      "onTime": 80.0,
+      "matched": 30,
+      "posted": 1492887.0,
+      "leadDays": 56,
+      "shipments": 4
+    }
+  ],
+  "sharedPort": "CNYTN",
+  "change": {
+    "id": "ECN-2026-118",
+    "previous": "B",
+    "required": "C",
+    "from": "2026-12-14"
+  },
+  "portal": {
+    "file": "Quotation_2027_volumes.pdf",
+    "sha256": "2b60b67b75498d626aa7b95af0d017e6e6960cd3aea5f158168a3a32ecb59e74",
+    "supplier": "SUP-0029",
+    "quoted": "B",
+    "handlers": 17,
+    "agents": [
+      "ingest",
+      "reconciler",
+      "risk",
+      "planner",
+      "Receiving",
+      "contract_guard",
+      "detective",
+      "profiler",
+      "sourcing_paths",
+      "opportunities",
+      "negotiation_prep"
+    ],
+    "withdrawn": [
+      "cost",
+      "time"
+    ],
+    "action": "SUP-0029 quotes PR-IM-0312 at rev. B. ECN-2026-118 requires rev. C from 2026-12-14 for new orders. Obtain revised written terms before relying on this price."
+  }
+}

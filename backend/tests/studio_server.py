@@ -10,7 +10,7 @@ if __name__ == "__main__":
         os.environ.update(DB_PATH=str(Path(work) / "test.db"), MOCK_MODE="true", CHASER_SEND="false",
                           REPLAY_DB_PATH="", DATA_ROOT="challenge/acme-data")
         from backend import system
-        from backend.app.main import app
+        from backend.app.studio import app
 
         result = system.run_full()
         assert result["status"] == "completed", result

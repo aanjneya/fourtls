@@ -818,3 +818,23 @@ footer {
     display: none;
   }
 }
+
+.launchEntry {
+  display: inline-flex;
+  color: #335751;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 22px;
+}
+@media (max-width: 1030px) {
+  .bar:has(.launchEntry) { gap: 12px; }
+  .bar:has(.launchEntry) nav { gap: 16px; }
+}
+@media (max-width: 740px) {
+  .bar:has(.launchEntry) { gap: 0; }
+}
+@media (max-width: 410px) {
+  .bar:has(.launchEntry) .actions { gap: 4px; }
+  .bar:has(.launchEntry) .global { margin-right: 0; }
+}

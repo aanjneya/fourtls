@@ -1,0 +1,355 @@
+.wl {
+  --foam: #8bf3db;
+  --mist: #c3ced7;
+  min-height: 100dvh;
+  background: #04111c;
+  color: #fff;
+  position: relative;
+  isolation: isolate;
+  font-size: clamp(15px, 1.3vw, 26px);
+}
+.wl::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #020a15f5, #031020b0 42%, #06102230),
+    linear-gradient(0deg, #020812f0, transparent 55%, #01081677),
+    url(/launch/harbour.jpg) 52% 56% / cover;
+}
+.wl a,
+.wl button {
+  color: inherit;
+  font-size: 0.92em;
+}
+.wl svg:not(.wl-logo svg) {
+  width: 1.06em;
+  height: 1.06em;
+}
+.wl a:hover,
+.wl button:hover {
+  color: var(--foam);
+}
+.wl-stage {
+  width: min(89%, 1900px);
+  margin: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.wl-head,
+.wl-foot,
+.wl-over,
+.wl-rule,
+.wl-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wl-head,
+.wl-foot {
+  padding: 1.55em 0;
+  gap: 1em;
+}
+.wl-head {
+  border-bottom: 1px solid #ffffff30;
+}
+.wl .wl-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font-weight: 650;
+  font-size: 1.5em;
+  letter-spacing: -0.055em;
+}
+.wl-logo svg {
+  width: 1.3em;
+  height: 1em;
+}
+.wl .wl-back,
+.wl-foot button,
+.wl .wl-more {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.wl-tabs {
+  display: flex;
+  gap: 2.1em;
+}
+.wl-tabs button {
+  color: var(--mist);
+  font-weight: 450;
+}
+.wl-tabs [aria-pressed='true'] {
+  color: white;
+  text-decoration: underline;
+  text-decoration-color: var(--foam);
+  text-underline-offset: 0.52em;
+}
+.wl-body {
+  flex: 1;
+  padding: 2em 0;
+  gap: 3%;
+}
+.wl-lead {
+  width: 55%;
+}
+.wl-kicker,
+.wl-over,
+.wl-foot span {
+  font: 0.78em var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+}
+.wl-kicker {
+  color: var(--foam);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.wl-kicker i {
+  background: var(--foam);
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+}
+.wl h1 {
+  font-size: min(4.15em, 5.3vw);
+  letter-spacing: -0.062em;
+  font-weight: 490;
+  margin: 0.48em 0 0.36em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.wl p {
+  color: #d5dde5;
+  line-height: 1.47;
+  letter-spacing: -0.018em;
+  max-width: 32em;
+}
+.wl-lead p {
+  font-size: 1.12em;
+  max-width: 25em;
+}
+.wl .wl-action {
+  color: #092220;
+  background: var(--foam);
+  font-size: 0.96em;
+  font-weight: 570;
+  border-radius: 8em;
+  padding: 0.9em 1.5em;
+  margin-top: 1.95em;
+  gap: 0.75em;
+}
+.wl .wl-action:hover {
+  color: #062321;
+  background: #bcfff2;
+}
+.wl-sheet {
+  width: 40%;
+  background: linear-gradient(124deg, #1d374adb, #06121eed);
+  box-shadow:
+    0 1.8em 5.2em #020d1966,
+    inset 0 1px #ffffff20;
+  backdrop-filter: blur(24px);
+  border: 1px solid #d5faff4a;
+  border-radius: 1.18em;
+  padding: 1.8em 2em;
+}
+.wl-over {
+  color: var(--mist);
+}
+.wl-over span {
+  color: var(--foam);
+}
+.wl-price {
+  color: #ffcb90;
+  font-size: 5.2em;
+  font-weight: 410;
+  letter-spacing: -0.071em;
+  line-height: 1;
+  margin: 0.32em 0 0.14em;
+}
+.wl-caption,
+.wl-sheet p {
+  color: #e4ecf1;
+  font-size: 0.98em;
+  margin-bottom: 1.45em;
+}
+.wl-rule,
+.wl-log {
+  padding-top: 0.93em;
+  margin-top: 0.93em;
+  border-top: 1px solid #e6f4ff30;
+}
+.wl-rule span,
+.wl-log,
+.wl-foot span {
+  color: var(--mist);
+}
+.wl-rule strong,
+.wl-log b {
+  font-weight: 520;
+}
+.wl .wl-more {
+  justify-content: flex-start;
+  margin-top: 1.75em;
+  color: var(--foam);
+  font-weight: 460;
+}
+.wl .wl-more:hover {
+  color: white;
+}
+.wl-sheet h2 {
+  font-size: 1.68em;
+  font-weight: 500;
+  line-height: 1.09;
+  margin: 1em 0 0.55em;
+  letter-spacing: -0.045em;
+}
+.wl-log {
+  font-size: 0.88em;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.wl-log b {
+  display: block;
+  font-size: 0.99em;
+  color: white;
+  margin-bottom: 0.45em;
+}
+.wl-process {
+  min-height: 13em;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 1.3em;
+  text-align: center;
+  justify-content: center;
+}
+.wl-foot {
+  border-top: 1px solid #ffffff24;
+}
+.wl-alert {
+  padding: 1em;
+  color: #ffe0b9;
+  background: #471f0c;
+  font-size: 0.85em;
+}
+.wl-player:not([hidden]) {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: black;
+  display: grid;
+  place-items: center;
+}
+.wl-player video {
+  width: 100vw;
+  height: 100dvh;
+  object-fit: contain;
+}
+.wl-player button {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  padding: 0.45em;
+  border-radius: 50%;
+  background: #010714a8;
+  opacity: 0.2;
+}
+.wl-player:hover button,
+.wl-player button:focus-visible {
+  opacity: 1;
+}
+@media (min-width: 850px) {
+  .wl-player video::cue {
+    font-size: min(1.95vw, 3.47vh);
+  }
+}
+@media (max-width: 800px) {
+  .wl-head {
+    flex-wrap: wrap;
+  }
+  .wl-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .wl-body {
+    flex-direction: column;
+    gap: 2.5em;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .wl-sheet,
+  .wl-lead {
+    width: 100%;
+  }
+  .wl-sheet {
+    padding: 1.5em;
+  }
+  .wl h1 {
+    font-size: min(4em, 10vw);
+  }
+  .wl-price {
+    font-size: 4em;
+  }
+  .wl-foot {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+  }
+}
+@media (max-width: 500px) {
+  .wl::before {
+    background-image:
+      linear-gradient(180deg, #030d1bd9 18%, #091424a6 56%, #010811fb), url(/launch/harbour.jpg);
+  }
+  .wl-body {
+    padding: 1.55em 0;
+    gap: 2.1em;
+  }
+}
+.wl-presets {
+  display: flex;
+  gap: 0.3em;
+  margin-top: 1.75em;
+}
+.wl-presets button {
+  border-radius: 2em;
+  padding: 0.75em 1.18em;
+  border: 1px solid #ffffff42;
+}
+.wl-presets button[aria-pressed='true'] {
+  color: #092220;
+  background: var(--foam);
+}
+.wl-track {
+  height: 4px;
+  background: #ffffff23;
+  border-radius: 4px;
+  margin: 0.6em 0;
+  overflow: hidden;
+}
+.wl-track div {
+  height: 100%;
+  background: var(--foam);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-track div {
+    animation: wl-grow 0.52s ease-out;
+  }
+  @keyframes wl-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .wl-tabs {
+    gap: 0.6em;
+  }
+}
