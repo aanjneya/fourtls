@@ -3,6 +3,12 @@
 Python 3.12+, FastAPI, SQLModel on SQLite, OpenAI or Anthropic, and optional Langfuse v3.
 Plan: `.brain/PLAN.md` · agent tasks: `.brain/tasks/` · API types: `API_CONTRACT.ts`.
 
+## Run the negotiation walkthrough
+
+From the repository root, run `backend/.venv/bin/python -m backend.examples.negotiation_demo --step` to replay the actual held-out price notice, inspect buyer timing, compare 2027 impeller offers and queue a private draft. Omit `--step` for unattended playback. This uses a fresh temporary database with external delivery disabled.
+
+[Negotiation workflow](NEGOTIATION.md) · [Impeller inputs and economics](examples/impeller.md) · [Offline exercise](examples/negotiation_demo.py)
+
 ## Run it (from the repo root)
 
 ```bash
@@ -60,7 +66,7 @@ backend/
   core/events.py       event names agents hand work over with
   core/coordinator.py  in-process event bus; errors are logged, never stop other agents
   core/trace.py        agent log (AI traceability)
-  core/llm.py          complete() / extract() with Claude (extract(files=[...]) for images/PDFs = OCR); MOCK via register_mock()
+  core/llm.py          complete() / extract() with OpenAI or Anthropic (extract(files=[...]) for images/PDFs = OCR); MOCK via register_mock()
   core/parsing.py      CSV sniffing (, ; tab |), xlsx/docx/pdf text, safe paths
   core/replay.py       rebuild each real drop from git history and replay it (T0.8)
   core/policy.py       customer setup: approver_for(amount), needs_approval(amount) from setup/<customer>.json

@@ -20,6 +20,8 @@ _CASE_ACTIONS = {
     "reject": "Buyer rejected the message.",
     "received": "A supplier replied. The offer needs verification.",
     "verified": "Buyer verified a written price tier.",
+    "target_checked": "Checked the revised written offer against the approved price and timing targets.",
+    "late_reply": "A reply arrived for an earlier round. Check it separately.",
     "closed": "Buyer closed the inquiry. Purchase orders remain unchanged.",
 }
 

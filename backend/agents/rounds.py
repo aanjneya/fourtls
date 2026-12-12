@@ -10,6 +10,7 @@ from sqlmodel import select
 
 from ..core import bids, models as m, policy
 from ..core.config import get_settings
+from ..core.store import latest_by
 from .chaser_autonomy import Identifier, OutreachError
 from .negotiation import allocation
 
@@ -91,9 +92,11 @@ def create(db, req):
     suppliers = {link.supplier_id for link in db.exec(select(m.SupplierPartMap).where(
         m.SupplierPartMap.component_id == req.part_id)) if "not ordered" not in link.note.lower()}
     require(set(req.supplier_ids) <= suppliers, "Suppliers must be mapped to this material", 422)
-    memo = max((a for d in db.exec(select(m.Document).where(m.Document.kind != "reply", m.Document.supplier_id == ""))
-                if (a := allocation(d)) and req.part_id in a["volumes"]), key=lambda a: a["year"], default=None)
+    documents = latest_by(db.exec(select(m.Document)), "path")
+    memo = max((a for d in documents if d.kind != "reply" and not d.supplier_id
+                and (a := allocation(d)) and req.part_id in a["volumes"]), key=lambda a: a["year"], default=None)
     if memo:
+        require(memo["year"] >= bids.today().year, "Refresh the expired allocation memo", 422)
         require(set(req.supplier_ids) == suppliers and req.additional_quantities,
                 "The allocation memo requires both sources at multiple volumes", 422)
         total = memo["volumes"][req.part_id]
@@ -140,6 +143,18 @@ def draft(db, case, req, service):
             ask += " We plan to compare offers on the same specification, delivered cost and timing."
         if latest:
             ask += " Please clarify the open tiers using the confirmation line below."
+    profile = db.get(m.SupplierProfile, sid)
+    material = profile.metrics.get("materials", {}).get(case.part_id, {}) if profile else {}
+    flags = material.get("discrepancy_types", {})
+    # Request prevention evidence without quoting a private score or blaming a party for an unresolved discrepancy.
+    checks = [
+        ({"receipt_late", "shipment_late"}, "Please separate dispatch, carrier cutoff and arrival dates."),
+        ({"receipt_quantity", "quantity_jump"}, "Please confirm pack units and split quantities."),
+        ({"quality_hold", "ambiguous_confirmation"}, "Please include the released revision and lot traceability."),
+    ]
+    for keys, prompt in checks:
+        if keys.intersection(flags):
+            ask += " " + prompt
     # Deliberately exclude private limits, other bids, score and tactics from the external message.
     text = (f"Hello,\n\n{case.part_id} — {terms['specification']}\nAnnual quantities (units): {tiers}. "
             f"{ask}\nPlease include landed price per unit in {terms['currency']} at {policy.setup().site}, "
@@ -237,15 +252,35 @@ def close(db, case, req):
                 and row["quantity"] == case.terms["quantity"] and not row["blockers"] for row in snapshot["offers"]),
                 "A preference requires comparable reviewed replies and a current eligible tier")
     outcomes = []
-    for item in req.outcomes:
+    evaluations = list(req.outcomes)
+    # Learn from a buyer-verified response to an unchanged counter even without an extra rating.
+    # An edited ask needs explicit feedback because its original numeric targets may no longer apply.
+    for sid in case.terms["supplier_ids"]:
+        if any(o.supplier_id == sid for o in evaluations):
+            continue
+        rows = [r for r in snapshot["offers"] if r["supplier_id"] == sid and r["quantity"] == case.terms["quantity"]]
+        if len(rows) < 2 or rows[-1]["blockers"] or rows[0]["capacity"] < rows[0]["quantity"]:
+            continue
+        events = [e for e in case.timeline if e.get("outbox_id") == rows[-1]["outbox_id"]]
+        counter = next((e for e in events if e["action"] == "counter"), None)
+        if counter and not any(e["action"] == "edit" for e in events):
+            worked = (rows[-1]["unit_price"] <= counter["target_price"]
+                      and rows[-1]["lead_days"] <= counter["target_lead_days"])
+            evaluations.append(Outcome(supplier_id=sid, strategy=counter["strategy"], worked=worked))
+            bids.append(case, "target_checked", supplier_id=sid, worked=worked,
+                        inbox_id=rows[-1]["inbox_id"], outbox_id=counter["outbox_id"])
+    for item in evaluations:
         sid = item.supplier_id
         require(not any(o.supplier_id == sid for o in outcomes), "One evaluation per supplier", 422)
         rows = [r for r in snapshot["offers"] if r["supplier_id"] == sid and r["quantity"] == case.terms["quantity"]]
         require(rows and "Newer supplier reply" not in rows[-1]["blockers"], "Verify the supplier reply first")
         email = db.get(m.OutboxMessage, rows[-1]["outbox_id"]).to_email
+        comparable = (len(rows) > 1 and rows[0]["outbox_id"] != rows[-1]["outbox_id"]
+                      and rows[-1]["lead_days"] <= rows[0]["lead_days"]
+                      and min(rows[0]["capacity"], rows[-1]["capacity"]) >= case.terms["quantity"])
         result = m.NegotiationOutcome(key=f"case:{case.id}:{sid}", supplier_id=sid, part_id=case.part_id,
                     contact_email=email.lower(), strategy=item.strategy, worked=item.worked, mock=case.mock,
-                    initial_price=rows[0]["unit_price"] if len(rows) > 1 else None,
+                    initial_price=rows[0]["unit_price"] if comparable else None,
                     final_price=rows[-1]["unit_price"], currency=case.terms["currency"],
                     evidence=f"inbox/{rows[0]['inbox_id']} to inbox/{rows[-1]['inbox_id']}")
         db.add(result)

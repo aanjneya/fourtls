@@ -109,6 +109,8 @@ def test_private_counteroffer_to_portfolio_and_next_negotiation(client, monkeypa
     profile = client.get("/api/profiles/suppliers/V2").json()["data"]
     memory = profile["metrics"]["materials"]["X"]
     assert memory["flexibility_pct"] == 100 and memory["median_price_reduction_pct"] == 11.11
+    assert memory["score_inputs"]["price_flexibility"]["successes"] == 1
+    assert "reviewed_negotiations" not in memory["score_inputs"]
     assert counter["strategy"] in memory["playbook"][0]
     assert counter["strategy"] in _post(client, _open(client) + "/advice", supplier_id=S2)["playbook"][0]
     assert len(store.all_rows(m.NegotiationOutcome)) == 1
@@ -177,3 +179,33 @@ def test_new_correspondence_after_closure_retires_standing_price(client):
     _reply(client, first, 9, custom="Quote withdrawn")
     with store.session() as db:
         assert {o["supplier_id"] for o in bids.current_bids(db)} == {S2}
+
+
+def test_memo_choice_opens_a_real_acme_inquiry_but_never_awards(client, monkeypatch):
+    from datetime import date
+    monkeypatch.setattr(bids, "today", lambda: date(2026, 12, 12))
+    from backend.core.config import REPO_ROOT
+    assert not system.run_full(data_root=REPO_ROOT / "challenge/acme-data")["failures"]
+    report = client.get("/api/sourcing/optimize").json()["data"]
+    option = next(o for o in report["options"] if o["part_id"] == "CMP-ECP-003")
+    inquiry = dict(option["inquiry"], **BUYER, specification="PPS GF40 planning exercise", deadline="2026-12-18")
+    _post(client, ROOT, 422, **dict(inquiry, supplier_ids=["SUP-0029"]))
+    _post(client, ROOT, 422, **dict(inquiry, quantity=1))
+    _post(client, ROOT, 422, **dict(inquiry, additional_quantities=[]))
+    case = _post(client, ROOT, **inquiry)
+    row = _post(client, ROOT + "/" + case["id"] + "/invite", supplier_id="SUP-0029")
+    assert row["status"] == "draft" and "SUP-0019" not in row["body"]
+    assert all(str(n) in row["body"] for n in inquiry["additional_quantities"])
+
+
+def test_repeated_case_learns_from_verified_counter_without_extra_feedback(client):
+    url = _open(client)
+    _verify(client, url, _send(client, url, S1), 10)
+    _verify(client, url, _send(client, url, S2), 9)
+    target = _post(client, url + "/advice", supplier_id=S2)["counter"]
+    _verify(client, url, _send(client, url, S2, target), 8)
+    result = _post(client, url + "/close", **BUYER, reason="Review release", preferred_inbox_id=3)
+    assert any(e["action"] == "target_checked" and e["worked"] for e in result["timeline"])
+    outcome, = store.all_rows(m.NegotiationOutcome)
+    assert outcome.supplier_id == S2 and outcome.worked and outcome.strategy == target["strategy"]
+    assert "1/1" in _post(client, _open(client) + "/advice", supplier_id=S2)["playbook"][0]

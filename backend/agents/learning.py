@@ -87,17 +87,21 @@ def learn(profile, outcomes, causes, completed, leads):
 
     Outcome history is scoped to the supplier or the exact supplier/material pair.
     No delivery penalty for unresolved, carrier or internal discrepancies. Price
-    movement requires comparable written terms and is reported independently.
+    movement requires comparable written terms. A paired quote counts once,
+    even if the buyer also rates that tactic. The playbook tracks both verdicts.
     """
     counts = profile.metrics
     tactics = _tactics(outcomes)
-    reductions = [100 * (r.initial_price - r.final_price) / r.initial_price for r in outcomes
-                  if r.initial_price and r.initial_price > 0 and r.final_price and r.final_price > 0
-                  and r.currency and r.evidence]
+    priced = {r.key: 100 * (r.initial_price - r.final_price) / r.initial_price for r in outcomes
+              if r.initial_price and r.initial_price > 0 and r.final_price and r.final_price > 0
+              and r.currency and r.evidence}
+    reductions = list(priced.values())
+    reviewed = [r for r in outcomes if r.key not in priced]
     inputs = {}
     for dimension, n, wins in (
         ("fulfillment", counts["scored_outcomes"], counts["scored_outcomes"] - counts["fault_outcomes"]),
-        ("reviewed_negotiations", len(outcomes), sum(r.worked for r in outcomes)),
+        ("price_flexibility", len(reductions), sum(r > 0 for r in reductions)),
+        ("reviewed_negotiations", len(reviewed), sum(r.worked for r in reviewed)),
     ):
         if n:
             inputs[dimension] = dict(successes=wins, observations=n, smoothed_pct=_estimate(wins, n))
@@ -109,7 +113,7 @@ def learn(profile, outcomes, causes, completed, leads):
     typical = round(median(leads), 2) if leads else None
     return dict(
         score=round(score / weight, 2) if weight else None,
-        score_basis="Laplace-smoothed fulfillment and reviewed negotiation success rates weighted by square root "
+        score_basis="Laplace-smoothed fulfillment, same-volume price improvements and other reviewed negotiation outcomes weighted by square root "
                     "of each sample size. Only supplier-attributed faults count against fulfillment.",
         score_inputs=inputs, history="observed" if observed >= 5 else ("provisional" if observed else "new"),
         playbook=_playbook(tactics, issues, typical, profile.avg_slip_days, counts["timed_lines"]),
