@@ -691,6 +691,7 @@ export const API_ROUTES = {
   OUTREACH: '/api/chaser/outreach', // POST OutreachRequest -> OutboxMessage
   REVIEW_DRAFT: '/api/chaser/drafts/:outbox_id/review', // POST ReviewDraft -> OutboxMessage
   ATLAS: '/api/atlas',
+  LAUNCH_PROOF: '/api/launch/proof', // POST no body, studio only, isolated Acme replay
   NEGOTIATION: '/api/atlas/negotiation', // GET NegotiationCase or null when the documents cannot be linked
   HANDOFF: '/api/atlas/handoff', // POST prepare + monitor, GET current watch
   IMPORT: '/api/atlas/import',
@@ -793,6 +794,33 @@ export interface SupplierProfile {
 }
 export interface Location {
   id:string; name:string; lat:number; lon:number; source:string
+}
+
+// POST /api/launch/proof returns ApiResponse<LaunchProof>. Amounts here are currency units.
+// The files are fixed on the studio host. This replay never uses the active workspace.
+interface LaunchDrop {
+  file: string; sha256: string; handlers: number; agents: string[];
+}
+export interface LaunchProof {
+  mode: 'offline';
+  baseline: { files: number; notice: boolean; orders: number; suppliers: number };
+  letter: LaunchDrop & {
+    requested: number; issued: string; effective: string; respond: string;
+    drivers: string; increase: number;
+  };
+  part: { id: string; name: string; products: string[]; volume: number };
+  order: {
+    number: string; line: number; quantity: number; currency: string;
+    before: number; after: number; unchanged: boolean;
+  };
+  draft: string;
+  suppliers: {
+    id: string; name: string; onTime: number; matched: number; posted: number;
+    leadDays: number; shipments: number;
+  }[];
+  sharedPort: string;
+  change: { id: string; previous: string; required: string; from: string };
+  portal: (LaunchDrop & { supplier: string; quoted: string; withdrawn: string[]; action: string }) | null;
 }
 
 // A read-only negotiation case. Money deltas are in hundredths of the letter currency.
