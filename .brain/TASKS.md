@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter launch film, supplier decision replay and pitch research (launch/, frontend/src/launch/, frontend/src/main.tsx, frontend/public/launch/). Leave both guided demos and narration intact.
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Walter launch film, supplier decision replay and pitch research on shaurya (launch/, frontend/film/, frontend/src/launch/, backend/app/studio.py). See [presenter notes](DEMO_SCRIPT.md). Both prior guided demos remain available.
 
 - [x] @leo Connected Walter’s Product page to the indexed Product API, evidence downloads and reviewed drafts (`walter/`, `backend/app/`, `API_CONTRACT.ts`). Removed the parts rail and fixed viewport resizing on part selection.
 
