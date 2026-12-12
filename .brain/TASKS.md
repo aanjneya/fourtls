@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter V7 · slower recorded agent demo, shared supplier learning and a continuous Radar-to-port sequence (launch/v7/, frontend/film/v7/). V6 preserved.
-
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
@@ -22,6 +20,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya Walter V7 · 3:58 following one price decision through the supplier profile, agents, Radar and shared port (launch/v7/, frontend/film/v7/). [Screening notes](DEMO_SCRIPT.md) on shaurya. V6 preserved.
 
 - [x] @aanjneya Added autonomous New Order end-to-end flow on `feat/new-order-flow` with top-nav tab, live header notifications, ECN/BOM grounding, custom supplier discovery, multi-round negotiation, and Walter-tagged PO recording (`walter/`, `backend/agents/order_agent.py`, `backend/app/orders.py`, `backend/tests/test_orders.py`, `API_CONTRACT.ts`).
 - [x] @shaurya Walter V6 · 3:58 with a quieter opening, one supplier exchange, a longer forecast and impeller-to-tyre transition (launch/v6/, frontend/film/v6/). [Playback notes](DEMO_SCRIPT.md) on shaurya. V5 preserved.
