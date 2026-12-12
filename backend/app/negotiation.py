@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from ..agents.negotiation_prep import prepare_brief
 from .. import system
-from .main import ok
+from . import ok
 
 router = APIRouter(prefix="/api/negotiation")
 

@@ -156,3 +156,16 @@ def test_real_acme_contact_and_legacy_draft_remain_offline(transport, monkeypatc
     assert approval.json()["data"]["status"] == "approved"
     assert not approval.json()["data"]["sent_at"]
     transport.assert_not_called()
+
+
+def test_reviewed_dispatch_closes_the_approved_planner_action(live, transport):
+    from backend.core.models import DecisionCard
+
+    card, = store.add_all([DecisionCard(status="approved", decided_at=utcnow(), decided_by="Buyer",
+                                        created_by="planner", options=[{"actions": []}], chosen_option=0)])
+    row, = store.add_all([OutboxMessage(supplier_id="S", to_email="one@example.test", body="Please confirm.",
+                                         decision_id=card.id)])
+    result = live.post(REVIEW.format(row.id), json={"buyer": "Pat", "action": "approve"})
+    assert result.json()["data"]["status"] == "sent"
+    assert store.all_rows(DecisionCard)[0].status == "executed"
+    transport.assert_called_once()

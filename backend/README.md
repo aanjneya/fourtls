@@ -85,3 +85,35 @@ backend/
 
 
 Drop responses include `status`, `run_id` and a list of failures (agent, event, trace row ID). Inspect `/api/trace?run_id=...` for details. On a partial replay fix the cause and play the same step again. Each completed Git commit is checkpointed in the demo database. The control room opens one future-supply review for a matched supplier exposure and shows which dated order lines fall inside the notice window.
+
+## Procurement workflow
+
+Run the private pilot on loopback. The buyer name on a review is self-reported. There is no authentication in this pilot. To exercise the workflow without modifying an existing workspace, start a separate API process from the repository root.
+
+```bash
+export DB_PATH="$(mktemp -d)/procurement.db"
+MOCK_MODE=true CHASER_SEND=false REPLAY_DB_PATH='' DATA_ROOT=challenge/acme-data \
+  backend/.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the API explorer](http://127.0.0.1:8000/docs) and use `POST /api/run` with `{}`. Check that the run completed before reviewing results. A repeated run updates derived rows by key and retains the evidence history.
+
+| Buyer question | Read endpoint | How to interpret it |
+| --- | --- | --- |
+| What differed? | `/api/detective/root-causes/SUP-0019` | Only attributed supplier faults count against reliability. Unknown causes stay neutral. |
+| Is the pattern unusual? | `/api/profiles/suppliers/SUP-0019`, `/api/profiles/benchmarks` | The default cohort covers just this workspace. The comparison excludes the subject. If there are insufficient matched reply threads, compare days late against written promises. |
+| What was agreed? | `/api/contracts/terms`, `/api/contracts/audits?kind=unilateral_notice` | Read a proposal alongside dated prices and the matching order line. A flag is a request to check, never authority to amend an order. |
+| Can volume move? | `/api/sourcing/paths/CMP-ECP-003` | Check allocation, PPAP, written release, shared geography and capacity. We show country options for an RFQ when there is no verified independent source. |
+| What should I ask? | `/api/negotiation/brief/SUP-0019` | Review the contact, representative findings, alternative constraints and editable wording together. |
+| Who decides? | `/api/profiles/customer`, `/api/setup` | Acme remains in control mode per ACME-08. |
+| How did it perform? | `/api/observability/scores`, `/api/trace?run_id=…` | Scores measure rule checks and traceable evidence. They are not recovery or savings outcomes. |
+
+**Evidence limits.** Contract Guard parses the six supplied agreements. Two scans (SUP-0019 and SUP-0028) use manually checked, SHA-256-bound excerpts. A replacement scan without parseable text goes to review. Price changes use decimal comparisons. Currency mismatches require Finance and Head of Procurement review. The scoring inputs and observation counts are in each supplier's `metrics`. The anonymized BenchmarkStore can combine tenant snapshots in memory. The API does not claim an industry-wide sample.
+
+**Scenario assumptions.** The allocation memo takes priority over annualized weekly BOM consumption. Mapped prices are indicative. No automatic FX conversion is applied. Savings and payback remain null when the EUR comparison lacks evidence. Buyer time at €60/hour, tooling, ramp time, buffer coverage and 10% carrying cost are scenario assumptions returned in `details`. The model credits no unverified avoided charges. A blocked alternative needs further evidence before a buyer can rely on it.
+
+**Buyer feedback.** To record a tactic, post `{"strategy":"Ask for a cost breakdown","worked":true}` to `/api/profiles/suppliers/SUP-0019/strategy`. Provide `contact_email` for ambiguous contacts. Reopen the brief to check the updated strategy.
+
+**Outreach.** Post `{"supplier_id":"SUP-0018","category":"quote_request","part_id":"CMP-ECP-007"}` to `/api/chaser/outreach`. Use the returned ID in `POST /api/chaser/drafts/{outbox_id}/review`. An edit such as `{"action":"edit","buyer":"Felix Brunner","body":"Please confirm price and validity."}` stays a draft. Submit `approve` or `reject` with the buyer separately. Offline approval does not queue a later send. Existing mock replay messages can appear as simulated sent items. Check `/api/outbox` before starting another thread.
+
+Automatic delivery is limited to fixed routine status, quote request and positive benchmark templates. It requires a separate setup with autonomy mode `auto`, the template on the allowlist, live mode, a configured mailbox and `CHASER_SEND=true`. Keep the Acme setup in control mode. Free-form wording, price pushback, disputes, slower comparisons and escalation require review. The service checks one open thread per supplier and the configured minimum interval. An uncertain delivery result needs manual verification.

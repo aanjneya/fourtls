@@ -4,7 +4,7 @@ from sqlmodel import select
 
 from ..core.models import DiscrepancyRootCause
 from ..core.store import session
-from ..core.config import get_settings
+from . import ok
 
 router = APIRouter(prefix="/api/detective")
 
@@ -18,4 +18,4 @@ def root_causes(supplier_id: str | None = None):
         stmt = stmt.where(model.supplier_id == supplier_id)
     with session() as db:
         data = [row.model_dump(exclude={"key"}) for row in db.exec(stmt)]
-    return {"ok": True, "data": data, "mocked": get_settings().mock_mode}
+    return ok(data)

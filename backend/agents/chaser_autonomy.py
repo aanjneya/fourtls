@@ -54,7 +54,7 @@ def _check_thread(db, supplier_id, current_id=None):
     for other in db.exec(select(OutboxMessage).where(OutboxMessage.supplier_id == supplier_id)):
         if other.id == current_id:
             continue
-        if other.status in (*OPEN_STATUSES, "sending"):
+        if other.status in OPEN_STATUSES:
             raise OutreachError(f"Supplier thread #{other.id} is still open")
         attempted = other.sent_at or (other.created_at if other.status in ("failed", "replied", "escalated") else None)
         if attempted and _aware(attempted) + gap > utcnow():

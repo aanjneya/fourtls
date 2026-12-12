@@ -652,8 +652,8 @@ export const API_ROUTES = {
   PROFILES: '/api/profiles/suppliers', // GET -> ProcurementProfile[]
   PROFILE: '/api/profiles/suppliers/:supplier_id', // GET -> ProcurementProfile with contacts
   STRATEGY: '/api/profiles/suppliers/:supplier_id/strategy', // POST StrategyOutcome
-  CUSTOMER_PROFILE: '/api/profiles/customer',
-  BENCHMARKS: '/api/profiles/benchmarks',
+  CUSTOMER_PROFILE: '/api/profiles/customer', // GET -> ProcurementCustomer | null
+  BENCHMARKS: '/api/profiles/benchmarks', // GET -> BenchmarkReport
   CONTRACT_TERMS: '/api/contracts/terms', // GET -> ContractTerm[]
   CONTRACT_AUDITS: '/api/contracts/audits', // GET -> ContractAudit[]
   SOURCING_PATHS: '/api/sourcing/paths', // GET -> TransitionPath[]
@@ -816,10 +816,23 @@ export interface ProcurementContact {
   supplier_id: string; name: string; email: string; language: string; tone: string;
   worked_strategies: string[]; avoid_strategies: string[];
 }
+export interface ProcurementCustomer {
+  customer: string; workflows: Record<string, unknown>; preferences: Record<string, string>;
+  guardrails: Record<string, unknown>;
+}
+export interface PeerCohort {
+  category: string | null; suppliers: number; sample_sizes: Record<string, number>;
+  reply_hours: number | null; avg_slip_days: number | null;
+  on_time_pct: number | null; quantity_accuracy_pct: number | null;
+}
+export interface BenchmarkReport {
+  scope: string; statistic: string; global: PeerCohort; categories: Record<string, PeerCohort>;
+}
 export interface StrategyOutcome { strategy: string; worked: boolean; contact_email?: string }
 export interface ContractTerm {
   supplier_id: string; part_id: string; source: string; quote: string; currency: string;
   effective_from: string | null; effective_to: string | null; unit_price: number | null;
+  details: Record<string, unknown>;
 }
 export interface ContractAudit {
   supplier_id: string; part_id: string; po_number: string; po_line: number | null;
@@ -836,6 +849,12 @@ export interface TransitionPath {
 }
 export interface NegotiationBrief {
   supplier_id: string; profile: ProcurementProfile | null; contact: ProcurementContact | null;
+  supplier: string; part_id: string; strategy: string; audit_count: number;
+  agreement: ContractTerm | null; agreement_as_of: string | null;
+  notice: Record<string, unknown> | null; requires_approval: true;
+  price_history: {po_number: string; po_line: number | null; date: string | null;
+    unit_price: number | null; currency: string; source: string}[];
+  alternative_status: 'unavailable' | 'blocked' | 'requires_quote';
   audits: ContractAudit[]; batna: TransitionPath | null; draft: string;
 }
 export interface OutreachRequest {

@@ -106,3 +106,48 @@ def test_acme_api_endpoints(tmp_path, monkeypatch):
 
         trace = client.get("/api/trace").json()["data"]
         assert len(trace) >= 5
+
+        # Follow the same item across independent agents, including buyer feedback.
+        sid = "SUP-0019"
+        brief_url = f"/api/negotiation/brief/{sid}"
+        profile_url = f"/api/profiles/suppliers/{sid}"
+        brief = client.get(brief_url).json()["data"]
+        profile = client.get(profile_url).json()["data"]
+        causes = client.get(f"/api/detective/root-causes/{sid}").json()["data"]
+        assert profile["fault_count"] == sum(c["impacts_profile"] for c in causes)
+        assert brief["agreement"]["part_id"] == brief["batna"]["part_id"] == brief["part_id"]
+        assert brief["profile"]["reliability_score"] == profile["reliability_score"]
+        assert brief["alternative_status"] == "blocked" and brief["batna"]["details"]["blockers"]
+        assert any(a["kind"] == "unilateral_notice" for a in brief["audits"])
+        scores = client.get("/api/observability/scores").json()["data"]
+        assert {"no_silent_fx", "zero_tolerance_price", "pp07_compliance", "quote_grounding",
+                "tiered_autonomy_compliance"} <= {r["name"] for r in scores if r["trace_id"] == run["data"]["run_id"]}
+        outcome = {"strategy": "Ask for input cost evidence", "worked": True}
+        assert client.post(profile_url + "/strategy", json=outcome).is_success
+        assert outcome["strategy"] in client.get(brief_url).json()["data"]["strategy"]
+
+
+def test_held_out_price_notice_updates_the_brief_without_changing_the_order(monkeypatch):
+    """Rehearse a real file arrival. The source folder stays read-only."""
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+
+    root = REPO_ROOT / "challenge/acme-data"
+    monkeypatch.setenv("DATA_ROOT", str(root))
+    get_settings.cache_clear()
+    files = system.list_data_files(root)
+    notice, = [f for f in files if f.endswith("Price_adjustment_notice_2026-12-11.pdf")]
+    url = "/api/negotiation/brief/SUP-0019"
+    with TestClient(app) as client:
+        before = client.post("/api/run", json={"added": [f for f in files if f != notice]}).json()["data"]
+        assert before["status"] == "completed"
+        assert client.get(url).json()["data"]["notice"] is None
+        prices = {p.id: (p.unit_price, p.currency) for p in all_rows(m.PurchaseOrder)}
+        assert prices
+        result = client.post("/api/run", json={"added": [notice]}).json()["data"]
+        assert result["added"] == 1 and not result["failures"]
+        brief = client.get(url).json()["data"]
+        assert brief["notice"]["letter"] == notice and "6%" in brief["draft"]
+        assert any(a["details"].get("blocked") and a["details"].get("notice", {}).get("source") == notice
+                   for a in brief["audits"])
+        assert prices == {p.id: (p.unit_price, p.currency) for p in all_rows(m.PurchaseOrder)}

@@ -32,7 +32,7 @@ from ..core.store import session
 from .base import Agent, register
 
 FIXTURE_DIR = BACKEND_ROOT / "fixtures" / "chaser"
-OPEN_STATUSES = ("draft", "approved", "sent")
+OPEN_STATUSES = ("draft", "approved", "sending", "sent")
 
 SYSTEM_PROMPT = """You are the Chaser, a procurement agent keeping manufacturing lines running without harming buyer-supplier relationships.
 You get ONE finding where information from a supplier or carrier is missing or unclear. Your job: prepare or send
@@ -185,17 +185,21 @@ class Chaser(Agent):
     def blocked_reason(self, supplier_id: str, decision_id: Optional[int] = None) -> Optional[str]:
         """Anti-spam rule (T4.2): one open question per supplier and a minimum gap. None = allowed.
 
-        Mails that execute a human-approved decision are never blocked by open questions (they are
-        deduplicated per decision_id instead): a buyer's approved order must not wait for an unrelated reply."""
+        Historical mock replays keep the separate per-decision planner queue.
+        In live mode the supplier limit also covers signed planner decisions."""
         if decision_id:
             with session() as s:
                 dup = s.exec(select(OutboxMessage).where(OutboxMessage.decision_id == decision_id)).first()
-            return f"decision #{decision_id} already has mail #{dup.id}" if dup else None
+            if dup:
+                return f"decision #{decision_id} already has mail #{dup.id}"
+            if get_settings().mock_mode and not offline_request.get():
+                return None
         gap = timedelta(minutes=get_settings().chaser_min_gap_min)
         with session() as s:
-            rows = s.exec(select(OutboxMessage).where(OutboxMessage.supplier_id == supplier_id)
-                          .where(OutboxMessage.decision_id.is_(None))
-                          .order_by(OutboxMessage.id.desc())).all()
+            stmt = select(OutboxMessage).where(OutboxMessage.supplier_id == supplier_id)
+            if get_settings().mock_mode and not offline_request.get():
+                stmt = stmt.where(OutboxMessage.decision_id.is_(None))
+            rows = s.exec(stmt.order_by(OutboxMessage.id.desc())).all()
         open_rows = [r for r in rows if r.status in OPEN_STATUSES]
         if open_rows:
             r = open_rows[0]
@@ -228,16 +232,9 @@ class Chaser(Agent):
         contact = self.contact(supplier_id)
         if not contact.get("email"):
             return {"sent": False, "refused": f"no contact address for {supplier_id}"}
-        settings = get_settings()
-        # Free-form model or issue text never qualifies as a routine template.
-        # Only a persisted, signed planner decision can authorize this legacy path.
-        live = False
-        if ctx["decision_id"] and settings.chaser_send and not settings.mock_mode and mailbox.is_configured():
-            with session() as db:
-                decision = db.get(DecisionCard, ctx["decision_id"])
-                live = bool(decision and decision.status in {"approved", "executed"}
-                            and decision.decided_by and decision.decided_at
-                            and decision.needs_approval and not self.blocked_reason(supplier_id))
+        # Final free-form wording must be reviewed even if an earlier decision was
+        # signed. The tiered outreach service is the single live dispatch path.
+        simulated = llm.is_mock() and not offline_request.get()
         msg = OutboxMessage(supplier_id=supplier_id, issue_id=ctx["issue_id"], decision_id=ctx["decision_id"],
                             to_email=contact["email"], language=contact.get("language", ""), subject=subject,
                             body=body, body_en=body_en, status="draft", message_id=mailbox.new_message_id(),
@@ -248,29 +245,25 @@ class Chaser(Agent):
             s.refresh(msg)
         ctx["outbox_id"] = msg.id
         evidence = [{"path": contact.get("source", ""), "locator": "contact", "quote": contact["email"]}]
-        if live:
-            try:
-                mailbox.send(msg.to_email, subject, body, message_id=msg.message_id)
-                self._set_outbox(msg.id, status="sent", sent_at=utcnow(), sent_copy_pending=True)
-                self._file_sent(msg)
-                self.log("send_email", f"#{msg.id} to {supplier_id} ({msg.language}): {subject}", evidence,
-                         data={"outbox_id": msg.id, "issue_id": ctx["issue_id"]})
-            except mailbox.MailError as exc:
-                self._set_outbox(msg.id, status="failed")
-                self.log("error", f"send #{msg.id} failed: {exc}", data={"outbox_id": msg.id})
-                return {"sent": False, "outbox_id": msg.id, "error": str(exc)}
-        elif llm.is_mock() and not offline_request.get():
+        if simulated:
             # offline demo: delivery is simulated, so the Planner sees the decision as dispatched
             self._set_outbox(msg.id, status="sent", sent_at=utcnow())
             self.log("mock_send", f"#{msg.id} to {supplier_id} ({msg.language}) simulated (MOCK_MODE): {subject}",
                      evidence, data={"outbox_id": msg.id, "issue_id": ctx["issue_id"], "mocked": True})
         else:
-            self.log("draft_email", f"#{msg.id} to {supplier_id} ({msg.language}) NOT sent (CHASER_SEND off): "
-                     f"{subject}", evidence, data={"outbox_id": msg.id, "issue_id": ctx["issue_id"]})
-        if ctx["issue_id"] and (live or (settings.mock_mode and not offline_request.get())):
+            self.log("draft_email", f"#{msg.id} to {supplier_id} awaits buyer review: {subject}",
+                     evidence, data={"outbox_id": msg.id, "issue_id": ctx["issue_id"]})
+        if ctx["issue_id"] and simulated:
             self._set_issue_status(ctx["issue_id"], "asked")
-        return {"sent": live, "outbox_id": msg.id, "to": msg.to_email,
-                "note": "sent" if live else "stored as draft only (sending disabled on this instance)"}
+        with session() as db:
+            saved = db.get(OutboxMessage, msg.id)
+            compliant = saved.status == "draft" and saved.sent_at is None
+            if simulated:
+                compliant = saved.status == "sent" and saved.sent_at is not None
+        observability.record_score(None, "tiered_autonomy_compliance", float(compliant),
+                                   "Offline simulation" if simulated else "Free-form message requires review")
+        return {"sent": False, "outbox_id": msg.id, "to": msg.to_email,
+                "note": "simulated" if simulated else "draft awaiting buyer review"}
 
     def escalate(self, ctx: dict, reason: str) -> dict:
         issue = ctx["issue"]

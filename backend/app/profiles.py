@@ -8,7 +8,7 @@ from ..agents.profiler import update_difficulty
 from ..core import events, observability, policy, store, trace
 from ..core.benchmarks import BenchmarkStore
 from ..core.models import ContactProfile, CustomerProfile, SupplierProfile
-from .main import ok
+from . import ok
 
 router = APIRouter(prefix="/api/profiles")
 

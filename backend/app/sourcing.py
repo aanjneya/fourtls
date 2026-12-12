@@ -3,7 +3,7 @@ from sqlmodel import select
 
 from ..core.models import TransitionPath
 from ..core.store import session
-from .main import ok
+from . import ok
 
 router = APIRouter(prefix="/api/sourcing")
 
