@@ -89,6 +89,8 @@ async def lifespan(_: FastAPI):
         threading.Thread(target=_risk_loop, args=(stop,), daemon=True, name="risk-refresh").start()
     if s.chaser_poll_min > 0 and s.chaser_send and not s.mock_mode:
         threading.Thread(target=_chaser_poll_loop, args=(stop,), daemon=True, name="chaser-poll").start()
+    from ..agents import order_agent as _order_agent
+    _order_agent.ensure_poller_running()
     strategy = None
     if s.strategy_refresh_interval_min > 0 and not s.mock_mode:
         strategy = threading.Thread(target=_strategy_loop, args=(stop,), daemon=True, name="strategy-refresh")
@@ -752,6 +754,8 @@ from .atlas import router as atlas_router
 app.include_router(atlas_router)
 from .assignments import router as assignments_router
 app.include_router(assignments_router)
+from .orders import router as orders_router
+app.include_router(orders_router)
 
 
 @app.get("/api/observability/scores")

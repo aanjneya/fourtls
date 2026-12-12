@@ -36,7 +36,10 @@ export function ConnectedNetwork(props) {
   })
   return <>
     <Title sub={atlas.vendors.length + ' suppliers · ' + atlas.counts.shipments + ' recorded shipments'}
-      side={<button className="secondary" onClick={() => refresh(version + 1)}>Refresh</button>}>Supply network</Title>
+      side={<div className="titleActions buttons">
+        <button className="primary" onClick={() => props.go('orders')}>New order</button>
+        <button className="secondary" onClick={() => refresh(version + 1)}>Refresh</button>
+      </div>}>Supply network</Title>
     {error && <p role="alert">{error}</p>}
     <div className="networkLayout">
       <SupplyMap {...props} atlas={atlas} s={vendor} onPlant={() => show({ title: atlas.customer,
@@ -53,9 +56,9 @@ export function ConnectedNetwork(props) {
           <p>Matched written confirmations and posted receipts.</p>
           {profile?.avg_slip_days != null && <p>Average slip {profile.avg_slip_days.toFixed(1)} days</p>}
         </div>
-        <button className="secondary" onClick={() => show({ title: vendor.name,
-          text: [vendor.contact, vendor.email, vendor.qualification, vendor.terms, vendor.incoterm].filter(Boolean).join(' · '),
-          paths: [vendor.source] })}>Contact &amp; supplier details</button>
+        <button className="secondary" onClick={() => { props.select(vendor.id); props.go('profiles') }}>
+          Full supplier profile
+        </button>
         {props.stress !== 'normal' && <div className="productFact">
           <b>Yantian outage <small className="integrationBadge">Not connected</small></b>
           <p>Backend shortage recalculation is unavailable.</p>
@@ -76,7 +79,8 @@ export function ConnectedNetwork(props) {
           {!issues.length && !notices.length && <p>No unresolved findings for this supplier.</p>}
         </div>
         <details className="productFact"><summary>Open purchase orders</summary>
-          {orders.map((order) => <p key={order.number + '/' + order.line}>PO {order.number}/{order.line} · {fmt(order.quantity)} units · {fmtDate(order.date, true)}</p>)}
+          {orders.map((order) => <p key={order.number + '/' + order.line}>PO {order.number}/{order.line} · {fmt(order.quantity)} units · {fmtDate(order.date, true)}
+            {order.source === 'walter_order' && <> <small className="walterPoBadge">Walter</small></>}</p>)}
         </details>
         <details className="productFact"><summary>Sourcing assessments</summary>
           {parts.map((part) => <Advisor key={part.id} part={part} show={show} />)}

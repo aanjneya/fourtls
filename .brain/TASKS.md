@@ -21,6 +21,8 @@
 
 ## Done
 
+- [x] @aanjneya Added autonomous New Order end-to-end flow on `feat/new-order-flow` with top-nav tab, live header notifications, ECN/BOM grounding, custom supplier discovery, multi-round negotiation, and Walter-tagged PO recording (`walter/`, `backend/agents/order_agent.py`, `backend/app/orders.py`, `backend/tests/test_orders.py`, `API_CONTRACT.ts`).
+
 - [x] @leo Connected Walter’s Product page to the indexed Product API, evidence downloads and reviewed drafts (`walter/`, `backend/app/`, `API_CONTRACT.ts`). Removed the parts rail and fixed viewport resizing on part selection.
 
 - [x] @leo Integrated the original 2D supplier map into Walter OS on port 5177 (`walter/`, `frontend/src/SupplierRouteMap.tsx`, `scripts/walter*.sh`). Verified map, outage and navigation on desktop and mobile.
