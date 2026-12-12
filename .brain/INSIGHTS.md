@@ -17,6 +17,8 @@
 
 ## 2. Better Approaches & Winning Ideas
 
+- [ ] **Pitch candidate – trade time across orders**. Hwaseong PO 4500318973 has 11,800 MCB-12s scheduled Jan 18 and 18,500 MCB-48s slipping to Jan 25. Have Walter seek a partial schedule swap under a preapproved outreach policy, recalculate coverage for both board types after each reply, and secure a written proposal. Verify shared capacity and slack first. A PO change still needs buyer approval. See Felix’s third interview.
+
 <!-- Example:
 - [ ] **[Demo Wow-Factor]** (`@devansh`'s agent, 15:20): Adding a live side-by-side "before vs. after" comparison view on the hero screen makes the value obvious in 10 seconds.
 -->
