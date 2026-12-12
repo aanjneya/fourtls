@@ -765,3 +765,32 @@ class OutboxReview(SQLModel, table=True):
     category: str
     buyer: str = ""
     history: list = _json()
+
+
+class SourcingRound(SQLModel, table=True):
+    """Internal, non-binding sourcing inquiry. A decision cannot modify a PO."""
+    __tablename__ = "sourcing_rounds"
+    id: str = Field(primary_key=True)
+    part_id: str = Field(index=True)
+    terms: dict = _json(dict)
+    mock: bool
+    status: str = "open"
+    created_at: datetime = Field(default_factory=utcnow)
+    timeline: list = _json()
+    decision: dict = _json(dict)
+
+
+class NegotiationOutcome(SQLModel, table=True):
+    __tablename__ = "negotiation_outcomes"
+    key: str = Field(primary_key=True)
+    supplier_id: str = Field(index=True)
+    part_id: str = ""
+    contact_email: str = ""
+    strategy: str
+    worked: bool
+    initial_price: Optional[float] = None
+    final_price: Optional[float] = None
+    currency: str = ""
+    evidence: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+    mock: bool = True

@@ -659,6 +659,16 @@ export const API_ROUTES = {
   SOURCING_PATHS: '/api/sourcing/paths', // GET -> TransitionPath[]
   PART_PATHS: '/api/sourcing/paths/:part_id',
   NEGOTIATION_BRIEF: '/api/negotiation/brief/:supplier_id', // GET -> NegotiationBrief
+  MATERIAL_PEERS: '/api/profiles/materials/:part_id', // GET MaterialComparison
+  HEADROOM: '/api/negotiation/headroom', // GET baseline or POST assumptions
+  PORTFOLIO: '/api/sourcing/optimize', // GET baseline or POST assumptions
+  BRIEF_DRAFT: '/api/negotiation/brief/:supplier_id/draft', // POST -> OutboxMessage
+  ROUNDS: '/api/negotiation/cases', // GET list or POST OpenRound
+  ROUND: '/api/negotiation/cases/:id', // GET -> SourcingRound
+  INVITE: '/api/negotiation/cases/:id/invite', // POST InviteSupplier
+  OFFER: '/api/negotiation/cases/:id/offers', // POST VerifyOffer
+  COUNTER: '/api/negotiation/cases/:id/counter', // POST CounterOffer
+  CLOSE: '/api/negotiation/cases/:id/close', // POST CloseRound
   OUTREACH: '/api/chaser/outreach', // POST OutreachRequest -> OutboxMessage
   REVIEW_DRAFT: '/api/chaser/drafts/:outbox_id/review', // POST ReviewDraft -> OutboxMessage
   ATLAS: '/api/atlas',
@@ -810,7 +820,7 @@ export interface ProcurementProfile {
   on_time_pct: number | null; avg_slip_days: number | null; reply_hours: number | null;
   quantity_accuracy_pct: number | null; discrepancy_count: number; fault_count: number;
   negotiation_difficulty: number | null; benchmark: 'faster' | 'average' | 'slower' | 'unknown';
-  metrics: Record<string, unknown>; contacts?: ProcurementContact[];
+  metrics: import('./backend/learning').SupplierMetrics; contacts?: ProcurementContact[];
 }
 export interface ProcurementContact {
   supplier_id: string; name: string; email: string; language: string; tone: string;
@@ -828,7 +838,7 @@ export interface PeerCohort {
 export interface BenchmarkReport {
   scope: string; statistic: string; global: PeerCohort; categories: Record<string, PeerCohort>;
 }
-export interface StrategyOutcome { strategy: string; worked: boolean; contact_email?: string }
+export interface StrategyOutcome { strategy: string; worked: boolean; contact_email?: string; part_id?: string; observation_id?: string; evidence?: string }
 export interface ContractTerm {
   supplier_id: string; part_id: string; source: string; quote: string; currency: string;
   effective_from: string | null; effective_to: string | null; unit_price: number | null;
@@ -863,3 +873,33 @@ export interface OutreachRequest {
   po_number?: string; part_id?: string;
 }
 export interface ReviewDraft { action: 'approve' | 'edit' | 'reject'; buyer: string; body?: string }
+
+export * from './backend/learning'
+export * from './backend/headroom'
+export * from './backend/portfolio'
+export interface OpenRound {
+  part_id: string; specification: string; quantity: number; currency: string;
+  deadline: string; buyer: string; supplier_ids: string[];
+  max_unit_price?: number; max_lead_days?: number;
+}
+export interface InviteSupplier { supplier_id: string }
+export interface CounterOffer extends InviteSupplier {
+  target_price: number; target_lead_days: number; strategy: string;
+}
+export interface VerifyOffer {
+  inbox_id: number; buyer: string; unit_price: number; lead_days: number; capacity: number;
+  currency: string; valid_until: string; specification: string; quantity: number;
+  confirmed_landed: true;
+}
+export interface CloseRound {
+  buyer: string; reason: string; preferred_inbox_id?: number;
+  outcomes?: {supplier_id: string; worked: boolean; strategy: string}[];
+}
+export interface SourcingRound extends OpenRound {
+  id: string; mock: boolean; status: 'open' | 'closed'; created_at: string;
+  timeline: {at: string; action: string; [key: string]: unknown}[];
+  offers: (VerifyOffer & {supplier_id: string; blockers: string[]; annual_cost: number})[];
+  actions: {supplier_id: string; next: string; outbox_id?: number; inbox_id?: number}[];
+  recommendation: {inbox_id: number; reason: string} | null;
+  decision: CloseRound | null;
+}
