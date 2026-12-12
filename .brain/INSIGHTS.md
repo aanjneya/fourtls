@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [ ] Keep the Acme pilot in control mode per ACME-08. Routine automatic outreach belongs in a separately enabled setup. Peer medians from one tenant describe Acme's supplier cohort only. Label them accordingly in the demo.
+
 - [ ] **Lio judging, slide 18 / brief p. 7**: The submitted pitch must show a real agent working on the supplied Acme data. Show a fresh file or a held-out Acme record driving an observable decision or action, and label scenario playback separately. The rubric lists business case, technical depth, taste and real product, with no numerical weights shown.
 
 <!-- Example:

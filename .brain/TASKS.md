@@ -6,6 +6,8 @@
 
 ## Now (Active Sprint)
 
+- [~] @shaurya Procurement agents, shared models, Langfuse and buyer review (backend/, API_CONTRACT.ts, .env.example)
+
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
