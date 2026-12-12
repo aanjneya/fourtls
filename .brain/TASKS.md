@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya Walter · Same as last time? Story film with W agent characters, two orders and Future Paths (frontend/film/same/, launch/same/, export shared truck geometry in frontend/film/v6/tyre.ts). Separate from V8.
-
 - [~] @shaurya Astra-style circuit film: agent characters, circuit map with supplier profile colour-in, storyboard (cinema/ only, no edits to launch/ or frontend/film/ while the Codex V3 render runs). Plan: cinema/PLAN.md
 
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
@@ -23,6 +21,7 @@
 
 ## Done
 
+- [x] @shaurya Walter · Same as last time? Four-minute story film with ten W agents, two orders and Future Paths (frontend/film/same/, launch/same/). [Screening notes](DEMO_SCRIPT.md) for the local cut. V7 and V9 preserved.
 - [x] @shaurya Walter V8 and V9 · 3:58 with final Walter OS captures, supplier memory, simulated backup flight, client pricing and subtitles (frontend/film/v9/, launch/v9/). [Screening notes](DEMO_SCRIPT.md) for shaurya at 0a8bf6c. V7 and V8 preserved.
 
 - [x] @shaurya Walter V7 · 3:58 following one price decision through the supplier profile, agents, Radar and shared port (launch/v7/, frontend/film/v7/). [Screening notes](DEMO_SCRIPT.md) on shaurya. V6 preserved.

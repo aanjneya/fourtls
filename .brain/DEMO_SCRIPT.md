@@ -1,5 +1,13 @@
 # Walter launch film
 
+## Same as last time? · 4:00 · Story film
+
+Play `launch/build/Walter-Same-as-last-time-Captioned-1080p.mp4` on the editing Mac. The 1080p master and `launch/same/Walter.mp4` have selectable captions. See `launch/same/README.md` for evidence. Keep Acme material in the team and authorized judging channel.
+
+Mei orders 44,000 impellers. At **0:33** Data Detective finds that “two days early” means three days late for Acme. The receipt is 3,177 short. At **1:19** the plant requests the same quantity again. The agents challenge the 6% letter and simulate a port closure. Stock runs out on day 12.
+
+At **2:19** the private comparison uses a three-supplier example. The emails, alternate route and two deliveries are illustrative. At **3:16** Future Paths weighs the 70/30 split. The 52-hour benefit is a separate consolidation simulation. The old drawing invalidates the cheap quote. Walter drafts new terms for Mei to review. Pricing matches V9 at €490 per client per month.
+
 ## Keep the line running · 3:58 · V9
 
 Use `launch/build/Walter-V9-Captioned-1080p.mp4` on the editing Mac or `launch/v9/Walter-V9.mp4` on shaurya at 0a8bf6c. Both play offline with visible English subtitles. The local `Walter-V9-1080p.mp4` offers selectable subtitles. Keep Acme within the team and authorized judging channel. See `launch/v9/README.md` for evidence and reproduction. The existing browser tour is a separate earlier edit.
