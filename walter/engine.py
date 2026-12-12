@@ -169,7 +169,8 @@ def build(db):
     rules=json.loads((ROOT/'terms.json').read_text())
     cases=work(supplier,pos,receipts,shipments,schedules,index,rules)
     contacts=[{k:r[k] for k in ('name','role','department')} for _,r in data('acme/context/contacts.csv') if r['name']]
-    return dict(id=sid,root=root,index=index,changes=changes,cases=cases,contacts=contacts,archiveConnected=True,history=[dict(r) for r in db.execute('select * from snapshots order by id desc')],check=dict(one('select checked_at,status,source from checks order by id desc limit 1')),
+    return dict(id=sid,root=root,index=index,changes=changes,cases=cases,contacts=contacts,archiveConnected=True,
+        products=[dict(id=k,weekly=round(v*5),parts=[b['child_id'] for b in bom if b['parent_id']==k]) for k,v in products.items()],history=[dict(r) for r in db.execute('select * from snapshots order by id desc')],check=dict(one('select checked_at,status,source from checks order by id desc limit 1')),
         lastLive=(one("select max(checked_at) from checks where source='portal' and status in ('saved','unchanged')")[0]),boise=boise,
         stats=dict(rows=len(pos),delivered=len(hist),on=row_stats(hist)['on'],open=len(active),pending=sum(r['status']=='awaiting_approval' for r in pos),cancelled=sum(r['status']=='cancelled' for r in pos),shipments=len(shipments),files=len(index),parts=len(set(p['mid'] for s in supplier for p in s['parts'])),countries=len(set(s['country'] for s in supplier)),pumps=int(sum(products.values())),legacy=len(data('acme/erp/%legacy%'))),
         suppliers=supplier,model=fedavg(hist,sorted(source)),news=[r for _,r in data('acme/news/%json')])

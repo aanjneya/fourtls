@@ -35,3 +35,5 @@
 - [x] Felix wants to choose what he says to the supplier. Walter prepares the dates, order, named contact and editable draft for review. Price notices are list changes and never establish a negotiated offer.
 
 - [x] Test both sides of the price discussion. The letter cites aluminium and energy for a reinforced plastic impeller. Ask for a breakdown. Test the buyer’s alternative against shared ports, the drawing revision and combined volume. Treat overlapping requests for quotes as exploratory until someone proposes a binding split.
+
+- [x] In both revised impeller orders, Acme line 1 maps to supplier item 10. Match PO, material, quantity and revised date. The CNY 87,945 increase on five lines is proposed exposure. Only count actual recoveries after verification.

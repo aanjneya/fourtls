@@ -788,9 +788,9 @@ export interface WalterCase {
 }
 export interface WalterHandoff {
   payload: {
-    actor: 'Buyer' | 'Supplier';
+    actor: 'Buyer' | 'Supplier' | 'Walter';
     supplier: string;
-    type: 'change' | 'response' | 'dispute' | 'route' | 'offer' | 'trial' | 'request' | 'reply' | 'resolve' | 'reopen' | 'strategy';
+    type: 'handoff' | 'change' | 'response' | 'dispute' | 'route' | 'offer' | 'trial' | 'request' | 'reply' | 'resolve' | 'reopen' | 'strategy';
     topic: string;
     text: string;
     created: string;

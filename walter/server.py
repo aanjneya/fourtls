@@ -30,6 +30,15 @@ def check_action(db,p):
     if not isinstance(p.get('text'),str) or not 1<=len(p['text'].strip())<=3600: raise ValueError('Missing text')
     topic=p.get('topic')
     if not isinstance(topic,str):raise ValueError('Missing topic')
+    if p['actor']=='Walter' or p['type']=='handoff' or topic.startswith('brief-'):
+        # A handoff is an internal review. It can never count as a buyer's request.
+        case=next((c for c in state['cases'] if c['id']==p.get('caseId')),None)
+        if not case or p['actor']!='Walter' or p['type']!='handoff':
+            raise ValueError('A Walter handoff needs a review case')
+        mid=case['lines'][0]['mid']
+        if case['supplier']!=p['supplier'] or p.get('mid')!=mid or topic!='brief-'+mid:
+            raise ValueError('Handoff does not match the case')
+        return
     if p['type'] not in ACTIONS and not topic.startswith('case-'):return
     if not any(c['id']==topic and c['supplier']==p['supplier'] for c in state['cases']):raise ValueError('Unknown case')
     previous=db.execute("select json_extract(payload,'$.type') from events where json_extract(payload,'$.topic')=? order by seq desc limit 1",(topic,)).fetchone()
@@ -46,7 +55,7 @@ def ledger(item=None):
             if (not isinstance(item,dict) or item.get('parent')!=parent or not isinstance(item.get('payload'),dict)):
                 raise ValueError('Stale parent')
             payload=item['payload']
-            if payload.get('actor') not in ('Buyer','Supplier') or payload.get('type') not in ('offer','change','response','dispute','route','trial','request','reply','resolve','reopen','strategy'):
+            if payload.get('actor') not in ('Buyer','Supplier','Walter') or payload.get('type') not in ('handoff','offer','change','response','dispute','route','trial','request','reply','resolve','reopen','strategy'):
                 raise ValueError('Invalid event')
             check_action(db,payload)
             blob=json.dumps({'parent':parent,'payload':payload},ensure_ascii=False,separators=(',',':'),allow_nan=False)

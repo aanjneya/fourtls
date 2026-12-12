@@ -6,8 +6,6 @@
 
 ## Now (Active Sprint)
 
-- [~] @shaurya On devansh only, connect the two-sided Walter inbox, evidence and negotiation flow (walter/, scripts/walter-os.sh, API_CONTRACT.ts).
-
 - [~] @shaurya Synchronized offline narration for both Walter demos (frontend/src/negotiation/CaseRoom.tsx, frontend/src/Demo.tsx, frontend/src/narration/, frontend/tests/)
 
 - [ ] Drop CSEE Hack challenge briefs & rubric into `challenge/`
@@ -20,6 +18,8 @@
 - [ ] _Add vertical slices here once the challenge is chosen_
 
 ## Done
+
+- [x] @shaurya On devansh only, connected the Acme, Walter and supplier views, local journal and narrated replay (walter/, scripts/walter-os.sh, API_CONTRACT.ts).
 
 - [x] @shaurya One negotiation test covering alternatives, competing volume, evidence and deadlines (backend/agents/negotiation.py, backend/app/atlas.py, frontend/src/negotiation/, frontend/src/Overview.tsx, API_CONTRACT.ts)
 
