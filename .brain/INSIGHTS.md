@@ -21,6 +21,8 @@
 
 - _None yet — log high-ROI upgrades that boost our odds of winning CSEE Hack._
 
+- [ ] **Lio sponsor research**: Lio already markets line-by-line PO confirmation matching, supplier chasing, delivery tracking and goods receipts. Lead Walter’s demo with one Acme disruption and show affected pump output, the last useful time to act, buyer approval, and dated evidence that closes the case. Use the existing offline replay if live updates are unavailable. [Lio PO management](https://www.lio.ai/product/po-management-backup) · [Acme requirements](ACME_REQUIREMENTS.md)
+
 - [x] A shared shipping carton limits all three pumps in the initial book-stock scenario. Check the order confirmation and the missing posted receipt before requesting more cartons. Stock coverage excludes quality releases, inbound and actual line capacity. Keep the distinction on screen.
 
 - [x] Raj's pickup and the shortage are separate jobs. Match a reference to a single order line and written confirmation. Log partial receipts separately from usable stock. In the initial exports, the carton supplier already confirmed an order. Verify it before proposing additional spend.
