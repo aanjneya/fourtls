@@ -729,6 +729,15 @@ export const API_ROUTES = {
   INBOX: '/api/inbox', // GET ?with_forecast=true adds linked historical outcomes; POST records a supplier reply
   TRUTH: '/api/truth', // GET -> TruthTableInfo[] (clean data tables built by Watcher + Ingest, with row counts)
   TRUTH_ROWS: '/api/truth/:table', // GET ?limit=&q= -> rows of one data table (source = first file, last_source = file that changed it last)
+  ORDERS: '/api/orders', // GET -> AutonomousOrder[]; POST CreateOrderRequest -> AutonomousOrder
+  ORDERS_STATUS: '/api/orders/status', // GET -> OrderLiveStatus
+  ORDERS_POLL: '/api/orders/poll', // POST -> { polled, matched, updated_orders }
+  ORDER: '/api/orders/:id', // GET -> AutonomousOrder
+  ORDER_PROCEED: '/api/orders/:id/proceed', // POST -> AutonomousOrder (proceed with received quotes now)
+  ORDER_PUSH: '/api/orders/:id/push', // POST PushOrderRequest -> AutonomousOrder
+  ORDER_APPROVE: '/api/orders/:id/approve', // POST ApproveOrderRequest -> AutonomousOrder
+  ORDER_CANCEL: '/api/orders/:id/cancel', // POST -> AutonomousOrder
+  ORDER_READ: '/api/orders/:id/read', // POST -> AutonomousOrder
 } as const;
 
 // GET /api/atlas • the current material, evidence and issue graph.
@@ -967,4 +976,143 @@ export interface NegotiationAdvice {
   next: string; playbook: string[]; rationale: string[];
   source: 'model_selection' | 'evidence_rules'; tactic: string;
   counter: CounterOffer | null;
+}
+
+export type OrderMode = 'live_email';
+export type OrderStage = 'spec' | 'selecting' | 'negotiating' | 'awaiting_approval' | 'approved' | 'cancelled';
+
+export interface OrderLiveStatus {
+  ready: boolean;
+  mock_mode: boolean;
+  chaser_send: boolean;
+  llm_ready: boolean;
+  llm_provider: string;
+  mail_ready: boolean;
+  mail_address: string;
+  missing: string[];
+  catalog_parts: { id: string; name: string }[];
+}
+
+export interface OrderSpec {
+  part_id: string;
+  part_name: string;
+  category: string;
+  is_custom_item: boolean;
+  quantity: number;
+  target_unit_price: number | null;
+  currency: string;
+  target_date: string | null;
+  max_lead_days: number | null;
+  required_revision: string | null;
+  urgency: 'standard' | 'urgent';
+  policy_checks: { code: string; label: string; detail: string; severity: 'info' | 'warning'; source?: string }[];
+  evidence: string[];
+  parser_source: 'llm' | 'rules';
+}
+
+export interface OrderSupplierCandidate {
+  supplier_id: string;
+  name: string;
+  city: string;
+  country: string;
+  contact_name: string;
+  contact_email: string;
+  on_time_pct: number | null;
+  avg_slip_days: number | null;
+  lead_days: number;
+  unit_price: number;
+  currency: string;
+  unit_price_eur: number;
+  risk_rating: string;
+  qualification: string;
+  score: number;
+  selected: boolean;
+  rationale: string;
+  warnings: string[];
+  is_discovered?: boolean;
+}
+
+export interface NegotiationTurn {
+  id: string;
+  round: number;
+  sender: 'walter' | 'supplier' | 'system';
+  actor_name: string;
+  text: string;
+  proposed_price: number | null;
+  currency: string;
+  proposed_lead_days: number | null;
+  delta_pct: number | null;
+  citations: string[];
+  created_at: string;
+  outbox_id?: number | null;
+  inbox_id?: number | null;
+}
+
+export interface OrderProposal {
+  supplier_id: string;
+  supplier_name: string;
+  part_id: string;
+  part_name: string;
+  revision: string | null;
+  quantity: number;
+  opening_unit_price: number;
+  negotiated_unit_price: number;
+  currency: string;
+  total_cost: number;
+  total_cost_eur: number;
+  savings_amount: number;
+  savings_pct: number;
+  lead_days: number;
+  promised_date: string;
+  approvers: string[];
+  policy_basis: string;
+  evidence: string[];
+  po_number?: string | null;
+}
+
+export interface OrderNotification {
+  id: string;
+  at: string;
+  stage: OrderStage;
+  title: string;
+  detail: string;
+  tone: 'info' | 'active' | 'success' | 'warning';
+}
+
+export interface AutonomousOrder {
+  id: string;
+  prompt: string;
+  mode: OrderMode;
+  stage: OrderStage;
+  status_message: string;
+  unread: boolean;
+  is_custom_item: boolean;
+  part_id: string;
+  part_name: string;
+  spec: OrderSpec | Record<string, never>;
+  candidates: OrderSupplierCandidate[];
+  selected_supplier_id: string;
+  selected_supplier_name: string;
+  messages: NegotiationTurn[];
+  proposal: OrderProposal | Record<string, never>;
+  notifications: OrderNotification[];
+  buyer: string;
+  po_number: string;
+  outbox_id: number | null;
+  mock: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateOrderRequest {
+  prompt: string;
+  custom_email?: string | null;
+}
+
+export interface PushOrderRequest {
+  instruction: string;
+}
+
+export interface ApproveOrderRequest {
+  buyer: string;
 }
