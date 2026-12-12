@@ -12,6 +12,7 @@ from ..core.atlas import price_notices
 from ..core.store import latest_by, session
 from .base import Agent, register
 from .negotiation import allocation, letter
+from . import revisions
 from .risk_scoring import score_to_grade
 from .risk_scout import SAFE_CANDIDATE_COUNTRIES
 
@@ -162,6 +163,8 @@ def build_paths(db):
         demand[line.child_id] += line.qty_per * (plans.get(line.parent_id) or 0)
     parts = {p.component_id: {"name": p.description} for p in rows(m.Material)}
     docs = latest_by(rows(m.Document), "path")
+    conflicts = revisions.quote_checks(db, docs, {part: {link.supplier_id for link in links}
+                                                 for part, links in mapping.items()}, revisions.revisions(db))
     notices = {key: n["source"] for key, n in price_notices(docs, parts).items() if n["price"] > n["previous"]}
     memo = None
     for doc in docs:
@@ -202,7 +205,17 @@ def build_paths(db):
         if memo and part in memo["volumes"]:
             volume, floor = memo["volumes"][part], memo["floor"]
             sources.append(memo["memo"])
-        yield from _paths(inc, other, vendors, profiles, grades, triggers, volume, floor, list(filter(None, sources)), as_of)
+        for path in _paths(inc, other, vendors, profiles, grades, triggers, volume, floor,
+                           list(filter(None, sources)), as_of):
+            for supplier, quote, change, reason in conflicts[part]:
+                if supplier not in (sid, path.alternative_id) or path.path == "hold_renegotiate":
+                    continue
+                path.details["blockers"].append(reason)
+                path.details["sources"] = [*path.details["sources"], quote, change]
+                path.disadvantages.append(reason)
+                path.annual_savings_eur = path.net_12m_eur = path.payback_weeks = path.lead_time_delta_days = None
+                path.details["annual_savings_native"] = None
+            yield path
 
 
 @register

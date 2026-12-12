@@ -124,6 +124,9 @@ class Chaser(Agent):
     # -- main entry ----------------------------------------------------------
     def chase(self, *, issue_id: Optional[int], supplier_id: str = "", ask: str = "",
               decision_id: Optional[int] = None, request: Optional[dict] = None) -> dict:
+        if llm.local_analysis.get():
+            self.log("skip", "Read-only portal analysis. No outreach generated.")
+            return {"status": "skipped", "reason": "local analysis"}
         issue = None
         if issue_id:
             with session() as s:
@@ -234,7 +237,7 @@ class Chaser(Agent):
             return {"sent": False, "refused": f"no contact address for {supplier_id}"}
         # Final free-form wording must be reviewed even if an earlier decision was
         # signed. The tiered outreach service is the single live dispatch path.
-        simulated = llm.is_mock() and not offline_request.get()
+        simulated = get_settings().mock_mode and not offline_request.get()
         msg = OutboxMessage(supplier_id=supplier_id, issue_id=ctx["issue_id"], decision_id=ctx["decision_id"],
                             to_email=contact["email"], language=contact.get("language", ""), subject=subject,
                             body=body, body_en=body_en, status="draft", message_id=mailbox.new_message_id(),

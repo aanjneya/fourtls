@@ -127,3 +127,23 @@ def tier_lines(case, msg):
                          capacity=cap, lead_days=days, valid_until=str(expiry), evidence=line.strip(),
                          specification=match["spec"]))
     return [r for r in rows if sum(o["quantity"] == r["quantity"] for o in rows) == 1]
+
+
+def review_flags(body):
+    """Point to missing terms in free-form replies. A match never grants pricing or capacity."""
+    import re
+    patterns = [
+        ("drawing", r"(?:not received|please send) (?:the )?(?:rev(?:ision)?\.? \w+ )?drawing",
+         "Check the released drawing with Engineering. Get buyer approval before sharing it or changing an order."),
+        ("tooling", r"(?:tool(?:ing)? (?:insert|cost|charge)|new tool\b)",
+         "Confirm one-time tooling cost, ownership, approval and extra weeks before using the quote."),
+        ("capacity", r"(?:need to confirm|cannot confirm|will check|subject to).{0,140}\bcapacity\b",
+         "Await written capacity and price at the requested volumes. Keep the existing allocation."),
+        ("delivery_basis", r"\bFOB\b|(?:freight|duty|transport).{0,80}(?:excluded|not included)",
+         "Reconcile freight, insurance, duty and inland transport with Logistics before comparing delivered cost."),
+    ]
+    text = re.split(r"(?im)^(?:>|On .+ wrote:|--+\s*Original Message)", body, 1)[0]
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])|[\r\n]+", text)
+    return [dict(check=name, excerpt=excerpt.strip()[:500], action=action)
+            for name, pattern, action in patterns
+            for excerpt in [next((s for s in sentences if re.search(pattern, s, re.I)), None)] if excerpt]

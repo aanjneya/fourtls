@@ -78,7 +78,17 @@ class Watcher(Agent):
         for f in added + changed:
             rel = safe_rel(f["path"])
             url = f.get("url") or f"{s.portal_base_url}/api/v1/files/{urllib.parse.quote(f['path'])}"
-            data = self._get(url)
+            # Bootstrap a new mirror from matching local bytes. Never reuse stale exports.
+            data = None
+            for root in (mirror, s.data_root):
+                cached = root / rel
+                if cached.is_file() and cached.resolve().is_relative_to(root.resolve()):
+                    content = cached.read_bytes()
+                    if hashlib.sha256(content).hexdigest() == f["sha256"]:
+                        data = content
+                        break
+            if data is None:
+                data = self._get(url)
             if hashlib.sha256(data).hexdigest() != f["sha256"]:
                 self.log("error", f"checksum mismatch for {f['path']}", [{"path": f["path"]}])
                 raise ValueError(f"checksum mismatch for {rel}")

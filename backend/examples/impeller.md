@@ -1,5 +1,7 @@
 # Acme impeller award exercise
 
+**Historical scenario only.** The newer portal quotation applies to revision B. New orders from 14 December 2026 require C under ECN-2026-118. The supplier requested a drawing and formal change order, with a possible USD 18,000 insert and about four additional weeks. Requote the released revision and check landed costs and written capacity before relying on any example below.
+
 After loading the Acme data with `POST /api/run`, run this read-only scenario from the repo root. It uses buyer-entered price indications from the December 12, 2026 challenge simulation. It sends no messages and writes no bids.
 
 ```sh

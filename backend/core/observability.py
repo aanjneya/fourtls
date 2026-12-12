@@ -26,7 +26,9 @@ _run = ContextVar("observed_run", default="")
 def _client(host, public_key, secret_key):
     from langfuse import Langfuse
 
-    return Langfuse(base_url=host, public_key=public_key, secret_key=secret_key, timeout=3)
+    # Route OTLP through real-time ingestion for the Cloud v2 observations API.
+    return Langfuse(base_url=host, public_key=public_key, secret_key=secret_key, timeout=3,
+                    additional_headers={"x-langfuse-ingestion-version": "4"})
 
 
 def _remote():

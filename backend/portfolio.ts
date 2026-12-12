@@ -67,6 +67,7 @@ export interface PortfolioReport {
     sources: string[]; protected: string[]; minimum_share_pct: number;
     award_year: number | null; memo_status: 'current' | 'upcoming' | 'expired' | 'none';
     cautions: string[];
+    revision_checks: {supplier_id: string; quote: string; change: string; warning: string}[];
     inquiry: null | {part_id: string; supplier_ids: string[]; currency: string;
       quantity: number; additional_quantities: number[]};
     rfq: {supplier_id: string; quantities: number[]; terms: string; delivery_term: string}[];

@@ -55,6 +55,7 @@ class Settings:
     customer_setup: str
     watch_interval_min: float
     portal_mirror: Path
+    supplier_catalog_url: str = ""
     langfuse_enabled: bool = True
     langfuse_host: str = "https://cloud.langfuse.com"
     langfuse_public_key: str = ""
@@ -100,7 +101,7 @@ def _configured() -> Settings:
         replay_dir=Path(get("REPLAY_DIR", str(BACKEND_ROOT / "data" / "replay"))),
         anthropic_model=get("ANTHROPIC_MODEL", "claude-opus-5-5"),
         langfuse_enabled=_flag(env.get("LANGFUSE_ENABLED"), default=True),
-        langfuse_host=get("LANGFUSE_HOST", "https://cloud.langfuse.com"),
+        langfuse_host=get("LANGFUSE_BASE_URL", get("LANGFUSE_HOST", "https://cloud.langfuse.com")).rstrip("/"),
         langfuse_public_key=get("LANGFUSE_PUBLIC_KEY"),
         langfuse_secret_key=get("LANGFUSE_SECRET_KEY"),
         llm_provider=get("LLM_PROVIDER", "openai").strip().lower(),
@@ -118,6 +119,7 @@ def _configured() -> Settings:
         watch_interval_min=float(get("WATCH_INTERVAL_MIN", "0") or 0),
         risk_refresh_interval_min=float(get("RISK_REFRESH_INTERVAL_MIN", "0")),
         portal_mirror=Path(get("PORTAL_MIRROR", str(BACKEND_ROOT / "data" / "portal"))),
+        supplier_catalog_url=get("SUPPLIER_CATALOG_URL"),
         mail_address=get("MAIL_ADDRESS"),
         mail_password=get("MAIL_PASSWORD"),
         smtp_host=get("SMTP_HOST"),

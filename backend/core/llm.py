@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import base64
+from contextvars import ContextVar
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Callable, Optional, Sequence, TypeVar
@@ -26,6 +27,9 @@ M = TypeVar("M", bound=BaseModel)
 
 _MOCKS: dict[str, Callable[..., Any]] = {}
 _clients: dict[str, Any] = {}
+
+# Let the portal verifier run real downloads with local analysis, without changing server settings.
+local_analysis = ContextVar("local_analysis", default=False)
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 _MEDIA = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif",
@@ -43,7 +47,7 @@ def register_mock(task: str, fn: Callable[..., Any]) -> None:
 
 
 def is_mock() -> bool:
-    return get_settings().mock_mode
+    return get_settings().mock_mode or local_analysis.get()
 
 
 def provider() -> str:
@@ -159,12 +163,12 @@ def _anthropic(prompt, system, schema, files, max_tokens, effort):
 
 def _generate(prompt, *, agent, task, system, schema, effort, max_tokens, files=()):
     s = get_settings()
-    route = "mock" if s.mock_mode else provider()
+    route = "mock" if is_mock() else provider()
     model = {"openai": s.openai_model, "anthropic": s.anthropic_model, "mock": "mock"}[route]
     start = perf_counter()
     result, metadata, failed = None, {}, False
     try:
-        if s.mock_mode:
+        if route == "mock":
             fn = _MOCKS.get(task)
             metadata = dict(mocked=True, has_mock=fn is not None)
             if fn:
@@ -180,7 +184,7 @@ def _generate(prompt, *, agent, task, system, schema, effort, max_tokens, files=
             result, metadata = _anthropic(prompt, system, schema, files, max_tokens, effort)
     except Exception as exc:
         failed = True
-        if s.mock_mode:
+        if route == "mock":
             raise
         # Provider errors can contain fragments of the request. Keep them out of telemetry.
         trace.log(agent, "error", f"llm {task}: {type(exc).__name__}",
@@ -192,7 +196,7 @@ def _generate(prompt, *, agent, task, system, schema, effort, max_tokens, files=
                  if metadata.get(k + "_tokens") is not None}
         observability.log_generation(agent, task, metadata.get("model", model), prompt, result,
                                      latency_ms, usage or None, error=failed)
-    trace.log(agent, "llm_call", f"[mock] {task}" if s.mock_mode else task,
+    trace.log(agent, "llm_call", f"[mock] {task}" if route == "mock" else task,
               data={"task": task, "provider": route, "model": model, "files": [Path(f).name for f in files],
                     "latency_ms": round(latency_ms, 2), **metadata})
     return result

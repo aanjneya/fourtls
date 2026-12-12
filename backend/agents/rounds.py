@@ -13,6 +13,7 @@ from ..core.config import get_settings
 from ..core.store import latest_by
 from .chaser_autonomy import Identifier, OutreachError
 from .negotiation import allocation
+from . import revisions
 
 Price = Annotated[float, Field(ge=1e-8, le=1e9, strict=True)]
 Units = Annotated[int, Field(gt=0, le=10**10, strict=True)]
@@ -97,6 +98,13 @@ def create(db, req):
                 and (a := allocation(d)) and req.part_id in a["volumes"]), key=lambda a: a["year"], default=None)
     if memo:
         require(memo["year"] >= bids.today().year, "Refresh the expired allocation memo", 422)
+        revision = revisions.required(revisions.revisions(db)[req.part_id], max(bids.today(), date(memo["year"], 1, 1)))
+        if revision:
+            require(not revisions.REV.search(req.specification) or
+                    revisions.matches(req.specification, revision.rev_new),
+                    f"{revision.change_id} requires rev. {revision.rev_new} for this award", 422)
+            if not revisions.REV.search(req.specification):
+                req = req.model_copy(update={"specification": f"{req.specification} rev. {revision.rev_new}"})
         require(set(req.supplier_ids) == suppliers and req.additional_quantities,
                 "The allocation memo requires both sources at multiple volumes", 422)
         total = memo["volumes"][req.part_id]
@@ -210,12 +218,14 @@ def view(db, case):
         profile = db.get(m.SupplierProfile, sid)
         metrics = profile.metrics if profile else {}
         material = metrics.get("materials", {}).get(case.part_id, {})
-        candidates = []
+        candidates, flags = [], []
         if event.get("inbox_id") and case.status == "open":
             msg = db.get(m.InboxMessage, event["inbox_id"])
             if msg:
                 candidates = [r for r in bids.tier_lines(case, msg) if not any(
                     o["inbox_id"] == msg.id and o["quantity"] == r["quantity"] for o in offers)]
+                if not candidates and event["action"] == "received":
+                    flags = bids.review_flags(msg.body)
         if not candidates and next_step in {"Verify reply", "Verify remaining tiers"}:
             next_step = "Review unstructured reply and request clarification"
         history = material if material.get("outcome_count") else metrics
@@ -223,7 +233,8 @@ def view(db, case):
         if history.get("outcome_count") and not material.get("outcome_count"):
             checks = checks[1:]
         playbook = list(dict.fromkeys(history.get("playbook", []) + checks))
-        actions.append(dict(supplier_id=sid, candidates=candidates, next=next_step if case.status == "open" else "Archived",
+        actions.append(dict(supplier_id=sid, candidates=candidates, review_flags=flags,
+                            next=next_step if case.status == "open" else "Archived",
                             outbox_id=row.id if row else None, inbox_id=event.get("inbox_id"),
                             status=row.status if row else None,
                             playbook=playbook or
@@ -307,6 +318,7 @@ def advice(db, case, sid):
             max_unit_price=terms.get("max_unit_price"), lead_days=own["lead_days"] if own else None,
             offer_unit_price=own["unit_price"] if own else None))
     reasons = [window[0]["action"]] if window else []
+    reasons.extend(flag["action"] for flag in action["review_flags"])
     target = None
     urgent = window and (window[0]["negotiation_days"] == 0 or window[0]["possible_rounds"] == 0)
     if urgent:

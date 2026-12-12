@@ -104,6 +104,7 @@ def verify(case_id: str, req: rounds.VerifyOffer):
         raise
     observability.record_score(None, "quote_grounding", 1, "Buyer checked written tier")
     trace.log("negotiation_prep", "offer_verified", case.part_id, data={"case_id": case_id, "inbox_id": req.inbox_id})
+    system.emit(events.OFFER_VERIFIED, {"case_id": case_id, "inbox_id": req.inbox_id}, source="negotiation_prep")
     return ok(result)
 
 

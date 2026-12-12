@@ -5,6 +5,8 @@ Plan: `.brain/PLAN.md` · agent tasks: `.brain/tasks/` · API types: `API_CONTRA
 
 ## Run the negotiation walkthrough
 
+[Live portal, email, model and strategy checks](LIVE.md)
+
 From the repository root, run `backend/.venv/bin/python -m backend.examples.negotiation_demo --step` to replay the actual held-out price notice, inspect buyer timing, compare 2027 impeller offers and queue a private draft. Omit `--step` for unattended playback. This uses a fresh temporary database with external delivery disabled.
 
 [Negotiation workflow](NEGOTIATION.md) · [Impeller inputs and economics](examples/impeller.md) · [Offline exercise](examples/negotiation_demo.py)
@@ -26,7 +28,7 @@ Then:
 - `backend/.venv/bin/python -m backend.core.replay --list`: the real drops found in git history
 - `backend/.venv/bin/python -m backend.core.replay`: resume historical drops in a separate persistent SQLite database (defaults to a sibling named `truth.replay.db` for `truth.db`)
 - `POST /api/replay/step`: resume the next Git drop on a dedicated replay backend. For example, start `MOCK_MODE=true CHASER_SEND=false REPLAY_DB_PATH=backend/data/demo/replay.db backend/.venv/bin/uvicorn backend.app.main:app --port 8000`. For a new rehearsal use a new replay path. Live instances refuse replay and reset requests.
-- `POST /api/watch/check`: live portal check now (needs `MOCK_MODE=false` + `SOONY_API_TOKEN`; timer via `WATCH_INTERVAL_MIN`)
+- `POST /api/watch/check` checks the portal with `MOCK_MODE=false` and `PORTAL_API_TOKEN`. Use `WATCH_INTERVAL_MIN` for periodic checks.
 - `POST /api/risk/refresh` checks current external signals against existing customer records. Set `RISK_REFRESH_INTERVAL_MIN` on a live instance for periodic checks independent of portal drops. The public HTTP cache lasts five minutes. Replay reads historical fixtures. An unavailable feed makes the check partial. When prior readings exist, other feeds can still change the grade. A total outage preserves the previous assessment. An open PO and an external warning can trigger an applicability review.
 
 `MOCK_MODE=true` (default, from `.env`) = fully offline: no Claude calls, no emails, no portal calls.

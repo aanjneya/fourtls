@@ -24,6 +24,12 @@ def baseline():
     return scenario()
 
 
+@router.post("/roadmap")
+def roadmap(inputs: PortfolioInputs | None = None):
+    from ..agents.roadmap import build_roadmap
+    return ok(build_roadmap(scenario(inputs)["data"]))
+
+
 @router.post("/optimize")
 def scenario(inputs: PortfolioInputs | None = None):
     with session() as db:

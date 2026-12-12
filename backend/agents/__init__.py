@@ -21,6 +21,9 @@ FEATURES = {
     "negotiation_prep": "negotiation",
     "chaser_autonomy": "chaser_api",
     "rounds": "rounds",
+    "discovery": "discovery",
+    "savings": "savings",
+    "opportunities": "opportunities",
 }
 
 

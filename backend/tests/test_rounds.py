@@ -209,3 +209,19 @@ def test_repeated_case_learns_from_verified_counter_without_extra_feedback(clien
     outcome, = store.all_rows(m.NegotiationOutcome)
     assert outcome.supplier_id == S2 and outcome.worked and outcome.strategy == target["strategy"]
     assert "1/1" in _post(client, _open(client) + "/advice", supplier_id=S2)["playbook"][0]
+
+
+def test_unpriced_reply_creates_review_steps_without_acceptance(client):
+    url = _open(client)
+    draft = _send(client, url, S1)
+    body = ("Please send the revision D drawing. A new tool insert will take four weeks. "
+            "We need to confirm annual capacity. We quote FOB only.")
+    _reply(client, draft, 0, custom=body)
+    case = client.get(url).json()["data"]
+    assert not case["offers"] and not case["recommendation"]
+    flags = case["actions"][0]["review_flags"]
+    assert [f["check"] for f in flags] == ["drawing", "tooling", "capacity", "delivery_basis"]
+    assert all(f["excerpt"] in body for f in flags)
+    advice = _post(client, url + "/advice", supplier_id=S1)
+    assert not advice["counter"] and flags[0]["action"] in advice["rationale"]
+    assert not bids.review_flags("Thanks.\n> Please send the revision D drawing.")

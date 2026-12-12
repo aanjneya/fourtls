@@ -663,6 +663,10 @@ export const API_ROUTES = {
   MATERIAL_PEERS: '/api/profiles/materials/:part_id', // GET MaterialComparison
   HEADROOM: '/api/negotiation/headroom', // GET baseline or POST assumptions
   PORTFOLIO: '/api/sourcing/optimize', // GET baseline or POST assumptions
+  ROADMAP: '/api/sourcing/roadmap', // POST PortfolioInputs -> SourcingRoadmap
+  OPPORTUNITIES: '/api/sourcing/opportunities', // GET -> OpportunityReport
+  DISCOVERY: '/api/sourcing/discover', // POST DiscoveryQuery -> DiscoveryReport
+  SAVINGS: '/api/sourcing/savings', // GET -> SavingsReport[], POST SavingsInput -> SavingsReport
   BRIEF_DRAFT: '/api/negotiation/brief/:supplier_id/draft', // POST -> OutboxMessage
   ROUNDS: '/api/negotiation/cases', // GET list or POST OpenRound
   ROUND: '/api/negotiation/cases/:id', // GET -> SourcingRound
@@ -880,6 +884,22 @@ export interface ReviewDraft { action: 'approve' | 'edit' | 'reject'; buyer: str
 export * from './backend/learning'
 export * from './backend/headroom'
 export * from './backend/portfolio'
+export * from './backend/roadmap'
+export * from './backend/discovery'
+export * from './backend/savings'
+export interface OpportunityReport {
+  state: 'pending' | 'current' | 'stale'
+  checked_at: string | null
+  trigger: string | null
+  last_change: null | {
+    at: string; run_id: string; opened: string[]; revised: string[]; withdrawn: string[]
+  }
+  opportunities: {
+    id: string; part_id: string; reason: string; action: string; evidence: string[]
+    allocation?: Record<string, number>; lead_days_saved?: number | null
+    annual_gross?: {currency: string; amount: number} | null; blockers: string[]
+  }[]
+}
 export interface OpenRound {
   part_id: string; specification: string; quantity: number; currency: string;
   deadline: string; buyer: string; supplier_ids: string[]; additional_quantities?: number[];
@@ -903,6 +923,7 @@ export interface SourcingRound extends OpenRound {
   timeline: {at: string; action: string; [key: string]: unknown}[];
   offers: (VerifyOffer & {supplier_id: string; blockers: string[]; annual_cost: number})[];
   actions: {supplier_id: string; next: string; outbox_id: number | null; inbox_id: number | null;
+    review_flags: {check: string; excerpt: string; action: string}[];
     status: string | null; playbook: string[]; candidates: Omit<VerifyOffer, 'confirmed_landed' | 'buyer'>[]}[];
   recommendation: {inbox_id: number; reason: string} | null;
   decision: CloseRound | null;

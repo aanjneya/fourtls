@@ -58,6 +58,7 @@ def run(client, pause):
     print("These comparisons stay with the buyer. Neither supplier sees the other's record.")
 
     step("3   Price the next year's options separately")
+    print("Historical snapshot. The later quotation covers drawing B only. Requote C before relying on any gains.")
     scenario = json.loads(Path(__file__).with_name("impeller.json").read_text())
     plan = request("POST", "sourcing/optimize", scenario)
     option = next(o for o in plan["options"] if o["part_id"] == part)

@@ -14,6 +14,7 @@ from sqlmodel import select
 from ..core import bids as verified, models as m, policy
 from ..core.store import latest_by
 from .negotiation import allocation
+from . import revisions
 from .risk_scoring import score_to_grade
 from .sourcing_paths import SCENARIOS, _risk
 
@@ -186,6 +187,12 @@ def _ceiling(before, after):
                       "Gross at matching delivery terms, before logistics, quality costs and transition.")
 
 
+def landed_revision(bids, base, sid, required):
+    rows = [terms[sid] for terms in (bids, base) if sid in terms]
+    return all(r and ("case_id" not in r or revisions.matches(r["specification"], required.rev_new))
+               for r in rows)
+
+
 def _change(part, current, target, ctx, plan, args):
     source_ids = list(current)
     volume = sum(current.values())
@@ -221,6 +228,16 @@ def _change(part, current, target, ctx, plan, args):
     base = {s: plan.current_landed[s].model_dump() if s in plan.current_landed else offer(s, current[s])
             for s in before}
     quoted = [row for row in [*bids.values(), *base.values()] if row and "case_id" in row]
+    revision_gap = False
+    required = ctx["revision"]
+    if required and any(not revisions.matches(q["specification"], required.rev_new) for q in quoted):
+        revision_gap = True
+        blockers.append(f"{required.change_id} requires written confirmation of rev. {required.rev_new}.")
+    for sid, quote, source, warning in ctx["quote_checks"]:
+        evidence.extend([quote, source])
+        if (sid in after or sid in before) and not (required and landed_revision(bids, base, sid, required)):
+            revision_gap = True
+            blockers.append(warning)
     if len({q["specification"] for q in quoted}) > 1:
         blockers.append("Compare only bids for the same specification and revision.")
     for sid, bid in bids.items():
@@ -345,6 +362,11 @@ def _change(part, current, target, ctx, plan, args):
                           f"Gross parity is {t['currency']} {t['break_even_unit_price']:g} per unit "
                           "before delivery and transition costs.")
     basis = "landed" if landed else "indicative" if plan.indicative_tiers else "reference"
+    if revision_gap:
+        # Neither the historic price nor the lead time is transferable to the new drawing.
+        native = annual = annual_before = annual_after = net = payback = ceiling = saved = None
+        negotiation_target = None
+        directions = ["Obtain written prices, capacity, tooling and lead time for the released drawing."]
     return dict(part_id=part, allocation=target, units_moved=moved, receiving_supplier=gaining,
                 current_terms=prior, target_terms=proposed, negotiation_target=negotiation_target,
                 basis=basis, lead_days_saved=saved,
@@ -535,6 +557,8 @@ def optimize(db, args: PortfolioInputs):
     profiles = {p.supplier_id: p for p in db.exec(select(m.SupplierProfile))}
     grades = {(r.entity_type, r.entity_id): r.grade for r in latest(m.RiskScore, "entity_type", "entity_id")}
     documents = latest(m.Document, "path")
+    changes = revisions.revisions(db)
+    warnings = revisions.quote_checks(db, documents, links, changes)
     memos = [a for d in documents if d.kind != "reply" and not d.supplier_id and (a := allocation(d))]
     plan = {p.product_id: p for p in latest(m.Product, "product_id")}
     sources, demand = defaultdict(list), defaultdict(float)
@@ -567,12 +591,22 @@ def optimize(db, args: PortfolioInputs):
         award_year = memo["year"] if memo else None
         memo_status = ("none" if not award_year else "upcoming" if award_year > today.year else
                        "current" if award_year == today.year else "expired")
+        horizon = max(today, date(award_year, 1, 1)) if award_year else today
+        revision = revisions.required(changes[part], horizon)
+        if revision:
+            paths.append(revision.source)
         ctx = dict(links=mapping, bids=bids[part], vendors=vendors, today=today, award_year=award_year,
+                   revision=revision, quote_checks=warnings[part],
                    memo_status=memo_status, cautions=cautions[part], memo=bool(memo),
                    floor=(volume * floor + 99) // 100 if volume else 0,
                    sources=list(dict.fromkeys(filter(None, paths))),
                    risks={s: _risk(s, profiles, grades) for s in mapping})
         option = _options(part, ctx, inputs, args, volume, floor)
+        option["revision_checks"] = []
+        for sid, quote, source, warning in warnings[part]:
+            option["revision_checks"].append(dict(supplier_id=sid, quote=quote, change=source, warning=warning))
+            option["cautions"].append(warning)
+            option["sources"] = list(dict.fromkeys([*option["sources"], quote, source]))
         option["protected"] = sorted(mapping) if not option["current"] else []
         if set(option["protected"]) & args.shared_capacity_units.keys():
             raise ValueError(f"Reconcile unknown volumes for {part} before relying on shared capacity.")
