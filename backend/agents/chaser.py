@@ -474,7 +474,14 @@ class Chaser(Agent):
             if s.exec(select(OutboxMessage.id).where(OutboxMessage.message_id == m.message_id)).first():
                 return None
             rows = s.exec(select(OutboxMessage).where(OutboxMessage.message_id.in_(parents))).all()
-            return rows[0] if len(rows) == 1 else None
+            if len(rows) != 1:
+                return None
+            from ..core.models import OutboxReview
+            row = rows[0]
+            if s.get(OutboxReview, row.id) and (
+                    not row.sent_at or row.to_email.casefold() != m.from_email.strip().casefold()):
+                return None
+            return row
 
     def _deliver_reply(self, outbox_id: int, supplier_id: str, body: str, *, subject: str = "",
                        from_email: str = "", note: str = "", transport_message_id=None) -> None:

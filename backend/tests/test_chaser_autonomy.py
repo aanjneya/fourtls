@@ -39,10 +39,11 @@ def live(monkeypatch):
 
 
 def _benchmark(faster):
-    store.add_all([SupplierProfile(supplier_id="S", avg_slip_days=1 if faster else 3,
-                                   benchmark="faster" if faster else "slower",
-                                   metrics={"benchmark_metric": "avg_slip_days", "benchmark_n": 5,
-                                            "benchmark_sample_size": 30, "benchmark_median": 2})])
+    window = {"start": "2026-01-01", "end": "2026-04-04", "observations": 30}
+    store.add_all([SupplierProfile(supplier_id=sid, metrics={"materials": {"M": {
+        "on_time_pct": value, "delivery_window": window}}})
+        for sid, value in [("S", 98 if faster else 60), ("Peer1", 80), ("Peer2", 85)]])
+
 
 
 @pytest.mark.parametrize("category", ["routine_status", "quote_request", "positive_benchmark"])
@@ -54,7 +55,8 @@ def test_auto_only_for_whitelisted_templates_with_thread_and_gap_checks(category
     assert row["status"] == "sent" and row["sent_at"] and row["sent_copy_pending"] is False
     assert "PO P" in row["body"]
     if category == "positive_benchmark":
-        assert "5 other suppliers" in row["body"] and "first reply" not in row["body"]
+        assert "above the peer median" in row["body"]
+        assert not any(token in row["body"] for token in ("Peer1", "Peer2", "80%", "85%", "98%"))
     assert live.post(OUTREACH, json=request).status_code == 409
     with store.session() as db:
         msg = db.get(OutboxMessage, row["id"])
@@ -69,7 +71,7 @@ def test_auto_only_for_whitelisted_templates_with_thread_and_gap_checks(category
 def test_sensitive_templates_require_attributable_review(category, live, transport):
     if category == "slower_benchmark":
         _benchmark(False)
-    row = live.post(OUTREACH, json={"supplier_id": "S", "category": category}).json()["data"]
+    row = live.post(OUTREACH, json={"supplier_id": "S", "category": category, "part_id": "M"}).json()["data"]
     assert row["status"] == "draft"
     url = REVIEW.format(row["id"])
     assert live.post(url, json={"action": "approve", "buyer": " "}).status_code == 422

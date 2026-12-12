@@ -1,7 +1,6 @@
 """One-recipient outreach. Only closed, policy-authorized templates can bypass review."""
 from __future__ import annotations
 
-import math
 import re
 from datetime import timedelta
 from typing import Annotated, Literal
@@ -9,10 +8,10 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlmodel import select
 
-from ..core import mail, observability, policy, trace
+from ..core import bids, mail, observability, policy, trace
 from ..core.config import get_settings
 from ..core.models import (
-    DecisionCard, OutboxMessage, OutboxReview, PurchaseOrder, SupplierPartMap, SupplierProfile, utcnow,
+    DecisionCard, OutboxMessage, OutboxReview, PurchaseOrder, SupplierPartMap, utcnow,
 )
 from ..core.store import session
 from .chaser import Chaser, OPEN_STATUSES, _aware
@@ -78,24 +77,14 @@ def _references(db, req):
 
 
 def _benchmark(db, req):
-    profile = db.get(SupplierProfile, req.supplier_id)
     positive = req.category == "positive_benchmark"
-    if not profile or profile.benchmark != ("faster" if positive else "slower"):
-        raise OutreachError("No matching supplier comparison")
-    data = profile.metrics
-    metric = data.get("benchmark_metric")
-    labels = {"reply_hours": "median first reply time in hours",
-              "avg_slip_days": "average days late to full receipt against written confirmations"}
-    n, own, reference = (data.get(key) for key in ("benchmark_n", "benchmark_sample_size", "benchmark_median"))
-    observed = getattr(profile, metric) if metric in labels else None
-    if (not isinstance(n, int) or n < 2 or not isinstance(own, int) or own < 3
-            or not all(isinstance(v, (int, float)) and math.isfinite(v) and v >= 0 for v in (observed, reference))
-            or not (observed < reference * .9 if positive else observed > reference * 1.1)):
-        raise OutreachError("Insufficient or inconsistent observations for this comparison")
-    note = (f"In our records your {labels[metric]} was {observed:g} across {own} observations. "
-            f"The median for {n} other suppliers in our records was {reference:g}. ")
-    return note + ("Thank you for the timely support." if positive else
-                   "Could we review the reasons for the difference and agree on a next step?")
+    from ..core.benchmarks import material_hint
+
+    if req.part_id:
+        note = material_hint(db, req.supplier_id, req.part_id, positive)
+        if note:
+            return note
+    raise OutreachError("No supported same-material comparison. Request a factual status update instead.")
 
 
 _TEMPLATES = {
@@ -122,6 +111,19 @@ class ChaserAutonomyService:
             raise OutreachError("A single supplier contact is required", 422)
         return email
 
+    def reserve_draft(self, db, sid, category, subject, body, **metadata):
+        """Use only inside a BEGIN IMMEDIATE transaction. Free text always requires review."""
+        _check_thread(db, sid)
+        row = OutboxMessage(supplier_id=sid, to_email=self._address(sid), body=body, body_en=body,
+                            language="en", subject=subject, message_id=mail.new_message_id(),
+                            run_id=trace.current_run_id(), status="draft")
+        db.add(row)
+        db.flush()
+        db.add(OutboxReview(outbox_id=row.id, category=category, history=[
+            {"action": "draft", "at": utcnow().isoformat(), "mock": get_settings().mock_mode,
+             "body": body, **metadata}]))
+        return row
+
     def outreach(self, req: OutreachRequest):
         with session() as db:
             # Reserve the thread before SMTP. Concurrent requests must see the reservation.
@@ -143,7 +145,8 @@ class ChaserAutonomyService:
             db.flush()
             db.add(OutboxReview(outbox_id=row.id, category=req.category,
                                 history=[{"action": "auto_send" if auto else "draft", "at": utcnow().isoformat(),
-                                          "po_number": req.po_number, "part_id": req.part_id}]))
+                                          "po_number": req.po_number, "part_id": req.part_id,
+                                          "body": body, "mock": get_settings().mock_mode}]))
             db.commit()
         return self._finish(row, req.category)
 
@@ -153,13 +156,28 @@ class ChaserAutonomyService:
             row = db.get(OutboxMessage, outbox_id)
             if not row:
                 raise OutreachError("Unknown draft", 404)
-            if row.status != "draft" or row.sent_at:
+            if (row.status != "draft" and not (row.status == "approved" and req.action == "reject")) or row.sent_at:
                 raise OutreachError("Only unsent drafts can be reviewed")
             review = db.get(OutboxReview, row.id)
             if not review:
                 # A legacy free-form draft can never be sent as an automatic template.
                 review = OutboxReview(outbox_id=row.id, category="legacy")
                 db.add(review)
+            info = review.history[0] if review.history else {}
+            case = bids.case_for_outbox(db, row.id)
+            if info.get("case_id") and (not case or case.status != "open"):
+                raise OutreachError("This inquiry is closed")
+            if req.action == "approve":
+                if case and not case.mock and not _transport_enabled():
+                    raise OutreachError("Configure live mail before approval. Draft retained.")
+                if info.get("mock") is True and not get_settings().mock_mode:
+                    raise OutreachError("Recreate the offline draft in live mode")
+                if case and (case.mock != get_settings().mock_mode or
+                             case.terms["deadline"] < bids.today().isoformat()):
+                    raise OutreachError("Check inquiry mode and response deadline")
+                if review.category in ("positive_benchmark", "slower_benchmark"):
+                    _benchmark(db, OutreachRequest(supplier_id=row.supplier_id, category=review.category,
+                                                   part_id=info.get("part_id")))
             original = row.body
             if req.action == "edit":
                 row.body = req.body
@@ -177,6 +195,8 @@ class ChaserAutonomyService:
                         raise OutreachError("The associated purchasing decision still needs approval")
                 row.status = "sending" if _transport_enabled() else "approved"
                 row.message_id = row.message_id or mail.new_message_id()
+            if case:
+                bids.append(case, req.action, buyer=req.buyer, outbox_id=row.id, supplier_id=row.supplier_id)
             review.buyer = req.buyer
             review.history = [*review.history, {"action": req.action, "buyer": req.buyer,
                               "at": utcnow().isoformat(), "run_id": trace.current_run_id(), "body": row.body}]

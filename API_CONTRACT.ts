@@ -659,6 +659,7 @@ export const API_ROUTES = {
   SOURCING_PATHS: '/api/sourcing/paths', // GET -> TransitionPath[]
   PART_PATHS: '/api/sourcing/paths/:part_id',
   NEGOTIATION_BRIEF: '/api/negotiation/brief/:supplier_id', // GET -> NegotiationBrief
+  MATERIAL_ACTIVITY: '/api/profiles/materials/:part_id/activity', // GET
   MATERIAL_PEERS: '/api/profiles/materials/:part_id', // GET MaterialComparison
   HEADROOM: '/api/negotiation/headroom', // GET baseline or POST assumptions
   PORTFOLIO: '/api/sourcing/optimize', // GET baseline or POST assumptions
@@ -667,6 +668,7 @@ export const API_ROUTES = {
   ROUND: '/api/negotiation/cases/:id', // GET -> SourcingRound
   INVITE: '/api/negotiation/cases/:id/invite', // POST InviteSupplier
   OFFER: '/api/negotiation/cases/:id/offers', // POST VerifyOffer
+  ADVICE: '/api/negotiation/cases/:id/advice', // POST InviteSupplier -> NegotiationAdvice
   COUNTER: '/api/negotiation/cases/:id/counter', // POST CounterOffer
   CLOSE: '/api/negotiation/cases/:id/close', // POST CloseRound
   OUTREACH: '/api/chaser/outreach', // POST OutreachRequest -> OutboxMessage
@@ -828,7 +830,7 @@ export interface ProcurementContact {
 }
 export interface ProcurementCustomer {
   customer: string; workflows: Record<string, unknown>; preferences: Record<string, string>;
-  guardrails: Record<string, unknown>;
+  guardrails: Record<string, unknown>; headroom?: import('./backend/headroom').BuyerHeadroom[];
 }
 export interface PeerCohort {
   category: string | null; suppliers: number; sample_sizes: Record<string, number>;
@@ -859,6 +861,7 @@ export interface TransitionPath {
 }
 export interface NegotiationBrief {
   supplier_id: string; profile: ProcurementProfile | null; contact: ProcurementContact | null;
+  headroom?: import('./backend/headroom').BuyerHeadroom | null;
   supplier: string; part_id: string; strategy: string; audit_count: number;
   agreement: ContractTerm | null; agreement_as_of: string | null;
   notice: Record<string, unknown> | null; requires_approval: true;
@@ -879,7 +882,7 @@ export * from './backend/headroom'
 export * from './backend/portfolio'
 export interface OpenRound {
   part_id: string; specification: string; quantity: number; currency: string;
-  deadline: string; buyer: string; supplier_ids: string[];
+  deadline: string; buyer: string; supplier_ids: string[]; additional_quantities?: number[];
   max_unit_price?: number; max_lead_days?: number;
 }
 export interface InviteSupplier { supplier_id: string }
@@ -889,7 +892,7 @@ export interface CounterOffer extends InviteSupplier {
 export interface VerifyOffer {
   inbox_id: number; buyer: string; unit_price: number; lead_days: number; capacity: number;
   currency: string; valid_until: string; specification: string; quantity: number;
-  confirmed_landed: true;
+  confirmed_landed: true; evidence: string;
 }
 export interface CloseRound {
   buyer: string; reason: string; preferred_inbox_id?: number;
@@ -899,7 +902,15 @@ export interface SourcingRound extends OpenRound {
   id: string; mock: boolean; status: 'open' | 'closed'; created_at: string;
   timeline: {at: string; action: string; [key: string]: unknown}[];
   offers: (VerifyOffer & {supplier_id: string; blockers: string[]; annual_cost: number})[];
-  actions: {supplier_id: string; next: string; outbox_id?: number; inbox_id?: number}[];
+  actions: {supplier_id: string; next: string; outbox_id: number | null; inbox_id: number | null;
+    status: string | null; playbook: string[]; candidates: Omit<VerifyOffer, 'confirmed_landed' | 'buyer'>[]}[];
   recommendation: {inbox_id: number; reason: string} | null;
   decision: CloseRound | null;
+}
+
+export interface NegotiationAdvice {
+  supplier_id: string; headroom: import('./backend/headroom').BuyerHeadroom | null;
+  next: string; playbook: string[]; rationale: string[];
+  source: 'model_selection' | 'evidence_rules'; tactic: string;
+  counter: CounterOffer | null;
 }

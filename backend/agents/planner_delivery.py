@@ -64,8 +64,13 @@ class PlanningReplyIngest(IngestNormalizer):
     """Use the same Ingest subscription for API and Chaser-originated supplier replies."""
 
     def on_reply(self, event):
+        from ..core.bids import ingest_negotiation_reply
+
         with session() as s:
+            s.connection().exec_driver_sql("BEGIN IMMEDIATE")
             msg = s.get(InboxMessage, event.payload["inbox_id"])
+            if msg and not msg.processed and ingest_negotiation_reply(s, msg):
+                return
         if not msg or msg.processed:
             return
         pending = msg.result or {}

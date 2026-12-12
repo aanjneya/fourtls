@@ -20,6 +20,7 @@ FEATURES = {
     "sourcing_paths": "sourcing",
     "negotiation_prep": "negotiation",
     "chaser_autonomy": "chaser_api",
+    "rounds": "rounds",
 }
 
 
