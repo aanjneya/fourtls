@@ -22,7 +22,7 @@ function EvidenceLinks({ atlas, records = [] }) {
   </div>
 }
 
-export function ProductReview({ atlas, choice, refresh, refreshError }) {
+export function ProductReview({ atlas, choice, refresh, refreshError, importScoped }) {
   const { part, mid } = choice
   const [finding, setFinding] = useState(null)
   const findings = findingsFor(choice)
@@ -37,7 +37,7 @@ export function ProductReview({ atlas, choice, refresh, refreshError }) {
     <div className="eyebrow">Findings · {findings.length}</div>
     <div className="productPanelScroll">
       <FindingCards findings={findings} onSelect={setFinding} />
-      {!findings.length && <p>No supplier follow-ups are needed for this component.</p>}
+      {!findings.length && <p>{importScoped ? 'No new supplier follow-ups from the import for this component.' : 'No supplier follow-ups are needed for this component.'}</p>}
     </div>
     {finding && <Modal close={() => setFinding(null)} wide>
       <div className="eyebrow">{mid} · {finding.reference}</div>

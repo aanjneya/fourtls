@@ -9,7 +9,7 @@ import scoutAvatar from './agents/sourcing-scout.png'
 import plannerAvatar from './agents/planner.png'
 import negotiationAvatar from './agents/negotiation-prep.png'
 
-const avatars = {
+export const avatars = {
   Chaser: chaserAvatar,
   Detective: detectiveAvatar,
   'Data Detective': detectiveAvatar,

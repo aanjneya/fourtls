@@ -83,7 +83,8 @@ def scan():
         if previous and m.utcnow() - previous.ts.replace(tzinfo=timezone.utc) < timedelta(hours=24):
             continue
         try:
-            report = _search(part_id)
+            with trace.working(AGENT, "search.backup_suppliers"):
+                report = _search(part_id)
         except LookupError:
             continue  # The part can be withdrawn after the opportunity was recorded.
         trace.new_run_id()

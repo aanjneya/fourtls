@@ -25,7 +25,8 @@ from ..core import events, observability, policy, trace
 from ..core.replay import ReplayUnavailable
 from ..core.config import get_settings, offline_request
 from ..core.models import (
-    AgentLog, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage, OutboxReview, RiskScore,
+    AgentLog, BomLine, Conflict, DecisionCard, DropRecord, FieldChange, Forecast, InboxMessage, Issue, OutboxMessage,
+    OutboxReview, Product, RiskScore, SourceVersion,
     utcnow,
 )
 from ..core.store import query, session
@@ -415,9 +416,44 @@ def reject(decision_id: int, req: DecideRequest | None = None) -> dict:
     return ok({"decision": card.model_dump(mode="json"), **result})
 
 
+@app.get("/api/agents/active")
+def active_agents() -> dict:
+    return ok(trace.active_work())
+
+
 @app.get("/api/trace")
 def get_trace(limit: Optional[int] = None, agent: Optional[str] = None, run_id: Optional[str] = None,
-              trace_id: Optional[int] = None) -> dict:
+              trace_id: Optional[int] = None, product_id: Optional[str] = None) -> dict:
+    if product_id:
+        parts = select(BomLine.child_id).where(BomLine.parent_id == product_id)
+        issues = select(Issue.id).where(or_(Issue.product_id == product_id,
+            (Issue.product_id == "") & Issue.part_id.in_(parts)))
+        requests = select(OutboxMessage.id).where(OutboxMessage.issue_id.in_(issues))
+        product_sources = select(Product.source).where(Product.product_id == product_id)
+        import_runs = select(SourceVersion.run_id).where(
+            SourceVersion.path.in_(product_sources), SourceVersion.path.startswith("imports/"),
+            SourceVersion.state.in_(("mapped", "indexed")), SourceVersion.run_id != "",
+        )
+        forecasts = func.json_each(AgentLog.data, "$.forecast_ids").table_valued("value")
+        forecast_ids = select(Forecast.id).where(Forecast.product_id == product_id)
+        forecast_activity = select(forecasts.c.value).where(forecasts.c.value.in_(forecast_ids)).exists()
+        stmt = select(AgentLog).where(or_(
+            AgentLog.run_id.in_(import_runs),
+            AgentLog.data["product_id"].as_string() == product_id,
+            AgentLog.data["part_id"].as_string().in_(parts),
+            AgentLog.data["issue_id"].as_integer().in_(issues),
+            AgentLog.data["outbox_id"].as_integer().in_(requests),
+            forecast_activity,
+        ))
+        if agent:
+            stmt = stmt.where(AgentLog.agent == agent)
+        if run_id:
+            stmt = stmt.where(AgentLog.run_id == run_id)
+        if trace_id is not None:
+            stmt = stmt.where(AgentLog.id == trace_id)
+        with session() as db:
+            rows = db.exec(stmt.order_by(AgentLog.id.desc()).limit(limit or 200))
+            return ok([entry.model_dump(mode="json") for entry in rows])
     if trace_id is not None:
         with session() as s:
             entry = s.get(AgentLog, trace_id)

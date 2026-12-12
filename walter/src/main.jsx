@@ -39,7 +39,7 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
-import { Network, Sign, Revisions } from './UI'
+import { Modal, Network, Sign, Revisions } from './UI'
 import acmeLogo from './branding/acme.png'
 import { Profiles } from './Profiles'
 import { Suppliers } from './Suppliers'
@@ -51,6 +51,8 @@ import { Sourcing } from './Sourcing'
 import { Operator } from './Operator'
 import { Routes } from './Routes'
 import { Assembly } from './Assembly'
+import { Agents } from './AgentActivity'
+import { ImportTour, TourSpotlight } from './ImportTour'
 import { Inbox } from './Inbox'
 import { Bargain } from './Bargain'
 import { Orders } from './Orders'
@@ -77,6 +79,7 @@ const menu = [
   ['desk', 'Shared desk', MessagesSquare, 'dates'],
   ['negotiation', 'Negotiation', Handshake, 'evidence'],
   ['paths', 'Supplier recommendations', ArrowLeftRight, 'paths'],
+  ['agents', 'Agents', Activity, 'agents'],
   ['lab', 'Award lab', ArrowLeftRight, 'lab'],
   ['evidence', 'Evidence', Layers3, 'sources'],
 ]
@@ -209,7 +212,7 @@ function startDemo(data) {
 }
 const noop = () => {}
 
-function WalterIntro({ data, selected, landing = false }) {
+function WalterIntro({ data, selected, landing = false, onOpenWorkspace }) {
   return (
     <div className="ending" data-tour={landing ? undefined : 'close'}>
       <div className="endingGlobe" aria-hidden="true" inert>
@@ -225,13 +228,13 @@ function WalterIntro({ data, selected, landing = false }) {
           <span>Subscription per plant</span>
           <span>Free for suppliers</span>
         </div>}
-        {landing && <a className="landingEnter" href="#assembly">Open workspace <ArrowRight size={18} /></a>}
+        {landing && <a className="landingEnter" href="#assembly" onClick={onOpenWorkspace}>Open workspace <ArrowRight size={18} /></a>}
       </div>
     </div>
   )
 }
 
-function Shell() {
+function Shell({ promptTour = false }) {
   const firstRoute = menu.find(([key]) => key === location.hash.slice(1).split('/')[0]) || menu[0]
   const [raw, update] = useState(initial),
     [err, setErr] = useState(''),
@@ -613,7 +616,71 @@ function Shell() {
     }, hasActiveOrders ? 2500 : 12000)
     return () => clearInterval(timer)
   }, [offline, demo, hasActiveOrders])
+  const [resetAvailable, setResetAvailable] = useState(false)
+  const [importDemo, setImportDemo] = useState(false)
+  const [tourStep, setTourStep] = useState('')
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false)
+  const [tourRun, setTourRun] = useState('')
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetError, setResetError] = useState('')
+  const [resetVersion, setResetVersion] = useState(0)
+  const onProductImport = (atlas) => {
+    setImportDemo(Boolean(atlas.ecp48_demo_reset))
+    setResetAvailable(Boolean(atlas.ecp48_demo_reset && atlas.products.some((product) => product.id === 'FG-ECP-48')))
+  }
+  useEffect(() => {
+    if (offline || demo) return
+    const request = new AbortController()
+    productApi('atlas', { signal: request.signal }).then(onProductImport).catch(() => {})
+    return () => request.abort()
+  }, [offline, demo])
+  const resetEcp48 = async () => {
+    setResetBusy(true)
+    setResetError('')
+    try {
+      onProductImport(await productApi('atlas/demo/reset-ecp48', { body: {} }))
+      setResetVersion((version) => version + 1)
+      setResetOpen(false)
+      setTourStep((step) => step === 'reset' ? 'import' : step)
+      go('assembly')
+      toast('ECP-48 demo reset. Import the four demo files to run it again.')
+    } catch (failure) {
+      setResetError(failure.message)
+    } finally {
+      setResetBusy(false)
+    }
+  }
+  useEffect(() => {
+    if (tourStep === 'agents' && page === 'agents') setTourStep('watch')
+    if (tourStep === 'watchReturn' && page === 'assembly') setTourStep('findings')
+  }, [tourStep, page])
+  const startImportTour = () => {
+    setWelcomeDismissed(true)
+    setTourRun('')
+    setTourStep(resetAvailable ? 'reset' : 'import')
+    go('assembly', 'overview')
+  }
+  const finishImportTour = () => { setTourStep(''); setTourRun('') }
+  const showTourWelcome = promptTour && importDemo && !demo && !welcomeDismissed && !tourStep
+  const spotlight = showTourWelcome ? 'welcome' : tourStep === 'reset' && resetOpen ? 'resetConfirm' : tourStep
   const context = {
+    onProductImport,
+    tourStep,
+    setTourStep,
+    onTourImportOpen: (open) => {
+      setTourStep((step) => {
+        if (open && step === 'import') return 'downloads'
+        if (!open && ['downloads', 'files', 'upload'].includes(step)) return 'import'
+        return step
+      })
+    },
+    onTourImportComplete: (result) => {
+      if (['downloads', 'files', 'upload'].includes(tourStep)) {
+        setTourRun(result.run_id || '')
+        setTourStep(result.run_id ? 'agents' : 'import')
+      }
+    },
     remember,
     focusTarget: tour[step]?.[2],
     data,
@@ -647,6 +714,7 @@ function Shell() {
     paths: Sourcing,
     ops: Operator,
     assembly: Assembly,
+    agents: Agents,
     orders: Orders,
     inbox: Inbox,
     home: demo ? Routes : Suppliers,
@@ -668,7 +736,7 @@ function Shell() {
           <div className="customerBrand"><img src={acmeLogo} alt="ACME" /></div>
           <nav className="menu" aria-label="Navigation">
             {menu
-              .filter(([key]) => ['assembly', 'home', 'orders', 'profiles', 'paths'].includes(key))
+              .filter(([key]) => ['assembly', 'home', 'orders', 'profiles', 'paths', 'agents'].includes(key))
               .map(([key, label, Icon]) => (
                 <button
                   key={key}
@@ -707,6 +775,12 @@ function Shell() {
                 </button>
               ))}
           </nav>
+          {!demo && importDemo && <div className="headEnd importTourNav">
+            {!tourStep && <button className="productImportButton" data-spotlight="welcome" onClick={startImportTour}>Guided tour</button>}
+            {resetAvailable && <button className="productImportButton navDemoReset" data-spotlight="reset" onClick={() => { setResetError(''); setResetOpen(true) }}>
+              <RotateCcw size={15} aria-hidden="true" /> Reset ECP-48 demo
+            </button>}
+          </div>}
           {demo && <div className="headEnd">
             <button className="play" onClick={stop}>
               <Square size={13} fill="currentColor" />
@@ -717,11 +791,12 @@ function Shell() {
       </header>
       <main
         className="shell fade"
-        key={page + String(demo)}
+        key={page + String(demo) + resetVersion}
         onPointerDownCapture={() => {
           if (demo) setPaused(true)
         }}
       >
+        {tourStep && <ImportTour step={tourStep} page={page} go={go} end={finishImportTour} run={tourRun} />}
         {!data ? (err ? <LoadError title="Workspace unavailable" message={err}
           retry={() => { setErr(''); reload() }} />
           : <WorkspaceLoading page={page} assessment={view?.startsWith('CMP-')} />)
@@ -738,6 +813,26 @@ function Shell() {
         </button>
       </footer>
       {popup === 'revisions' && <Revisions data={data} s={s} go={go} close={() => drawer(null)} />}
+      {spotlight && <TourSpotlight target={spotlight} onExit={showTourWelcome ? () => setWelcomeDismissed(true) : finishImportTour} />}
+      {resetOpen && <Modal close={() => { if (!resetBusy) setResetOpen(false) }}>
+        <div className="demoResetDialog">
+          <div className="demoResetHeading">
+            <span className="demoResetIcon"><RotateCcw size={21} aria-hidden="true" /></span>
+            <div>
+              <h2>Reset ECP-48 demo?</h2>
+              <p>Return the demo to its starting point with ECP-12 and ECP-HV.</p>
+            </div>
+          </div>
+          <p className="demoResetImpact">This clears the ECP-48 import and any other changes made in this demo since setup.</p>
+          {resetError && <p role="alert">{resetError}</p>}
+          <div className="demoResetActions">
+            <button type="button" className="demoResetCancel" autoFocus disabled={resetBusy} onClick={() => setResetOpen(false)}>Cancel</button>
+            <button type="button" className="demoResetConfirm" data-spotlight="resetConfirm" disabled={resetBusy} onClick={resetEcp48}>
+              {resetBusy ? 'Resetting…' : 'Reset demo'}
+            </button>
+          </div>
+        </div>
+      </Modal>}
       {file && <FileModal data={data} path={file} close={() => setFile(null)} />}
       {feedback && (
         <div className="toast" role="status">
@@ -802,14 +897,16 @@ function App() {
   const isLanding = () => (!location.hash || location.hash === '#landing') &&
     new URLSearchParams(location.search).get('demo') !== '1'
   const [landing, setLanding] = useState(isLanding)
+  const [openedFromLanding, setOpenedFromLanding] = useState(false)
   useEffect(() => {
     const changeRoute = () => setLanding(isLanding())
     window.addEventListener('hashchange', changeRoute)
     return () => window.removeEventListener('hashchange', changeRoute)
   }, [])
-  if (!landing) return <Shell />
+  if (!landing) return <Shell promptTour={openedFromLanding} />
   const supplier = recording.suppliers.find((row) => row.id === dong) || recording.suppliers[0]
-  return <main className="landing"><WalterIntro data={recording} selected={supplier} landing /></main>
+  return <main className="landing"><WalterIntro data={recording} selected={supplier} landing
+    onOpenWorkspace={() => setOpenedFromLanding(true)} /></main>
 }
 
 createRoot(document.getElementById('root')).render(<App />)

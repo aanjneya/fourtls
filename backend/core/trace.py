@@ -4,17 +4,38 @@ from __future__ import annotations
 import contextvars
 import json
 import uuid
+from contextlib import contextmanager
+from threading import Lock
 from typing import Any, Iterable
 
 from sqlmodel import select
 
-from .models import AgentLog, Evidence
+from .models import AgentLog, Evidence, utcnow
 from .store import session
 
 _run_id: contextvars.ContextVar[str] = contextvars.ContextVar("run_id", default="")
 
 
 event_context: contextvars.ContextVar[dict] = contextvars.ContextVar("event", default={})
+_active_lock = Lock()
+_active: dict[object, dict] = {}
+
+
+@contextmanager
+def working(agent: str, task: str):
+    key = object()
+    with _active_lock:
+        _active[key] = dict(agent=agent, task=task, run_id=current_run_id(), started_at=utcnow())
+    try:
+        yield
+    finally:
+        with _active_lock:
+            _active.pop(key, None)
+
+
+def active_work():
+    with _active_lock:
+        return list(_active.values())
 
 
 def new_run_id() -> str:
