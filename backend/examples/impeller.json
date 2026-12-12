@@ -1,0 +1,54 @@
+{
+  "change_parts": ["CMP-ECP-003"],
+  "parts": {
+    "CMP-ECP-003": {
+      "indicative_tiers": [
+        {
+          "supplier_id": "SUP-0029",
+          "min_share_pct": 40,
+          "max_share_pct": 40,
+          "unit_price": 5.95,
+          "currency": "CNY",
+          "delivery_term": "FOB Yantian",
+          "lead_days": 56,
+          "transit_days": 32,
+          "as_of": "2026-12-12",
+          "valid_until": "2027-01-31",
+          "award_year": 2027,
+          "source": "Acme supplier simulation, Guangzhou ProRotor, 2026-12-12",
+          "exclusions": ["freight", "insurance", "duty"]
+        },
+        {
+          "supplier_id": "SUP-0029",
+          "min_share_pct": 60,
+          "max_share_pct": 100,
+          "unit_price": 5.80,
+          "currency": "CNY",
+          "delivery_term": "FOB Yantian",
+          "lead_days": 56,
+          "transit_days": 32,
+          "as_of": "2026-12-12",
+          "valid_until": "2027-01-31",
+          "award_year": 2027,
+          "source": "Acme supplier simulation, Guangzhou ProRotor, 2026-12-12",
+          "exclusions": ["freight", "insurance", "duty"]
+        },
+        {
+          "supplier_id": "SUP-0019",
+          "min_share_pct": 80,
+          "max_share_pct": 80,
+          "unit_price": 6.33,
+          "currency": "CNY",
+          "delivery_term": "FOB Yantian",
+          "lead_days": 70,
+          "transit_days": 32,
+          "as_of": "2026-12-12",
+          "valid_until": null,
+          "award_year": 2027,
+          "source": "Acme supplier simulation, Dongguan Precision Housings, 2026-12-12",
+          "exclusions": ["award and signed confirmation outstanding", "freight", "insurance", "duty"]
+        }
+      ]
+    }
+  }
+}

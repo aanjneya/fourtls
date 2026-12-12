@@ -168,7 +168,7 @@ def build_paths(db):
         if proposal := letter(doc):
             for part in proposal["prices"]:
                 notices[doc.supplier_id, part] = doc.path
-        if plan := allocation(doc):
+        if doc.kind != "reply" and not doc.supplier_id and (plan := allocation(doc)):
             if not memo or plan["year"] > memo["year"]:
                 memo = plan
     for audit in rows(m.ContractAudit):
