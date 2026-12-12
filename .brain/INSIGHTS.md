@@ -7,6 +7,8 @@
 
 ## 1. Active Warnings & Risks (Fix / Resolve First)
 
+- [x] **V7 evidence for judging** · Use the recorded run for the price letter. The one-in-five delay estimate is for one historical order, 68% is a simulated Red Sea market reading and 44/100 is a supplier risk score. The port outage is a separate stress test. On shaurya, `python3 launch/v7/evidence.py` checks the numbers offline.
+
 - [x] **V6 jury questions** · The one-in-five estimate covers a single order in a historical replay with 321 settled order lines. Radar separately measures risk in points with simulated market inputs. “We can send half tomorrow” is an illustrative reply. No supplier committed to this. See `launch/v6/README.md` on shaurya.
 
 - [x] **V5 jury limits** · Acme uses control mode. Routine follow-ups can run automatically for clients who enable them. Negative benchmarks always require review and two eligible peers. The three-supplier example is separate from the two-source pilot. Forecasts are order probabilities. Radar uses points. The €12.94bn EU model assumes one €490/month plant per manufacturer. See `launch/v5/README.md` on shaurya.

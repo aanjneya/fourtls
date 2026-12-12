@@ -1,5 +1,15 @@
 # Walter launch film
 
+## Keep the line running · 3:58 · V7
+
+Play `launch/build/Walter-V7-1080p.mp4` for the clean cut or `launch/v7/Walter-V7.mp4` from shaurya for portable playback. Both carry selectable subtitles. The local captioned copy has them burned in. Keep Acme within the team and authorized judging channel. See `launch/v7/README.md` for evidence. The existing browser player still uses V3.
+
+The supplier wants 6% more. At **0:25** watch Walter match the letter, leave the price unchanged and draft a reply. At **0:37** open that supplier’s history. An order arrived on the promised date, 19 days after the factory needed it. Warehouse corrections and past deals inform the profile that the agents share.
+
+At **1:49** follow a 32,000-wheel order from the profile to its delay estimate. The dial becomes the globe. Radar follows ships, weather, news and market signals. Could the second supplier protect the plant? All seven shipments share Yantian. Simulate zero arrivals and the factory runs out on day 12.
+
+At **2:58** Walter compares the switch, finds the old design and withdraws its savings estimate. The buyer decides on a new design and route. The impeller turns into a truck tyre. The separate 1% savings illustration and year-three target are projections. The local `Walter-V7-Intelligence.mp4` is a 69-second excerpt.
+
 ## Keep the line running · 3:58 · V6
 
 Play `launch/build/Walter-V6-Captioned-1080p.mp4` locally or `launch/v6/Walter-V6.mp4` from shaurya. Keep Acme within the team and authorized judging channel. See `launch/v6/README.md` for evidence. The browser player still uses V3.
