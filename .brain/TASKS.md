@@ -58,3 +58,5 @@
 - [x] @leo Sourcing allocation comparison and one-click comparable RFQ (walter/, backend/app/rounds.py, backend/agents/rounds.py, API_CONTRACT.ts)
 
 - [x] @leo Show the source supplier, destination and annual volume in Walter switch scenarios (walter/src/SourcingReview.jsx, walter/src/style.css)
+
+- [x] @leo Group backend-backed sourcing actions into supplier checks and cost checks with owners and evidence (walter/src/SourcingReview.jsx, walter/src/style.css)
