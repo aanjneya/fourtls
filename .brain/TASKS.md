@@ -21,6 +21,8 @@
 
 ## Done
 
+- [x] @leo Connected Walter’s Product page to the indexed Product API, evidence downloads and reviewed drafts (`walter/`, `backend/app/`, `API_CONTRACT.ts`). Removed the parts rail and fixed viewport resizing on part selection.
+
 - [x] @leo Integrated the original 2D supplier map into Walter OS on port 5177 (`walter/`, `frontend/src/SupplierRouteMap.tsx`, `scripts/walter*.sh`). Verified map, outage and navigation on desktop and mobile.
 
 - [x] @shaurya Added public discovery, negotiation follow-up, mail and sync recovery, saved watches, amendment, schedule and capacity checks, release and receipt evidence (backend/, API_CONTRACT.ts). Both HTTP replays passed. See [live checks](../backend/LIVE.md) for reproduction and outstanding buyer evidence.
